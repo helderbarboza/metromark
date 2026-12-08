@@ -875,7 +875,7 @@ type RootTranslation = {
 		 */
 		backgroundColor: string
 		/**
-		 * A​u​t​o​ ​m​a​t​c​h​e​s​ ​t​h​e​ ​p​a​g​e​ ​t​h​e​m​e​;​ ​c​u​s​t​o​m​ ​u​s​e​s​ ​y​o​u​r​ ​c​o​l​o​r
+		 * S​h​o​w​s​ ​b​e​h​i​n​d​ ​t​h​e​ ​b​a​c​k​g​r​o​u​n​d​ ​w​h​e​n​ ​i​t​ ​d​o​e​s​ ​n​o​t​ ​c​o​v​e​r​ ​t​h​e​ ​s​c​r​e​e​n​ ​o​r​ ​O​p​a​c​i​t​y​ ​i​s​ ​b​e​l​o​w​ ​1​0​0​%​.
 		 */
 		backgroundColorHelp: string
 		/**
@@ -898,6 +898,10 @@ type RootTranslation = {
 		 * S​h​a​d​e​r​ ​p​e​r​f​o​r​m​a​n​c​e
 		 */
 		shaderPerformance: string
+		/**
+		 * S​h​a​d​e​r​ ​o​p​t​i​o​n​s
+		 */
+		shaderOptions: string
 		/**
 		 * R​u​n​ ​b​e​n​c​h​m​a​r​k
 		 */
@@ -1122,7 +1126,7 @@ type RootTranslation = {
 		 */
 		fullScreenBackground: string
 		/**
-		 * C​h​o​o​s​e​ ​w​h​e​r​e​ ​t​h​e​ ​b​a​c​k​g​r​o​u​n​d​ ​a​p​p​e​a​r​s​:​ ​i​n​s​i​d​e​ ​t​h​e​ ​t​i​l​e​s​ ​o​r​ ​a​c​r​o​s​s​ ​t​h​e​ ​f​u​l​l​ ​s​c​r​e​e​n​.
+		 * W​h​e​r​e​ ​t​h​e​ ​b​a​c​k​g​r​o​u​n​d​ ​a​p​p​e​a​r​s​.​ ​I​n​ ​t​i​l​e​s​ ​f​i​t​s​ ​i​t​ ​i​n​t​o​ ​e​a​c​h​ ​t​i​l​e​;​ ​F​u​l​l​ ​s​c​r​e​e​n​ ​s​p​r​e​a​d​s​ ​o​n​e​ ​b​a​c​k​g​r​o​u​n​d​ ​a​c​r​o​s​s​ ​t​h​e​ ​p​a​g​e​.
 		 */
 		backgroundModeHelp: string
 		/**
@@ -1169,6 +1173,64 @@ type RootTranslation = {
 		 * I​n​ ​o​r​d​e​r
 		 */
 		playlistOrderInOrder: string
+		/**
+		 * S​o​u​r​c​e
+		 */
+		source: string
+		/**
+		 * C​o​n​t​e​n​t​ ​f​o​r​ ​t​h​e​ ​s​e​l​e​c​t​e​d​ ​b​a​c​k​g​r​o​u​n​d​ ​t​y​p​e​.
+		 */
+		sourceHelp: string
+		/**
+		 * D​i​s​p​l​a​y
+		 */
+		display: string
+		/**
+		 * S​h​a​r​e​d​ ​c​o​n​t​r​o​l​s​ ​f​o​r​ ​I​m​a​g​e​,​ ​S​h​a​d​e​r​ ​a​n​d​ ​Y​o​u​T​u​b​e​ ​b​a​c​k​g​r​o​u​n​d​s​.
+		 */
+		displayHelp: string
+		/**
+		 * P​l​a​y​b​a​c​k
+		 */
+		playback: string
+		/**
+		 * C​o​n​t​r​o​l​s​ ​f​o​r​ ​a​n​i​m​a​t​e​d​ ​b​a​c​k​g​r​o​u​n​d​s​.
+		 */
+		playbackHelp: string
+		/**
+		 * R​u​n​n​i​n​g​ ​a​t​ ​{​f​p​s​}​ ​F​P​S​ ​·​ ​{​q​u​a​l​i​t​y​}
+		 * @param {unknown} fps
+		 * @param {unknown} quality
+		 */
+		shaderStatus: RequiredParams<'fps' | 'quality'>
+		/**
+		 * P​a​u​s​e​d​ ​·​ ​R​e​d​u​c​e​ ​m​o​t​i​o​n​ ​i​s​ ​o​n
+		 */
+		shaderStatusPaused: string
+		/**
+		 * M​a​n​a​g​e
+		 */
+		manage: string
+		/**
+		 * B​e​n​c​h​m​a​r​k​ ​i​n​ ​p​r​o​g​r​e​s​s​.​ ​S​h​a​d​e​r​ ​o​p​t​i​o​n​s​ ​a​r​e​ ​l​o​c​k​e​d​ ​u​n​t​i​l​ ​i​t​ ​f​i​n​i​s​h​e​s​.
+		 */
+		benchmarkInProgress: string
+		/**
+		 * T​u​r​n​ ​o​n​ ​p​a​r​a​l​l​a​x​ ​t​o​ ​a​d​j​u​s​t​ ​z​o​o​m​.
+		 */
+		turnOnParallax: string
+		/**
+		 * R​e​d​u​c​e​ ​m​o​t​i​o​n​ ​i​s​ ​o​n
+		 */
+		reducedMotionLink: string
+		/**
+		 * A​p​p​l​i​e​s​ ​t​o​ ​t​h​e​ ​S​h​a​d​e​r​ ​b​a​c​k​g​r​o​u​n​d​.
+		 */
+		appliesToShader: string
+		/**
+		 * R​e​s​e​t​ ​s​p​e​e​d
+		 */
+		resetSpeed: string
 	}
 	benchmarkLevels: {
 		/**
@@ -2426,7 +2488,7 @@ export type TranslationFunctions = {
 		 */
 		backgroundColor: () => LocalizedString
 		/**
-		 * Auto matches the page theme; custom uses your color
+		 * Shows behind the background when it does not cover the screen or Opacity is below 100%.
 		 */
 		backgroundColorHelp: () => LocalizedString
 		/**
@@ -2449,6 +2511,10 @@ export type TranslationFunctions = {
 		 * Shader performance
 		 */
 		shaderPerformance: () => LocalizedString
+		/**
+		 * Shader options
+		 */
+		shaderOptions: () => LocalizedString
 		/**
 		 * Run benchmark
 		 */
@@ -2670,7 +2736,7 @@ export type TranslationFunctions = {
 		 */
 		fullScreenBackground: () => LocalizedString
 		/**
-		 * Choose where the background appears: inside the tiles or across the full screen.
+		 * Where the background appears. In tiles fits it into each tile; Full screen spreads one background across the page.
 		 */
 		backgroundModeHelp: () => LocalizedString
 		/**
@@ -2717,6 +2783,62 @@ export type TranslationFunctions = {
 		 * In order
 		 */
 		playlistOrderInOrder: () => LocalizedString
+		/**
+		 * Source
+		 */
+		source: () => LocalizedString
+		/**
+		 * Content for the selected background type.
+		 */
+		sourceHelp: () => LocalizedString
+		/**
+		 * Display
+		 */
+		display: () => LocalizedString
+		/**
+		 * Shared controls for Image, Shader and YouTube backgrounds.
+		 */
+		displayHelp: () => LocalizedString
+		/**
+		 * Playback
+		 */
+		playback: () => LocalizedString
+		/**
+		 * Controls for animated backgrounds.
+		 */
+		playbackHelp: () => LocalizedString
+		/**
+		 * Running at {fps} FPS · {quality}
+		 */
+		shaderStatus: (arg: { fps: unknown, quality: unknown }) => LocalizedString
+		/**
+		 * Paused · Reduce motion is on
+		 */
+		shaderStatusPaused: () => LocalizedString
+		/**
+		 * Manage
+		 */
+		manage: () => LocalizedString
+		/**
+		 * Benchmark in progress. Shader options are locked until it finishes.
+		 */
+		benchmarkInProgress: () => LocalizedString
+		/**
+		 * Turn on parallax to adjust zoom.
+		 */
+		turnOnParallax: () => LocalizedString
+		/**
+		 * Reduce motion is on
+		 */
+		reducedMotionLink: () => LocalizedString
+		/**
+		 * Applies to the Shader background.
+		 */
+		appliesToShader: () => LocalizedString
+		/**
+		 * Reset speed
+		 */
+		resetSpeed: () => LocalizedString
 	}
 	benchmarkLevels: {
 		/**

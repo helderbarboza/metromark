@@ -5,6 +5,7 @@
   import type { ThemeSelections } from '$lib/theme-picker'
   import type { Command, Settings } from '$lib/types'
   import LL from '$i18n/i18n-svelte'
+  import { patchBackground } from '$lib/background-selection'
   import Icon from '$lib/components/atoms/Icon.svelte'
   import CollapsibleSection from '$lib/components/molecules/CollapsibleSection.svelte'
   import DialogError from '$lib/components/molecules/DialogError.svelte'
@@ -22,7 +23,9 @@
   import { getThemeSelections } from '$lib/theme-picker'
   import { getTheme } from '$lib/themes.js'
   import { setMode, systemPrefersMode, userPrefersMode } from 'mode-watcher'
+  import { tick } from 'svelte'
   import BackgroundSettings from './BackgroundSettings.svelte'
+  import PerformanceSettings from './PerformanceSettings.svelte'
 
   interface Props {
     settings: Settings
@@ -59,12 +62,21 @@
     await send({ type: 'settings.update', patch }, false)
   }
 
+  let activeTab = $state('general')
+
+  async function focusTab(tab: string) {
+    activeTab = tab
+    await tick()
+    document.getElementById(`settings-tab-${tab}`)?.focus()
+  }
+
   // Provide settings to the dialog subtree (e.g. the Background tab) as a
   // getter closure so consumers stay reactive without prop drilling.
   setSettingsContext(() => ({
     settings,
     busy: command.busy,
     update: patch => void setting(patch),
+    focusTab,
   }))
 
   async function resetPreview() {
@@ -130,7 +142,7 @@
   )
 </script>
 
-<Tabs.Root value={tabs[0].value} orientation='vertical' class='relative ml-4 min-h-0 flex-1 gap-0 divide-x'>
+<Tabs.Root bind:value={activeTab} orientation='vertical' class='relative ml-4 min-h-0 flex-1 gap-0 divide-x'>
 
   <Tabs.List
     variant='line'
@@ -140,7 +152,7 @@
     '
   >
     {#each tabs as { value, label, icon } (value)}
-      <Tabs.Trigger {value} class='grow-0 text-xs after:-left-1'>
+      <Tabs.Trigger {value} id={`settings-tab-${value}`} class='grow-0 text-xs after:-left-1'>
         <Icon name={icon} />
         {label}
       </Tabs.Trigger>
@@ -373,6 +385,13 @@
       <BackgroundSettings />
     </Tabs.Content>
     <Tabs.Content value='advanced'>
+      <PerformanceSettings
+        background={settings.background}
+        busy={command.busy}
+        onchange={patch => void setting({
+          background: patchBackground(settings.background, patch),
+        })}
+      />
       <SettingsCard
         icon='buildingFactory'
         title={$LL.settings.factoryReset()}

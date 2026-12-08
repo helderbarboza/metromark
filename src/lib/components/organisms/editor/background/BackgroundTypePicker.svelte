@@ -1,0 +1,63 @@
+<script lang='ts'>
+  import type { BackgroundType } from '$lib/background-selection'
+  import type { IconName } from '$lib/icons'
+  import LL from '$i18n/i18n-svelte'
+  import { BACKGROUND_TYPES, isBackgroundType } from '$lib/background-selection'
+  import Icon from '$lib/components/atoms/Icon.svelte'
+  import SettingsCard from '$lib/components/molecules/SettingsCard.svelte'
+  import * as Select from '$lib/components/ui/select'
+
+  interface Props {
+    value: BackgroundType
+    busy: boolean
+    onchange: (type: BackgroundType) => void
+  }
+
+  const { value, busy, onchange }: Props = $props()
+
+  const icons: Record<BackgroundType, IconName> = {
+    color: 'color',
+    image: 'image',
+    shader: 'paintBrush',
+    youtube: 'globe',
+  }
+</script>
+
+<SettingsCard
+  title={$LL.settings.backgroundType()}
+  helpText={$LL.settings.backgroundTypeHelp()}
+  icon='layer'
+  controlId='background-type'
+>
+  <Select.Root
+    type='single'
+    value={value}
+    disabled={busy}
+    onValueChange={(next) => {
+      if (isBackgroundType(next))
+        onchange(next)
+    }}
+  >
+    <Select.Trigger
+      id='background-type'
+      class='w-full max-w-42'
+      aria-labelledby='background-type-title'
+      aria-describedby='background-type-help'
+    >
+      <div class='flex min-w-0 items-center gap-2'>
+        <Icon name={icons[value]} size={14} />
+        <span class='truncate'>{$LL.settings[value]()}</span>
+      </div>
+    </Select.Trigger>
+    <Select.Content>
+      <Select.Group>
+        {#each BACKGROUND_TYPES as type (type)}
+          <Select.Item value={type} label={$LL.settings[type]()}>
+            <Icon name={icons[type]} size={14} />
+            {$LL.settings[type]()}
+          </Select.Item>
+        {/each}
+      </Select.Group>
+    </Select.Content>
+  </Select.Root>
+</SettingsCard>

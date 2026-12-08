@@ -882,3 +882,46 @@ test('tile background cells reveal the configured background color', async ({ pa
   const regions = await page.locator('[data-background-region]').count()
   expect(regions).toBeGreaterThan(tiles)
 })
+
+test('background tab shares display values and links to Advanced performance', async ({ page }) => {
+  await start(page)
+  await page.locator('#board').click({
+    button: 'right',
+    position: { x: 25, y: 20 },
+  })
+  await page.getByRole('menuitem', { name: 'Appearance & settings', exact: true }).click()
+  const dialog = page.getByRole('complementary', { name: 'Settings' })
+  await dialog.getByRole('tab', { name: 'Background', exact: true }).click()
+
+  const backgroundType = dialog.getByRole('combobox', { name: 'Background type', exact: true })
+  const selectBackgroundType = async (name: string) => {
+    await backgroundType.click()
+    await page.getByRole('option', { name, exact: true }).click()
+  }
+
+  await selectBackgroundType('Shader')
+  await expect(dialog.getByRole('radio', { name: 'Cover', exact: true })).toHaveCount(0)
+  await expect(dialog.getByRole('button', { name: 'Run benchmark', exact: true })).toBeVisible()
+
+  const opacity = dialog.getByRole('slider', { name: 'Opacity' })
+  await opacity.focus()
+  await opacity.press('ArrowLeft')
+
+  const savedOpacity = async () => {
+    const background = (await presentation(page)).settings.background
+    return 'opacity' in background
+      ? background.opacity
+      : undefined
+  }
+  await expect.poll(savedOpacity).toBeCloseTo(0.9, 2)
+
+  await selectBackgroundType('Image')
+  await expect.poll(savedOpacity).toBeCloseTo(0.9, 2)
+
+  await selectBackgroundType('Shader')
+  await dialog.getByRole('button', { name: 'Manage', exact: true }).click()
+  await expect(dialog.getByRole('tab', { name: 'Advanced', exact: true }))
+    .toHaveAttribute('aria-selected', 'true')
+  await expect(dialog.getByText('Performance priority', { exact: true })).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Run benchmark', exact: true })).toBeHidden()
+})

@@ -4,7 +4,7 @@ import { FRAGMENT_SHADER } from './fragment'
 
 export const monterey: ShaderDefinition = {
   id: 'monterey',
-  name: 'Monterey wannabe',
+  name: 'Monterey',
   vertexShader: VERTEX_SHADER,
   fragmentShader: FRAGMENT_SHADER,
 }

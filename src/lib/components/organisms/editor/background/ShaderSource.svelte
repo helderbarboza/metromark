@@ -1,0 +1,69 @@
+<script lang='ts'>
+  import type { ShaderBackgroundSettings } from '$lib/config'
+  import type { ShaderBenchmarkResult } from '$lib/shaders/benchmark.svelte'
+  import LL from '$i18n/i18n-svelte'
+  import SettingsRow from '$lib/components/molecules/SettingsRow.svelte'
+  import ShaderThumb from '$lib/components/molecules/ShaderThumb.svelte'
+  import { Switch } from '$lib/components/ui/switch'
+  import { BACKGROUND_DEFAULTS } from '$lib/config'
+  import { NONE_SHADER_ID, shaders } from '$lib/shaders'
+  import ShaderBenchmarkPanel from './ShaderBenchmarkPanel.svelte'
+
+  interface Props {
+    background: ShaderBackgroundSettings
+    busy: boolean
+    reducedMotion: boolean
+    benchmarkRunning: boolean
+    resultFor: (id: string) => ShaderBenchmarkResult | null
+    onchange: (patch: Partial<ShaderBackgroundSettings>) => void
+  }
+
+  const {
+    background,
+    busy,
+    reducedMotion,
+    benchmarkRunning,
+    resultFor,
+    onchange,
+  }: Props = $props()
+
+  const SHADERS = Object.values(shaders)
+  const nonePressed = $derived(background.shaderId === NONE_SHADER_ID)
+</script>
+
+<div class='p-4'>
+  <div class='grid grid-cols-2 gap-2'>
+    <ShaderThumb
+      shader={null}
+      pressed={nonePressed}
+      disabled={busy || benchmarkRunning}
+      {reducedMotion}
+      onselect={() => onchange({ shaderId: NONE_SHADER_ID })}
+    />
+    {#each SHADERS as shader (shader.id)}
+      <ShaderThumb
+        {shader}
+        pressed={background.shaderId === shader.id}
+        disabled={busy || benchmarkRunning}
+        {reducedMotion}
+        benchmark={resultFor(shader.id)}
+        onselect={() => onchange({ shaderId: shader.id })}
+      />
+    {/each}
+  </div>
+</div>
+<SettingsRow
+  title={$LL.settings.mouseInteraction()}
+  helpText={$LL.settings.mouseInteractionHelp()}
+  controlId='shader-mouse'
+  disabled={busy}
+>
+  <Switch
+    id='shader-mouse'
+    aria-labelledby='shader-mouse-title'
+    aria-describedby='shader-mouse-help'
+    checked={background.mouseInteraction ?? BACKGROUND_DEFAULTS.shader.mouseInteraction}
+    disabled={busy}
+    onCheckedChange={mouseInteraction => onchange({ mouseInteraction })}
+  />
+</SettingsRow>

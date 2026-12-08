@@ -55,6 +55,7 @@ Stories stay in `src/lib/stories/`. Story `title` matches the level directory, f
 | `molecules/WorkspaceFooter.svelte` | Status footer for the workspace. |
 | `molecules/MenuItems.svelte` | Menu item list renderer. |
 | `molecules/SettingsRow.svelte` | Settings line with label and control. |
+| `molecules/SettingsSlider.svelte` | Settings line with a throttled slider and value label. |
 | `molecules/SettingsCard.svelte` | Settings card container. |
 | `molecules/CollapsibleSection.svelte` | Collapsible settings section. |
 | `molecules/DialogError.svelte` | Dialog error message. |
@@ -81,7 +82,9 @@ Stories stay in `src/lib/stories/`. Story `title` matches the level directory, f
 | `organisms/ImageBackground.svelte` | Image background. |
 | `organisms/ShaderBackground.svelte` | Shader background. |
 | `organisms/Editor.svelte` | Dialog router. |
-| `organisms/editor/BackgroundSettings.svelte` | Background settings panel. |
+| `organisms/editor/BackgroundSettings.svelte` | Background settings container. Owns context and the selection cache. |
+| `organisms/editor/PerformanceSettings.svelte` | Shader performance section in Advanced. |
+| `organisms/editor/background/*` | Presentational Background sections: placement, type, sources, display, playback and shader status. |
 | `organisms/editor/SettingsDrawer.svelte` | Settings drawer. |
 | `organisms/editor/ThemeGallery.svelte` | Theme picker gallery. |
 | `organisms/editor/*Dialog.svelte` | Appearance, Bookmark, Copy, Delete, Destination and Folder dialogs, and the settings dialog. |

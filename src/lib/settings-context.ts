@@ -8,6 +8,8 @@ export interface SettingsContext {
   busy: boolean
   /** Queue a settings patch through the settings dialog's command channel. */
   update: (patch: Partial<Settings>) => void
+  /** Switch the dialog to another tab and move focus to its trigger. */
+  focusTab: (tab: string) => void
 }
 
 /**
