@@ -48,16 +48,22 @@ export function createPreviewClient(settings: Settings, persistent = true): Clie
   const notify = (snapshot: Awaited<ReturnType<typeof coordinator.snapshot>>) => {
     for (const listener of clients) listener(snapshot)
   }
-  let unsubscribe = coordinator.subscribe(() => {
-    void coordinator.snapshot().then(notify)
-  })
+  // Published snapshots are carried to subscribers as-is; only the
+  // originating client's own echo is suppressed (it applies result.snapshot).
+  const clientId = crypto.randomUUID()
+  function subscribeCoordinator(): () => void {
+    return coordinator.subscribe((snapshot, sourceId) => {
+      if (sourceId === clientId)
+        return
+      notify(snapshot)
+    })
+  }
+  let unsubscribe = subscribeCoordinator()
   function recreateCoordinator(): void {
     coordinator.dispose()
     unsubscribe()
     coordinator = new BookmarkCoordinator(bookmarks, persistence, settings, 'preview')
-    unsubscribe = coordinator.subscribe(() => {
-      void coordinator.snapshot().then(notify)
-    })
+    unsubscribe = subscribeCoordinator()
   }
   const onStorage = (event: StorageEvent) => {
     if (event.key === PREVIEW_TREE_KEY)
@@ -72,7 +78,7 @@ export function createPreviewClient(settings: Settings, persistent = true): Clie
   return {
     mode: 'preview',
     snapshot: async () => coordinator.snapshot(),
-    execute: async command => coordinator.execute(command),
+    execute: async command => coordinator.execute(command, clientId),
     subscribe(listener) {
       clients.add(listener)
       return () => {

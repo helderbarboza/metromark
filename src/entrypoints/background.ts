@@ -80,10 +80,15 @@ export default defineBackground(() => {
   // Provisional locale for messages thrown before the stored settings arrive.
   applyLocale(settings.language, { persist: false })
   const coordinator = new BookmarkCoordinator(nativeBookmarks(), nativePersistence(), settings)
-  coordinator.subscribe(() => {
-    void browser.runtime.sendMessage({ scope: MESSAGE_SCOPE, kind: 'changed' }).catch(() => undefined)
+  coordinator.subscribe((snapshot, sourceId) => {
+    void browser.runtime.sendMessage({
+      scope: MESSAGE_SCOPE,
+      kind: 'changed',
+      snapshot,
+      source: sourceId,
+    }).catch(() => undefined)
   })
-  browser.runtime.onMessage.addListener((message: { scope?: string, kind?: string, command?: Command }, sender, respond) => {
+  browser.runtime.onMessage.addListener((message: { scope?: string, kind?: string, command?: Command, source?: string }, sender, respond) => {
     if (sender.id !== browser.runtime.id || message?.scope !== MESSAGE_SCOPE || !['snapshot', 'execute'].includes(message.kind ?? ''))
       return false
     void (async () => {
@@ -92,7 +97,7 @@ export default defineBackground(() => {
         if (message.kind === 'snapshot')
           respond({ ok: true, snapshot: await coordinator.snapshot() })
         else if (message.command)
-          respond({ ok: true, result: await coordinator.execute(message.command) })
+          respond({ ok: true, result: await coordinator.execute(message.command, message.source) })
         else respond({ ok: false, error: 'Missing bookmark command.' })
       }
       catch (error) {

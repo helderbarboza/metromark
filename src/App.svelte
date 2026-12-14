@@ -114,9 +114,39 @@
     focusSearch: () => searchInput?.focus(),
   })
 
-  const groups = $derived(snapshot
-    ? projectGroups(snapshot)
-    : [])
+  // The coordinator shares unchanged snapshot parts across emissions, so a
+  // settings-only update keeps the tree/appearance/layouts references and
+  // reuses the cached projection instead of reprojecting every group.
+  let groupsCache: {
+    tree: Snapshot['tree']
+    appearance: Snapshot['appearance']
+    layouts: Snapshot['layouts']
+    gridView: Snapshot['settings']['gridView']
+    groups: GroupView[]
+  } | undefined
+  const groups = $derived.by(() => {
+    if (!snapshot)
+      return []
+    const gridView = snapshot.settings.gridView
+    if (
+      groupsCache
+      && groupsCache.tree === snapshot.tree
+      && groupsCache.appearance === snapshot.appearance
+      && groupsCache.layouts === snapshot.layouts
+      && groupsCache.gridView === gridView
+    ) {
+      return groupsCache.groups
+    }
+    const projected = projectGroups(snapshot)
+    groupsCache = {
+      tree: snapshot.tree,
+      appearance: snapshot.appearance,
+      layouts: snapshot.layouts,
+      gridView,
+      groups: projected,
+    }
+    return projected
+  })
   const allTiles = $derived(
     Object.fromEntries(groups.flatMap(group => Object.entries(group.tiles))),
   )
@@ -174,6 +204,9 @@
   }))
 
   function applySnapshot(value: Snapshot) {
+    // Identical content version: applying again would only reproject.
+    if (snapshot && value.revision === snapshot.revision)
+      return
     snapshot = value
     applyLocale(value.settings.language)
     // Reclaim background-media blobs that are no longer referenced (orphans
@@ -281,7 +314,8 @@
         rootFilter = 'all'
         resetRootFilter()
       }
-      applySnapshot(result.snapshot)
+      if (result.changed)
+        applySnapshot(result.snapshot)
       if (result.notice) {
         showNotice(
           result.notice,

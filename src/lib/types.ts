@@ -111,6 +111,7 @@ export interface Snapshot {
   layouts: Record<string, Layout>
   settings: Settings
   undos: UndoSummary[]
+  /** Content version: bumps only when the emitted snapshot content changes. Random epoch per coordinator instance. */
   revision: number
   mode: 'preview' | 'extension'
 }
@@ -158,7 +159,12 @@ export type Command
     | { type: 'settings.update', patch: Partial<Settings> }
     | { type: 'undo', id: string, parentId?: string }
 export interface Notice { message: string, undoId?: string, tone?: 'success' | 'error' | 'info', actionLabel?: string }
-export interface CommandResult { snapshot: Snapshot, notice?: Notice }
+export interface CommandResult {
+  snapshot: Snapshot
+  notice?: Notice
+  /** True when the command (or recovery around it) changed snapshot content and the result was saved/published. */
+  changed: boolean
+}
 export interface BookmarkPort {
   getTree: () => Promise<BookmarkNode[]>
   create: (details: CreateNode) => Promise<BookmarkNode>

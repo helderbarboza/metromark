@@ -35,6 +35,29 @@ export function emptyData(settings: Settings): AppData {
   }
 }
 
+interface PerformResult {
+  changed: boolean
+  notice?: Notice
+  /** True when the command mutated native bookmarks, so execute must re-read the tree. */
+  treeMutated?: boolean
+}
+
+/** Deep equality for plain JSON values (settings). Key order follows construction. */
+function sameJson(a: unknown, b: unknown): boolean {
+  return JSON.stringify(a) === JSON.stringify(b)
+}
+
+/** Field-wise layout equality (key order in stored items is not significant). */
+function sameLayout(a: Layout | undefined, b: Layout | undefined): boolean {
+  if (!a || !b)
+    return a === b
+  return a.length === b.length
+    && a.every((item, index) => {
+      const other = b[index]
+      return item.i === other.i && item.x === other.x && item.y === other.y && item.w === other.w && item.h === other.h
+    })
+}
+
 /** True when a stored layout item fits the given row count. */
 function fitsRows(item: { y: number, h: number }, rows: number): boolean {
   return item.y >= 0 && item.y + item.h <= rows
@@ -208,12 +231,24 @@ function validateSettingsPatch(patch: Partial<Settings>): void {
 }
 
 /** A single writer for bookmark commands and extension metadata. No UI or DOM dependency. */
+interface EmittedSnapshot {
+  snapshot: Snapshot
+  treeKey: string
+  appearanceKey: string
+  layoutsKey: string
+  settingsKey: string
+  undosKey: string
+}
+
 export class BookmarkCoordinator {
   private data: AppData
   private tree: BookmarkNode[] = []
-  private revision = 0
+  // Random epoch so a restarted coordinator never reuses a version a live tab already applied.
+  private revision = crypto.getRandomValues(new Uint32Array(1))[0]
   private tail: Promise<unknown> = Promise.resolve()
-  private listeners = new Set<() => void>()
+  private listeners = new Set<(snapshot: Snapshot, sourceId?: string) => void>()
+  private emitted: EmittedSnapshot | undefined
+  private lastPublishedTreeKey: string | undefined
   private unsubscribe: () => void
   private timer: ReturnType<typeof setTimeout> | undefined
   private disposed = false
@@ -234,9 +269,13 @@ export class BookmarkCoordinator {
           if (this.disposed)
             return
           await this.refresh()
-          if (this.recoverPrepared())
+          const recovered = this.recoverPrepared()
+          if (recovered)
             await this.save()
-          this.publish()
+          // Own mutations re-read identical here and publish nothing; genuine
+          // external changes always differ from the last published tree.
+          if (recovered || this.treeKeyOf(this.tree) !== this.lastPublishedTreeKey)
+            this.publish()
         }).catch((error: unknown) => console.error('Bookmark refresh failed:', error))
       }, 25)
     })
@@ -256,6 +295,8 @@ export class BookmarkCoordinator {
       applyLocale(this.data.settings.language, { persist: false })
       if (this.recoverPrepared())
         await this.save()
+      this.lastPublishedTreeKey = this.treeKeyOf(this.tree)
+      this.emitSnapshot()
     })
   }
 
@@ -267,12 +308,74 @@ export class BookmarkCoordinator {
 
   private async refresh() {
     this.tree = await this.bookmarks.getTree()
-    this.revision++
+  }
+
+  private treeKeyOf(tree: BookmarkNode[]): string {
+    return JSON.stringify(tree)
+  }
+
+  /**
+   * Build the snapshot handed to clients. Bumps `revision` only when the
+   * emitted content differs from the previous emission, and reuses the
+   * previous part objects (tree, appearance, layouts, settings, undos)
+   * whose content is unchanged, so clients can memoize on references.
+   */
+  private emitSnapshot(): Snapshot {
+    const next = this.currentSnapshot()
+    const keys = {
+      treeKey: JSON.stringify(next.tree),
+      appearanceKey: JSON.stringify(next.appearance),
+      layoutsKey: JSON.stringify(next.layouts),
+      settingsKey: JSON.stringify(next.settings),
+      undosKey: JSON.stringify(next.undos),
+    }
+    const previous = this.emitted
+    if (
+      previous
+      && keys.treeKey === previous.treeKey
+      && keys.appearanceKey === previous.appearanceKey
+      && keys.layoutsKey === previous.layoutsKey
+      && keys.settingsKey === previous.settingsKey
+      && keys.undosKey === previous.undosKey
+    ) {
+      return previous.snapshot
+    }
+    if (previous)
+      this.revision++
+    const shared: Snapshot = {
+      ...next,
+      tree: previous && keys.treeKey === previous.treeKey
+        ? previous.snapshot.tree
+        : next.tree,
+      appearance: previous && keys.appearanceKey === previous.appearanceKey
+        ? previous.snapshot.appearance
+        : next.appearance,
+      layouts: previous && keys.layoutsKey === previous.layoutsKey
+        ? previous.snapshot.layouts
+        : next.layouts,
+      settings: previous && keys.settingsKey === previous.settingsKey
+        ? previous.snapshot.settings
+        : next.settings,
+      undos: previous && keys.undosKey === previous.undosKey
+        ? previous.snapshot.undos
+        : next.undos,
+      revision: this.revision,
+    }
+    this.emitted = { snapshot: shared, ...keys }
+    return shared
   }
 
   private async save() { await this.persistence.write(structuredClone(this.data)) }
-  private publish() { for (const listener of this.listeners) listener() }
-  subscribe(listener: () => void) {
+
+  private publish(sourceId?: string): Snapshot {
+    const snapshot = this.emitSnapshot()
+    this.lastPublishedTreeKey = this.emitted?.treeKey
+    for (const listener of this.listeners)
+      listener(snapshot, sourceId)
+    return snapshot
+  }
+
+  subscribe(listener: (snapshot: Snapshot, sourceId?: string) => void) {
     this.listeners.add(listener)
     return () => {
       this.listeners.delete(listener)
@@ -487,7 +590,7 @@ export class BookmarkCoordinator {
       await this.refresh()
       if (this.recoverPrepared())
         await this.save()
-      return this.currentSnapshot()
+      return this.emitSnapshot()
     })
   }
 
@@ -551,26 +654,39 @@ export class BookmarkCoordinator {
     undo.expiresAt = Date.now() + UNDO_TTL
   }
 
-  async execute(command: Command): Promise<CommandResult> {
+  async execute(command: Command, sourceId?: string): Promise<CommandResult> {
     return this.exclusive(async () => {
       if (typeof command?.type !== 'string')
         throw new TypeError(getT().errors.invalidCommand())
       // Settings changes never touch the bookmark tree. Skip the tree reads so
-      // high-frequency updates (slider drags) stay cheap.
+      // high-frequency updates (slider drags) stay cheap. Exception: settings
+      // commands prune expired Undo records only (see settings.update in
+      // perform); prepared-phase recovery needs a fresh tree and stays with
+      // tree-touching commands, snapshot(), and external-change refresh.
       const settingsOnly = command.type === 'settings.update'
+      let recoveryChanged = false
       if (!settingsOnly) {
         await this.refresh()
-        this.recoverPrepared()
+        recoveryChanged = this.recoverPrepared()
       }
       try {
-        const notice = await this.perform(command)
-        if (!settingsOnly)
-          await this.refresh()
-        await this.save()
-        this.publish()
+        const { changed: commandChanged, notice, treeMutated = false } = await this.perform(command)
+        let treeChanged = false
+        if (!settingsOnly) {
+          if (commandChanged && treeMutated)
+            await this.refresh()
+          treeChanged = this.treeKeyOf(this.tree) !== this.lastPublishedTreeKey
+        }
+        const changed = commandChanged || recoveryChanged || treeChanged
+        if (commandChanged || recoveryChanged)
+          await this.save()
+        const snapshot = changed
+          ? this.publish(sourceId)
+          : this.emitSnapshot()
         return {
-          snapshot: this.currentSnapshot(),
+          snapshot,
           notice,
+          changed,
         }
       }
       catch (error) {
@@ -579,13 +695,13 @@ export class BookmarkCoordinator {
           if (this.recoverPrepared())
             await this.save().catch(() => undefined)
         }
-        this.publish()
+        this.publish(sourceId)
         throw error
       }
     })
   }
 
-  private async perform(command: Command): Promise<Notice | undefined> {
+  private async perform(command: Command): Promise<PerformResult> {
     switch (command.type) {
       case 'bookmark.create': {
         this.destination(command.parentId)
@@ -603,7 +719,11 @@ export class BookmarkCoordinator {
           }
         }
         return {
-          message: getT().notices.bookmarkAdded(),
+          changed: true,
+          treeMutated: true,
+          notice: {
+            message: getT().notices.bookmarkAdded(),
+          },
         }
       }
       case 'folder.create': {
@@ -620,7 +740,11 @@ export class BookmarkCoordinator {
           }
         }
         return {
-          message: getT().notices.folderCreated(),
+          changed: true,
+          treeMutated: true,
+          notice: {
+            message: getT().notices.folderCreated(),
+          },
         }
       }
       case 'node.update': {
@@ -636,7 +760,7 @@ export class BookmarkCoordinator {
           after.url = command.url.trim()
         }
         if (after.title === node.title && after.url === node.url)
-          return undefined
+          return { changed: false }
         const undo = await this.prepareUndo(getT().undoLabels.changesSaved(), {
           kind: 'update',
           nodeId: node.id,
@@ -646,15 +770,19 @@ export class BookmarkCoordinator {
         await this.bookmarks.update(node.id, after)
         this.commitUndo(undo)
         return {
-          message: getT().notices.changesSaved(),
-          undoId: undo.id,
+          changed: true,
+          treeMutated: true,
+          notice: {
+            message: getT().notices.changesSaved(),
+            undoId: undo.id,
+          },
         }
       }
       case 'node.move': {
         const node = this.editable(command.id)
         this.checkMove(node, command.parentId)
         if (node.parentId === command.parentId)
-          return undefined
+          return { changed: false }
         const groups = projectGroups(this.currentSnapshot())
         const source = groups.find(group => group.id === node.parentId)
         const target = groups.find(group => group.id === command.parentId)
@@ -686,10 +814,14 @@ export class BookmarkCoordinator {
         }
         this.commitUndo(undo)
         return {
-          message: isFolder(node)
-            ? getT().notices.folderMoved()
-            : getT().notices.bookmarkMoved(),
-          undoId: undo.id,
+          changed: true,
+          treeMutated: true,
+          notice: {
+            message: isFolder(node)
+              ? getT().notices.folderMoved()
+              : getT().notices.bookmarkMoved(),
+            undoId: undo.id,
+          },
         }
       }
       case 'node.remove': {
@@ -723,7 +855,11 @@ export class BookmarkCoordinator {
         }
         this.removeFromAllViews(ids)
         this.commitUndo(undo)
-        return { message: label, undoId: undo.id }
+        return {
+          changed: true,
+          treeMutated: true,
+          notice: { message: label, undoId: undo.id },
+        }
       }
       case 'tile.appearance': {
         const node = this.node(command.id)
@@ -740,6 +876,11 @@ export class BookmarkCoordinator {
         Object.assign(patch, checkedAppearance(command.patch))
         const parentId = node.parentId
         const existing = { ...this.data.appearance[node.id] }
+        const changed = (patch.size !== undefined && patch.size !== existing.size)
+          || (patch.colorIndex !== undefined && patch.colorIndex !== existing.colorIndex)
+          || (patch.color !== undefined && patch.color !== existing.color)
+        if (!changed)
+          return { changed: false }
         this.data.appearance[node.id] = {
           ...existing,
           ...patch,
@@ -748,7 +889,7 @@ export class BookmarkCoordinator {
           const children = (this.node(parentId).children ?? []).filter(isLayoutable)
           this.reconcileGroupInAllViews(parentId, children)
         }
-        return undefined
+        return { changed: true }
       }
       case 'layout.commit': {
         if (command.layouts == null || typeof command.layouts !== 'object')
@@ -797,6 +938,8 @@ export class BookmarkCoordinator {
           await this.bookmarks.move(node.id, { parentId: destination })
           this.commitUndo(undo)
         }
+        const layoutsChanged = moves.length > 0
+          || Object.entries(layouts).some(([folderId, layout]) => !sameLayout(layout, this.data[this.activeKey()][folderId]))
         Object.assign(this.data[this.activeKey()], layouts)
         if (moves.length === 1) {
           const { node, destination } = moves[0]
@@ -804,25 +947,40 @@ export class BookmarkCoordinator {
         }
         return undo
           ? {
-              message: isFolder(moves[0].node)
-                ? getT().notices.folderMovedNewGroup()
-                : getT().notices.bookmarkMovedNewFolder(),
-              undoId: undo.id,
+              changed: true,
+              treeMutated: true,
+              notice: {
+                message: isFolder(moves[0].node)
+                  ? getT().notices.folderMovedNewGroup()
+                  : getT().notices.bookmarkMovedNewFolder(),
+                undoId: undo.id,
+              },
             }
-          : undefined
+          : { changed: layoutsChanged }
       }
       case 'settings.update': {
         const patch = command.patch
         validateSettingsPatch(patch)
-        this.data.settings = {
+        // Settings commands skip the tree refresh (see execute), so full
+        // prepared-phase recovery is out of reach here. Expiry pruning is
+        // time-only and safe on cached data.
+        const now = Date.now()
+        const undoCount = this.data.undos.length
+        this.data.undos = this.data.undos.filter(undo => undo.expiresAt > now)
+        const pruned = this.data.undos.length !== undoCount
+        const next: Settings = {
           ...this.data.settings,
           ...patch,
         }
+        const changed = pruned || !sameJson(next, this.data.settings)
+        this.data.settings = next
         if (patch.language !== undefined)
           applyLocale(this.data.settings.language, { persist: false })
-        return undefined
+        return { changed }
       }
       case 'layout.reset': {
+        if (!this.viewDefs().some(def => Object.keys(this.data[def.layoutsKey]).length > 0))
+          return { changed: false }
         const undo: UndoRecord = {
           id: crypto.randomUUID(),
           label: getT().undoLabels.layoutsReset(),
@@ -838,8 +996,11 @@ export class BookmarkCoordinator {
         this.data.layouts = {}
         this.data.dockLayouts = {}
         return {
-          message: getT().notices.layoutsReset(),
-          undoId: undo.id,
+          changed: true,
+          notice: {
+            message: getT().notices.layoutsReset(),
+            undoId: undo.id,
+          },
         }
       }
       case 'factory.reset': {
@@ -847,10 +1008,13 @@ export class BookmarkCoordinator {
         this.data = emptyData(this.settings)
         applyLocale(this.data.settings.language, { persist: false })
         return {
-          message: getT().notices.factoryResetDone(),
+          changed: true,
+          notice: {
+            message: getT().notices.factoryResetDone(),
+          },
         }
       }
-      case 'undo': return this.undo(command.id, command.parentId)
+      case 'undo': return { changed: true, treeMutated: true, notice: await this.undo(command.id, command.parentId) }
       default: throw new Error(getT().errors.unknownCommand())
     }
   }

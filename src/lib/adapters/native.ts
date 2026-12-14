@@ -60,8 +60,15 @@ type Response = { ok: true, snapshot?: Snapshot, result?: CommandResult } | { ok
 export function createNativeClient(): Client {
   const listeners = new Set<(snapshot: Snapshot) => void>()
   let disposed = false
+  const clientId = crypto.randomUUID()
+  let lastRevision: number | undefined
   const request = async (kind: 'snapshot' | 'execute', command?: Command): Promise<Response & { ok: true }> => {
-    const response: Response | undefined = await browser.runtime.sendMessage({ scope: MESSAGE_SCOPE, kind, command })
+    const response: Response | undefined = await browser.runtime.sendMessage({
+      scope: MESSAGE_SCOPE,
+      kind,
+      command,
+      source: clientId,
+    })
     if (!response)
       throw new Error('The extension background did not respond. Reload this tab to reconnect.')
     if (!response.ok)
@@ -82,7 +89,8 @@ export function createNativeClient(): Client {
       return
     }
     refreshInProgress = snapshot().then((value) => {
-      if (!disposed) {
+      if (!disposed && value.revision !== lastRevision) {
+        lastRevision = value.revision
         for (const listener of listeners) listener(value)
       }
     }).catch((error: unknown) => console.error('Reconnection failed:', error)).finally(() => {
@@ -93,9 +101,20 @@ export function createNativeClient(): Client {
       }
     })
   }
-  const onMessage = (message: { scope?: string, kind?: string }) => {
-    if (message?.scope === MESSAGE_SCOPE && message.kind === 'changed')
-      refresh()
+  const onMessage = (message: { scope?: string, kind?: string, snapshot?: Snapshot, source?: string }) => {
+    if (message?.scope !== MESSAGE_SCOPE || message.kind !== 'changed')
+      return
+    // The originator already applied result.snapshot; its echo adds nothing.
+    if (message.source === clientId)
+      return
+    if (message.snapshot) {
+      if (disposed || message.snapshot.revision === lastRevision)
+        return
+      lastRevision = message.snapshot.revision
+      for (const listener of listeners) listener(message.snapshot)
+      return
+    }
+    refresh()
   }
   browser.runtime.onMessage.addListener(onMessage)
   const onFocus = () => refresh()
@@ -107,6 +126,7 @@ export function createNativeClient(): Client {
       const response = await request('execute', command)
       if (!response.result)
         throw new Error('The bookmark command did not return a result.')
+      lastRevision = response.result.snapshot.revision
       return response.result
     },
     subscribe(listener) {

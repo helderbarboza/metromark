@@ -113,6 +113,61 @@ describe('commands and synchronization', () => {
     expect(result.snapshot.appearance.steam).toEqual({ size: 'small', colorIndex: 3, color: '#123456' })
     expect(update).not.toHaveBeenCalled()
   })
+  it('neither writes nor publishes for a no-op update', async () => {
+    const { coordinator, storage } = fixture()
+    const write = vi.spyOn(storage, 'write')
+    const listener = vi.fn()
+    coordinator.subscribe(listener)
+    const result = await coordinator.execute({
+      type: 'node.update',
+      id: 'steam',
+      title: 'Steam',
+      url: 'https://store.steampowered.com/',
+    })
+    expect(result.changed).toBe(false)
+    expect(write).not.toHaveBeenCalled()
+    expect(listener).not.toHaveBeenCalled()
+  })
+  it('writes and publishes exactly once for a changed update', async () => {
+    const { coordinator, storage } = fixture()
+    const write = vi.spyOn(storage, 'write')
+    const listener = vi.fn()
+    coordinator.subscribe(listener)
+    const result = await coordinator.execute({
+      type: 'node.update',
+      id: 'steam',
+      title: 'Design files',
+      url: 'https://store.steampowered.com/files',
+    })
+    expect(result.changed).toBe(true)
+    expect(listener).toHaveBeenCalledTimes(1)
+    expect(listener.mock.calls[0][0]).toBe(result.snapshot)
+    // prepareUndo writes durably before the mutation; execute saves once more.
+    expect(write).toHaveBeenCalledTimes(2)
+  })
+  it('prunes expired undos on a settings update without touching the tree', async () => {
+    const { coordinator, bookmarks } = fixture()
+    await coordinator.execute({
+      type: 'node.update',
+      id: 'steam',
+      title: 'Design files',
+      url: 'https://store.steampowered.com/files',
+    })
+    const getTree = vi.spyOn(bookmarks, 'getTree')
+    const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + UNDO_TTL + 1)
+    try {
+      const result = await coordinator.execute({
+        type: 'settings.update',
+        patch: { density: 'comfortable' },
+      })
+      expect(result.changed).toBe(true)
+      expect(result.snapshot.undos).toEqual([])
+      expect(getTree).not.toHaveBeenCalled()
+    }
+    finally {
+      now.mockRestore()
+    }
+  })
 })
 
 describe('bookmark creation', () => {
