@@ -40,6 +40,16 @@ function fitsRows(item: { y: number, h: number }, rows: number): boolean {
   return item.y >= 0 && item.y + item.h <= rows
 }
 
+/** True for a strict `#rrggbb` color. No trimming, no other CSS formats. */
+function isHexColor(value: string): boolean {
+  return /^#[0-9a-f]{6}$/i.test(value)
+}
+
+/** True for `#rrggbb`, or the empty string that clears a custom color. */
+function isHexColorOrEmpty(value: string): boolean {
+  return value === '' || isHexColor(value)
+}
+
 /** Validate a theme swatch index. Custom colors stay outside this range. */
 function checkedColorIndex(value: number): number {
   if (!Number.isInteger(value) || value < 0 || value > 7)
@@ -49,7 +59,7 @@ function checkedColorIndex(value: number): number {
 
 /** Validate a custom hex color. An empty string clears the custom color. */
 function checkedColor(value: string): string {
-  if (value !== '' && !/^#[0-9a-f]{6}$/i.test(value))
+  if (!isHexColorOrEmpty(value))
     throw new Error(getT().errors.hexColor())
   return value
 }
@@ -616,7 +626,7 @@ export class BookmarkCoordinator {
           if (background.type === 'color') {
             if (background.auto !== undefined && typeof background.auto !== 'boolean')
               throw new Error(getT().errors.invalidBackgroundMode())
-            if (background.color !== undefined && background.color !== '' && !/^#[0-9a-f]{6}$/i.test(background.color))
+            if (background.color !== undefined && !isHexColorOrEmpty(background.color))
               throw new Error(getT().errors.hexColor())
           }
           else if (background.type === 'image') {
@@ -640,7 +650,7 @@ export class BookmarkCoordinator {
               throw new Error(getT().errors.invalidParallaxZoom())
             if (background.auto !== undefined && typeof background.auto !== 'boolean')
               throw new Error(getT().errors.invalidBackgroundMode())
-            if (background.color !== undefined && background.color !== '' && !/^#[0-9a-f]{6}$/i.test(background.color))
+            if (background.color !== undefined && !isHexColorOrEmpty(background.color))
               throw new Error(getT().errors.hexColor())
           }
           else if (background.type === 'youtube') {
@@ -664,7 +674,7 @@ export class BookmarkCoordinator {
               throw new Error(getT().errors.invalidBackgroundSetting())
             if (background.auto !== undefined && typeof background.auto !== 'boolean')
               throw new Error(getT().errors.invalidBackgroundMode())
-            if (background.color !== undefined && background.color !== '' && !/^#[0-9a-f]{6}$/i.test(background.color))
+            if (background.color !== undefined && !isHexColorOrEmpty(background.color))
               throw new Error(getT().errors.hexColor())
           }
           else if (background.type === 'shader') {
@@ -690,7 +700,7 @@ export class BookmarkCoordinator {
               throw new Error(getT().errors.invalidBackgroundSetting())
             if (background.auto !== undefined && typeof background.auto !== 'boolean')
               throw new Error(getT().errors.invalidBackgroundMode())
-            if (background.color !== undefined && background.color !== '' && !/^#[0-9a-f]{6}$/i.test(background.color))
+            if (background.color !== undefined && !isHexColorOrEmpty(background.color))
               throw new Error(getT().errors.hexColor())
           }
         }

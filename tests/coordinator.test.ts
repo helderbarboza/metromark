@@ -947,3 +947,77 @@ describe('dock grid view', () => {
     expect(storage.data!.dockLayouts).toEqual({})
   })
 })
+
+describe('color validation', () => {
+  it.each(['', '#abcdef', '#ABCDEF', '#123456'])('accepts tile color %j', async (color) => {
+    const { coordinator } = fixture()
+    const result = await coordinator.execute({
+      type: 'tile.appearance',
+      id: 'steam',
+      patch: { color },
+    })
+    expect(result.snapshot.appearance.steam.color).toBe(color)
+  })
+
+  it.each([
+    '#',
+    '#fff',
+    '#12345',
+    '#1234567',
+    '#gggggg',
+    ' #123456',
+    '#123456 ',
+    'red',
+  ])('rejects tile color %j', async (color) => {
+    const { coordinator } = fixture()
+    await expect(coordinator.execute({
+      type: 'tile.appearance',
+      id: 'steam',
+      patch: { color },
+    })).rejects.toThrow('six-digit hex')
+  })
+
+  it('rejects a null tile color at runtime', async () => {
+    const { coordinator } = fixture()
+    await expect(coordinator.execute({
+      type: 'tile.appearance',
+      id: 'steam',
+      // eslint-disable-next-line ts/consistent-type-assertions
+      patch: { color: null } as never,
+    })).rejects.toThrow('six-digit hex')
+  })
+
+  it.each([
+    [
+      'color',
+      { type: 'color' },
+    ],
+    [
+      'image',
+      { type: 'image', url: '' },
+    ],
+    [
+      'youtube',
+      { type: 'youtube', url: '' },
+    ],
+    [
+      'shader',
+      { type: 'shader' },
+    ],
+  ] as const)('accepts an empty %s background color and rejects a short one', async (_type, background) => {
+    const { coordinator } = fixture()
+    const updated = await coordinator.execute({
+      type: 'settings.update',
+      patch: {
+        background: { ...background, color: '' },
+      },
+    })
+    expect(updated.snapshot.settings.background).toMatchObject({ color: '' })
+    await expect(coordinator.execute({
+      type: 'settings.update',
+      patch: {
+        background: { ...background, color: '#fff' },
+      },
+    })).rejects.toThrow('six-digit hex')
+  })
+})
