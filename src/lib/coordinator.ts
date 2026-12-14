@@ -76,6 +76,137 @@ function checkedAppearance(patch: ColorAppearance): ColorAppearance {
   return appearance
 }
 
+type ColorBackground = Extract<Settings['background'], { type: 'color' }>
+type ImageBackground = Extract<Settings['background'], { type: 'image' }>
+type YoutubeBackground = Extract<Settings['background'], { type: 'youtube' }>
+type ShaderBackground = Extract<Settings['background'], { type: 'shader' }>
+
+/** True for a finite number in the unit interval. */
+function isUnitInterval(value: unknown): boolean {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1
+}
+
+/** True for a finite parallax zoom factor in the accepted range. */
+function isParallaxZoomInRange(value: unknown): boolean {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 1 && value <= 4
+}
+
+function checkedOptionalBoolean(value: unknown, message: string): void {
+  if (value !== undefined && typeof value !== 'boolean')
+    throw new Error(message)
+}
+
+function checkedOptionalFit(value: unknown, message: string): void {
+  if (value !== undefined && !v.is(BackgroundFitSchema, value))
+    throw new Error(message)
+}
+
+function checkedOptionalColor(value: string | undefined): void {
+  if (value !== undefined && !isHexColorOrEmpty(value))
+    throw new Error(getT().errors.hexColor())
+}
+
+function checkedOptionalOpacity(value: unknown, message: string): void {
+  if (value !== undefined && !isUnitInterval(value))
+    throw new Error(message)
+}
+
+function checkedOptionalParallaxZoom(value: unknown): void {
+  if (value !== undefined && !isParallaxZoomInRange(value))
+    throw new Error(getT().errors.invalidParallaxZoom())
+}
+
+function validateColorBackground(background: ColorBackground): void {
+  checkedOptionalBoolean(background.auto, getT().errors.invalidBackgroundMode())
+  checkedOptionalColor(background.color)
+}
+
+function validateImageBackground(background: ImageBackground): void {
+  if (typeof background.url !== 'string')
+    throw new TypeError(getT().errors.invalidBackgroundImage())
+  try {
+    validateBackgroundUrl(background.url)
+  }
+  catch (error) {
+    throw new Error(error instanceof Error
+      ? error.message
+      : getT().errors.invalidBackgroundImage())
+  }
+  checkedOptionalFit(background.fit, getT().errors.invalidImageFit())
+  checkedOptionalOpacity(background.opacity, getT().errors.invalidImageOpacity())
+  checkedOptionalBoolean(background.parallax, getT().errors.invalidParallax())
+  checkedOptionalParallaxZoom(background.parallaxZoom)
+  checkedOptionalBoolean(background.auto, getT().errors.invalidBackgroundMode())
+  checkedOptionalColor(background.color)
+}
+
+function validateYoutubeBackground(background: YoutubeBackground): void {
+  if (typeof background.url !== 'string')
+    throw new TypeError(getT().errors.invalidYoutubeUrl())
+  if (background.url.trim() !== '' && parseYouTubeBackgroundTarget(background.url) === null)
+    throw new Error(getT().errors.invalidYoutubeUrl())
+  checkedOptionalFit(background.fit, getT().errors.invalidYoutubeFit())
+  checkedOptionalOpacity(background.opacity, getT().errors.invalidYoutubeOpacity())
+  checkedOptionalBoolean(background.parallax, getT().errors.invalidParallax())
+  checkedOptionalParallaxZoom(background.parallaxZoom)
+  if (background.playbackRate !== undefined && !v.is(PlaybackRateSchema, background.playbackRate))
+    throw new Error(getT().errors.invalidYoutubePlaybackRate())
+  if (background.playlistOrder !== undefined && !v.is(PlaylistOrderSchema, background.playlistOrder))
+    throw new Error(getT().errors.invalidPlaylistOrder())
+  checkedOptionalBoolean(background.paused, getT().errors.invalidBackgroundSetting())
+  checkedOptionalBoolean(background.auto, getT().errors.invalidBackgroundMode())
+  checkedOptionalColor(background.color)
+}
+
+function validateShaderBackground(background: ShaderBackground): void {
+  if (background.shaderId !== undefined && typeof background.shaderId !== 'string')
+    throw new Error(getT().errors.invalidBackgroundSetting())
+  if (background.speed !== undefined && (typeof background.speed !== 'number' || !Number.isFinite(background.speed) || background.speed < 0))
+    throw new Error(getT().errors.invalidShaderSpeed())
+  if (background.targetFps !== undefined && (typeof background.targetFps !== 'number' || !Number.isFinite(background.targetFps)))
+    throw new Error(getT().errors.invalidShaderFps())
+  checkedOptionalOpacity(background.opacity, getT().errors.invalidShaderOpacity())
+  checkedOptionalBoolean(background.mouseInteraction, getT().errors.invalidShaderMouse())
+  checkedOptionalBoolean(background.parallax, getT().errors.invalidParallax())
+  checkedOptionalParallaxZoom(background.parallaxZoom)
+  if (background.renderScale !== undefined && (typeof background.renderScale !== 'number' || !Number.isFinite(background.renderScale) || background.renderScale < 0.25 || background.renderScale > 1.5))
+    throw new Error(getT().errors.invalidShaderRenderScale())
+  if (background.quality !== undefined && !v.is(ShaderQualitySchema, background.quality))
+    throw new Error(getT().errors.invalidShaderQuality())
+  checkedOptionalBoolean(background.paused, getT().errors.invalidBackgroundSetting())
+  checkedOptionalBoolean(background.auto, getT().errors.invalidBackgroundMode())
+  checkedOptionalColor(background.color)
+}
+
+function validateBackgroundPatch(background: Settings['background']): void {
+  if (background.type === 'color')
+    validateColorBackground(background)
+  else if (background.type === 'image')
+    validateImageBackground(background)
+  else if (background.type === 'youtube')
+    validateYoutubeBackground(background)
+  else
+    validateShaderBackground(background)
+}
+
+function validateSettingsPatch(patch: Partial<Settings>): void {
+  if (patch.density !== undefined && !v.is(DensitySchema, patch.density))
+    throw new Error(getT().errors.invalidDensity())
+  if (patch.gridView !== undefined && !v.is(GridViewSchema, patch.gridView))
+    throw new Error(getT().errors.invalidGridView())
+  checkedOptionalBoolean(patch.showDomains, getT().errors.invalidDomainSetting())
+  checkedOptionalBoolean(patch.originalFavicons, getT().errors.invalidFaviconSetting())
+  checkedOptionalBoolean(patch.reducedMotion, getT().errors.invalidMotionSetting())
+  if (patch.language !== undefined && !v.is(LanguageSettingSchema, patch.language))
+    throw new Error(getT().errors.invalidLanguage())
+  if (patch.backgroundMode !== undefined
+    && !v.is(BackgroundModeSchema, patch.backgroundMode)) {
+    throw new Error(getT().errors.invalidBackgroundMode())
+  }
+  if (patch.background !== undefined)
+    validateBackgroundPatch(patch.background)
+}
+
 /** A single writer for bookmark commands and extension metadata. No UI or DOM dependency. */
 export class BookmarkCoordinator {
   private data: AppData
@@ -604,105 +735,7 @@ export class BookmarkCoordinator {
       }
       case 'settings.update': {
         const patch = command.patch
-        if (patch.density !== undefined && !v.is(DensitySchema, patch.density))
-          throw new Error(getT().errors.invalidDensity())
-        if (patch.gridView !== undefined && !v.is(GridViewSchema, patch.gridView))
-          throw new Error(getT().errors.invalidGridView())
-        if (patch.showDomains !== undefined && typeof patch.showDomains !== 'boolean')
-          throw new Error(getT().errors.invalidDomainSetting())
-        if (patch.originalFavicons !== undefined && typeof patch.originalFavicons !== 'boolean')
-          throw new Error(getT().errors.invalidFaviconSetting())
-        if (patch.reducedMotion !== undefined && typeof patch.reducedMotion !== 'boolean')
-          throw new Error(getT().errors.invalidMotionSetting())
-        if (patch.language !== undefined && !v.is(LanguageSettingSchema, patch.language))
-          throw new Error(getT().errors.invalidLanguage())
-        if (patch.backgroundMode !== undefined
-          && !v.is(BackgroundModeSchema, patch.backgroundMode)) {
-          throw new Error(getT().errors.invalidBackgroundMode())
-        }
-        if (patch.background !== undefined) {
-          const background = patch.background
-          if (background.type === 'color') {
-            if (background.auto !== undefined && typeof background.auto !== 'boolean')
-              throw new Error(getT().errors.invalidBackgroundMode())
-            if (background.color !== undefined && !isHexColorOrEmpty(background.color))
-              throw new Error(getT().errors.hexColor())
-          }
-          else if (background.type === 'image') {
-            if (typeof background.url !== 'string')
-              throw new TypeError(getT().errors.invalidBackgroundImage())
-            try {
-              validateBackgroundUrl(background.url)
-            }
-            catch (error) {
-              throw new Error(error instanceof Error
-                ? error.message
-                : getT().errors.invalidBackgroundImage())
-            }
-            if (background.fit !== undefined && !v.is(BackgroundFitSchema, background.fit))
-              throw new Error(getT().errors.invalidImageFit())
-            if (background.opacity !== undefined && (typeof background.opacity !== 'number' || !Number.isFinite(background.opacity) || background.opacity < 0 || background.opacity > 1))
-              throw new Error(getT().errors.invalidImageOpacity())
-            if (background.parallax !== undefined && typeof background.parallax !== 'boolean')
-              throw new Error(getT().errors.invalidParallax())
-            if (background.parallaxZoom !== undefined && (!Number.isFinite(background.parallaxZoom) || background.parallaxZoom < 1 || background.parallaxZoom > 4))
-              throw new Error(getT().errors.invalidParallaxZoom())
-            if (background.auto !== undefined && typeof background.auto !== 'boolean')
-              throw new Error(getT().errors.invalidBackgroundMode())
-            if (background.color !== undefined && !isHexColorOrEmpty(background.color))
-              throw new Error(getT().errors.hexColor())
-          }
-          else if (background.type === 'youtube') {
-            if (typeof background.url !== 'string')
-              throw new TypeError(getT().errors.invalidYoutubeUrl())
-            if (background.url.trim() !== '' && parseYouTubeBackgroundTarget(background.url) === null)
-              throw new Error(getT().errors.invalidYoutubeUrl())
-            if (background.fit !== undefined && !v.is(BackgroundFitSchema, background.fit))
-              throw new Error(getT().errors.invalidYoutubeFit())
-            if (background.opacity !== undefined && (typeof background.opacity !== 'number' || !Number.isFinite(background.opacity) || background.opacity < 0 || background.opacity > 1))
-              throw new Error(getT().errors.invalidYoutubeOpacity())
-            if (background.parallax !== undefined && typeof background.parallax !== 'boolean')
-              throw new Error(getT().errors.invalidParallax())
-            if (background.parallaxZoom !== undefined && (!Number.isFinite(background.parallaxZoom) || background.parallaxZoom < 1 || background.parallaxZoom > 4))
-              throw new Error(getT().errors.invalidParallaxZoom())
-            if (background.playbackRate !== undefined && !v.is(PlaybackRateSchema, background.playbackRate))
-              throw new Error(getT().errors.invalidYoutubePlaybackRate())
-            if (background.playlistOrder !== undefined && !v.is(PlaylistOrderSchema, background.playlistOrder))
-              throw new Error(getT().errors.invalidPlaylistOrder())
-            if (background.paused !== undefined && typeof background.paused !== 'boolean')
-              throw new Error(getT().errors.invalidBackgroundSetting())
-            if (background.auto !== undefined && typeof background.auto !== 'boolean')
-              throw new Error(getT().errors.invalidBackgroundMode())
-            if (background.color !== undefined && !isHexColorOrEmpty(background.color))
-              throw new Error(getT().errors.hexColor())
-          }
-          else if (background.type === 'shader') {
-            if (background.shaderId !== undefined && typeof background.shaderId !== 'string')
-              throw new Error(getT().errors.invalidBackgroundSetting())
-            if (background.speed !== undefined && (typeof background.speed !== 'number' || !Number.isFinite(background.speed) || background.speed < 0))
-              throw new Error(getT().errors.invalidShaderSpeed())
-            if (background.targetFps !== undefined && (typeof background.targetFps !== 'number' || !Number.isFinite(background.targetFps)))
-              throw new Error(getT().errors.invalidShaderFps())
-            if (background.opacity !== undefined && (typeof background.opacity !== 'number' || !Number.isFinite(background.opacity) || background.opacity < 0 || background.opacity > 1))
-              throw new Error(getT().errors.invalidShaderOpacity())
-            if (background.mouseInteraction !== undefined && typeof background.mouseInteraction !== 'boolean')
-              throw new Error(getT().errors.invalidShaderMouse())
-            if (background.parallax !== undefined && typeof background.parallax !== 'boolean')
-              throw new Error(getT().errors.invalidParallax())
-            if (background.parallaxZoom !== undefined && (!Number.isFinite(background.parallaxZoom) || background.parallaxZoom < 1 || background.parallaxZoom > 4))
-              throw new Error(getT().errors.invalidParallaxZoom())
-            if (background.renderScale !== undefined && (typeof background.renderScale !== 'number' || !Number.isFinite(background.renderScale) || background.renderScale < 0.25 || background.renderScale > 1.5))
-              throw new Error(getT().errors.invalidShaderRenderScale())
-            if (background.quality !== undefined && !v.is(ShaderQualitySchema, background.quality))
-              throw new Error(getT().errors.invalidShaderQuality())
-            if (background.paused !== undefined && typeof background.paused !== 'boolean')
-              throw new Error(getT().errors.invalidBackgroundSetting())
-            if (background.auto !== undefined && typeof background.auto !== 'boolean')
-              throw new Error(getT().errors.invalidBackgroundMode())
-            if (background.color !== undefined && !isHexColorOrEmpty(background.color))
-              throw new Error(getT().errors.hexColor())
-          }
-        }
+        validateSettingsPatch(patch)
         this.data.settings = {
           ...this.data.settings,
           ...patch,

@@ -1085,3 +1085,104 @@ describe('color validation', () => {
     expect(result.snapshot.appearance.steam.colorIndex).toBe(0)
   })
 })
+
+describe('settings validation boundaries', () => {
+  it.each([
+    [
+      'image',
+      { type: 'image', url: '' },
+      'Invalid image opacity.',
+    ],
+    [
+      'youtube',
+      { type: 'youtube', url: '' },
+      'Invalid YouTube opacity.',
+    ],
+    [
+      'shader',
+      { type: 'shader' },
+      'Invalid shader opacity.',
+    ],
+  ] as const)('accepts %s opacity 0 and 1 and rejects outside the unit interval', async (_type, background, message) => {
+    const { coordinator } = fixture()
+    for (const opacity of [0, 1]) {
+      const updated = await coordinator.execute({
+        type: 'settings.update',
+        patch: {
+          background: { ...background, opacity },
+        },
+      })
+      expect(updated.snapshot.settings.background).toMatchObject({ opacity })
+    }
+    for (const opacity of [-0.1, 1.1, Number.NaN]) {
+      await expect(coordinator.execute({
+        type: 'settings.update',
+        patch: {
+          background: { ...background, opacity },
+        },
+      })).rejects.toThrow(message)
+    }
+  })
+
+  it.each([
+    [
+      'image',
+      { type: 'image', url: '' },
+    ],
+    [
+      'youtube',
+      { type: 'youtube', url: '' },
+    ],
+    [
+      'shader',
+      { type: 'shader' },
+    ],
+  ] as const)('accepts %s parallaxZoom 1 and 4 and rejects 0.9 and 4.1', async (_type, background) => {
+    const { coordinator } = fixture()
+    for (const parallaxZoom of [1, 4]) {
+      const updated = await coordinator.execute({
+        type: 'settings.update',
+        patch: {
+          background: { ...background, parallaxZoom },
+        },
+      })
+      expect(updated.snapshot.settings.background).toMatchObject({ parallaxZoom })
+    }
+    for (const parallaxZoom of [0.9, 4.1]) {
+      await expect(coordinator.execute({
+        type: 'settings.update',
+        patch: {
+          background: { ...background, parallaxZoom },
+        },
+      })).rejects.toThrow('Invalid parallax zoom setting.')
+    }
+  })
+
+  it('rejects a negative shader speed, a non-finite frame rate, and out-of-range render scale', async () => {
+    const { coordinator } = fixture()
+    await expect(coordinator.execute({
+      type: 'settings.update',
+      patch: {
+        background: { type: 'shader', speed: -1 },
+      },
+    })).rejects.toThrow('Invalid shader speed.')
+    await expect(coordinator.execute({
+      type: 'settings.update',
+      patch: {
+        background: { type: 'shader', targetFps: Number.POSITIVE_INFINITY },
+      },
+    })).rejects.toThrow('Invalid shader frame rate.')
+    await expect(coordinator.execute({
+      type: 'settings.update',
+      patch: {
+        background: { type: 'shader', renderScale: 0.24 },
+      },
+    })).rejects.toThrow('Invalid shader render scale.')
+    await expect(coordinator.execute({
+      type: 'settings.update',
+      patch: {
+        background: { type: 'shader', renderScale: 1.51 },
+      },
+    })).rejects.toThrow('Invalid shader render scale.')
+  })
+})
