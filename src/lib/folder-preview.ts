@@ -2,11 +2,6 @@ import type { Appearance, BookmarkNode, Layout, PreviewCell, TileSize } from '$l
 import { isBookmark, isFolder } from '$lib/tree'
 import { website } from '$lib/tree-utils'
 
-/**
- * Folder tile shape (Windows-style live preview). The title occupies the last
- * grid row and spans all columns; the remaining rows render the first children
- * in the folder's own layout order.
- */
 export const FOLDER_COLUMNS: Record<TileSize, number> = {
   small: 2,
   medium: 3,
@@ -19,7 +14,6 @@ export const FOLDER_ROWS: Record<TileSize, number> = {
   wide: 3,
   large: 6,
 }
-/** Preview cells: icon columns times icon rows (all rows but the title row, except small). */
 export const FOLDER_PREVIEW: Record<TileSize, number> = {
   small: FOLDER_COLUMNS.small * FOLDER_ROWS.small,
   medium: FOLDER_COLUMNS.medium * (FOLDER_ROWS.medium - 1),
@@ -27,10 +21,8 @@ export const FOLDER_PREVIEW: Record<TileSize, number> = {
   large: FOLDER_COLUMNS.large * (FOLDER_ROWS.large - 1),
 }
 
-/** Children that get laid out in a group: bookmarks and folders, never separators. */
 export const isLayoutable = (node: BookmarkNode) => isBookmark(node) || isFolder(node)
 
-/** Order the given nodes into visual layout order (left to right, top to bottom). */
 export function orderByLayout(nodes: BookmarkNode[], layout: Layout): BookmarkNode[] {
   const byId = new Map(nodes.map(node => [node.id, node]))
   return layout.flatMap((item) => {

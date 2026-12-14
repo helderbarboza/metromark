@@ -17,7 +17,6 @@
   import { quadOut } from 'svelte/easing'
   import { scale } from 'svelte/transition'
 
-  /** Subset of the tile view the shell needs: label text and accent colors. */
   interface ShellTile {
     title: string
     url?: string
@@ -27,22 +26,15 @@
 
   interface Props extends CommonTileProps {
     tile: ShellTile
-    /** Rendered element: 'a' when the tile launches a URL, 'button' otherwise. */
     as?: 'a' | 'button'
     href?: string
     target?: string
     rel?: string
-    /** Fallback for aria-label when the parent does not set one. */
     defaultLabel: string
-    /** Noun in the quick-resize button label, e.g. 'tile' or 'folder tile'. */
     resizeNoun?: string
-    /** Tile-grid cell size in px. Sets --cell on the interactive element. */
     cell?: number
-    /** Tile-grid gap in px. Sets --gap on the interactive element. */
     gap?: number
-    /** Tile body. Receives the resolved background and foreground colors. */
     content: Snippet<[TileContentArgs]>
-    /** False when inner elements provide the background clip regions instead. */
     backgroundRegion?: boolean
   }
 
@@ -82,9 +74,6 @@
     ...rest
   }: Props = $props()
 
-  // Tile enter/exit motion. Svelte transitions run on WAAPI, so they do not
-  // conflict with the CSS transform transitions for tilt and reveal. Enter
-  // keeps opacity 1 (jest-dom treats opacity 0 as not visible); exit may fade.
   const readWorkspace = hasWorkspace()
     ? getWorkspace()
     : undefined
@@ -98,22 +87,17 @@
     : { type: 'button' as const })
   const openLabel = $derived(ariaLabel ?? defaultLabel)
 
-  // Reactive colors that update when theme/mode changes
   let colors = $derived(resolveTileColors(tile))
   const bg = $derived(colors.bg)
-  // Tile backgrounds are darkened, so white text stays readable over them.
   const fg = $derived(
     tileBackground || colors.fg === 1
       ? '#ffffff'
       : '#000000',
   )
 
-  // Update colors when theme/mode changes
   $effect(() => {
-    // Read theme/mode to create reactive dependency
     void mode.current
     void theme.current
-    // Update colors when theme/mode changes
     colors = resolveTileColors(tile)
   })
 
@@ -131,9 +115,6 @@
     tileBackground,
   }))
 
-  // Quick resize: grow through the view's preset list, then wrap straight
-  // back to the first. Null when the parent does not want the button
-  // (e.g. read-only tiles).
   const quickResize = $derived.by(():
     { target: TileSize, direction: 'grow' | 'shrink' } | null => {
     if (!onresize)

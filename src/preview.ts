@@ -14,11 +14,6 @@ import { mount } from 'svelte'
 import App from './App.svelte'
 import './styles.css'
 
-/**
- * Seed one seeded profile before the app mounts. Runs once per profile switch
- * (the marker key records the last seeded profile), so repeat visits keep any
- * local edits while switching profiles reseeds from scratch.
- */
 function seedProfile() {
   try {
     const requested = new URLSearchParams(window.location.search).get('profile')
@@ -52,7 +47,6 @@ function seedProfile() {
 seedProfile()
 
 const settings = loadSettings()
-// Suppress the preview-only "Demo" badge for published captures (`&clean=1`).
 const hideDemoBadge = new URLSearchParams(window.location.search).get('clean') === '1'
 mount(App, {
   target: document.getElementById('app')!,

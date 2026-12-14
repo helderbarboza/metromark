@@ -1,10 +1,4 @@
 <script lang='ts'>
-  // Decorative image layer for the new-tab background. Mirrors ShaderBackground.svelte:
-  // absolutely positioned, behind the page, hidden from the accessibility tree.
-  // Sources: http(s) URLs, legacy data: URIs, and `idb:` references into the
-  // IndexedDB media store (resolved once per mount to an object URL).
-  // An image that fails to load hides itself and reports through `onerror`;
-  // the base color layer stays visible.
 
   import type { ImageBackgroundSettings } from '$lib/config'
   import { isMediaKey } from '$lib/background-image'
@@ -13,25 +7,14 @@
   import { untrack } from 'svelte'
 
   interface Props {
-    /**
-     * Source: http(s) URL, legacy data:image URI, or an `idb:<uuid>` media key.
-     * Empty renders only the base color.
-     */
     src?: string
-    /** Base color under the image layer */
     color?: string
-    /** How the image fills the canvas */
     fit?: 'cover' | 'contain' | 'fill'
-    /** Layer opacity over the base color */
     opacity?: number
-    /** 0..1 progress through the horizontal scroll; drives the subtle parallax */
     scrollProgress?: number
-    /** Enable the scroll parallax. Forced off by reduced motion. */
     parallax?: boolean
-    /** Layer scale as a multiple of canvas size; bigger means wider layer and more travel */
     parallaxZoom?: ImageBackgroundSettings['parallaxZoom']
     reducedMotion?: boolean
-    /** Called when the image fails to load. The layer hides itself. */
     onerror?: () => void
   }
 
@@ -48,17 +31,8 @@
   }: Props = $props()
 
   let failed = $state(false)
-  /** Object URL for an `idb:` source, or null while it resolves / for other sources. */
   let mediaUrl = $state<string | null>(null)
-  /**
-   * Value-stable view of `src`. The parent passes a getter that reads the whole
-   * snapshot object, so effects that read `src` subscribe to unrelated settings
-   * commits. `$derived` compares by value, so consumers re-run only on a real
-   * source change.
-   */
   const srcKey = $derived(src)
-  // A new source resets the failure state: switching to a working image
-  // after a broken one must show again.
   let lastSrc = untrack(() => srcKey)
   $effect(() => {
     if (srcKey !== lastSrc) {
@@ -72,7 +46,6 @@
     onerror?.()
   }
 
-  // Resolve IndexedDB-backed media to an object URL; revoke it on change/unmount.
   $effect(() => {
     const current = srcKey
     if (!isMediaKey(current)) {
@@ -105,19 +78,11 @@
     }
   })
 
-  /** The URL the <img> actually loads: object URL for media keys, else the source itself. */
   const displaySrc = $derived(isMediaKey(src)
     ? mediaUrl
     : (src || null))
 
   const parallaxActive = $derived(parallax && !reducedMotion && src !== '' && !failed)
-  /**
-   * Offset as a percentage of the layer's own width: `translateX` percentages
-   * resolve against the layer itself. (0.5 - p) keeps the direction picked for
-   * the inverted mapping: rest is shifted positive, full scroll negative. The
-   * layer is sized in percent of the container via `--parallax-zoom`, so the
-   * parallax stays proportional at any size and needs no measurement.
-   */
   const shift = $derived((0.5 - scrollProgress) * ((parallaxZoom - 1) / parallaxZoom) * 100)
 </script>
 

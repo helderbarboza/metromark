@@ -22,8 +22,6 @@
 export const FRAGMENT_SHADER = `
 precision highp float;
 
-// --- adapter: uniforms ------------------------------------------------------
-// Shadertoy provides these; a bare WebGL context does not.
 uniform vec3 iResolution;
 uniform float iTime;
 uniform vec4 iMouse;
@@ -33,28 +31,8 @@ uniform sampler2D iChannel1;
 uniform sampler2D iChannel2;
 uniform sampler2D iChannel3;
 
-// --- adapter: textureLod ----------------------------------------------------
-// Shadertoy compiles this pass as GLSL ES 3.00, which is why the source below
-// calls textureLod(..., 0.0). This pipeline compiles GLSL ES 1.00 (which a WebGL2
-// context accepts as well), and ES 1.00 has no textureLod, so both call sites are
-// aliased to texture2D. That is the same fetch only because iChannel0 carries no
-// mip chain (MIN_FILTER = LINEAR, no generateMipmap), which pins every sample to
-// level 0 - the level upstream asks for, so the output matches Shadertoy's.
-//
-// Give the sampler a mip chain instead and texture2D picks a level from the
-// screen-space derivative: measured on this shader, ~38% of pixels shift slightly
-// and a handful around the lens flare blow out by up to 143/255, because
-// noise(ang*15) in lensFlare() feeds an atan() discontinuity into the LOD
-// estimate. Keep the texture non-mipmapped.
-//
-// Both upstream call sites pass 0.0, so the alias holds only for LOD 0.
 #define textureLod(s, uv, lod) texture2D(s, uv)
 
-// --- upstream source --------------------------------------------------------
-//Cloud Ten
-//by nimitz 2015 (twitter: @stormoid)
-//License Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported License
-// Contact the author for other licensing options
 
 #define time iTime
 mat2 mm2(in float a){float c = cos(a), s = sin(a);return mat2(c,s,-s,c);}
@@ -121,9 +99,9 @@ vec4 marchV(in vec3 ro, in vec3 rd, in float t, in vec3 bgc)
         
         vec4 col = vec4(mix( vec3(.8,.75,.85), vec3(.0), den ),den);
         col.xyz *= mix(bgc*bgc*2.5,  mix(vec3(0.1,0.2,0.55),vec3(.8,.85,.9),moy*0.4), clamp( -(den*40.+0.)*pos.y*.03-moy*0.5, 0., 1. ) );
-        col.rgb += clamp((1.-den*6.) + pos.y*0.13 +.55, 0., 1.)*0.35*mix(bgc,vec3(1),0.7); //Fringes
-        col += clamp(den*pos.y*.15, -.02, .0); //Depth occlusion
-        col *= smoothstep(0.2+moy*0.05,.0,mapV(pos+1.*lgt))*.85+0.15; //Shadows
+        col.rgb += clamp((1.-den*6.) + pos.y*0.13 +.55, 0., 1.)*0.35*mix(bgc,vec3(1),0.7);
+        col += clamp(den*pos.y*.15, -.02, .0);
+        col *= smoothstep(0.2+moy*0.05,.0,mapV(pos+1.*lgt))*.85+0.15;
         
         col.a *= .95;
         col.rgb *= col.a;
@@ -220,14 +198,13 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
     col = mix(mix(col,col.brg*vec3(1,0.75,1),clamp(g*2.,0.0,1.0)), col.bgr, clamp((g-0.5)*2.,0.,1.));
     
     col = clamp(col, 0., 1.);
-    col = col*0.5 + 0.5*col*col*(3.0-2.0*col); //saturation
-    col = pow(col, vec3(0.416667))*1.055 - 0.055; //sRGB
-    col *= pow( 16.0*q.x*q.y*(1.0-q.x)*(1.0-q.y), 0.12 ); //Vign
+    col = col*0.5 + 0.5*col*col*(3.0-2.0*col);
+    col = pow(col, vec3(0.416667))*1.055 - 0.055;
+    col *= pow( 16.0*q.x*q.y*(1.0-q.x)*(1.0-q.y), 0.12 );
 
     fragColor = vec4( col, 1.0 );
 }
 
-// --- adapter: entry point ---------------------------------------------------
 void main() {
   mainImage(gl_FragColor, gl_FragCoord.xy);
 }

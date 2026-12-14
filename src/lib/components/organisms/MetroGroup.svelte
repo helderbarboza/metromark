@@ -40,7 +40,6 @@
     layout: Layout
     tiles: Record<string, TileView>
     cell: number
-    /** Grid row count: 8 in Classic, 2 in Dock. */
     rows?: number
     draggable: boolean
     showDomains: boolean
@@ -49,15 +48,10 @@
     onDragStart: () => void
     onDragStop: () => void
     onSelect: (id: string, event: PointerEvent) => void
-    /** Called when a bookmark address is unsafe to open. The URL stays in the tree. */
     onblocked?: (url: string) => void
-    /** Quick grow/shrink handler for the button on checked tiles. Omit to hide it. */
     onResizeTile?: (id: string, size: TileSize) => void
-    /** Folder tiles activate by scrolling to their group instead of launching. */
     onActivateFolder?: (id: string) => void
-    /** Brief highlight of this group after a folder tile scrolled it into view. */
     flash?: boolean
-    /** Content of the per-group context menu, rendered in the header's trigger. */
     menu?: Snippet<[GroupView]>
     onAdd: (folderId: string) => void
   }
@@ -83,8 +77,6 @@
     onAdd,
   }: Props = $props()
 
-  // Workspace state flows through context (set by the root component); stories
-  // without a provider get inert defaults.
   const readWorkspace = hasWorkspace()
     ? getWorkspace()
     : undefined
@@ -111,8 +103,6 @@
   ))
   const movable = $derived(draggable && group.writable)
 
-  // Split entries: snapgrid-managed tiles (positioned by the engine) and
-  // static tiles (positioned by the flip wrapper below).
   const draggableEntries = $derived(layout.flatMap((entry) => {
     const tile = tiles[entry.i]
     return movable && tile?.writable
@@ -131,27 +121,11 @@
       : []
   }))
 
-  /*
-   * The container droppable must have a distinct id from the tiles inside it:
-   * dnd-kit's registry holds one entity per id, and a folder's metro-grid and
-   * its folder tile (sortable, id = bookmark id) would otherwise share the
-   * slot. Prefixing the grid id keeps both registered, so newly mounted
-   * groups accept drops (previously they silently lost the slot and could
-   * not receive drops until a reload).
-   */
   const container = createGridContainer(() => ({
     id: `grid:${group.id}`,
 
-    // Controlled state: the parent owns and persists this.
     layout,
 
-    /*
-    Critical: if containerPadding is [0, 0], board width must be:
-
-    cols × cell + (cols - 1) × horizontal gap
-
-    Otherwise SnapGrid will stretch/shrink each calculated column.
-  */
     width: cellsToPx(engineCols, cell, GAP),
 
     gridConfig: {
@@ -160,12 +134,6 @@
       margin: [GAP, GAP],
       containerPadding: [0, 0],
 
-      /*
-      Derived from the usable tile board height:
-      floor((tileWellHeight + GAP) / (cell + GAP))
-
-      Do not tie this directly to the device’s raw 768/1080 resolution.
-    */
       maxRows: rows,
     },
 
@@ -180,16 +148,7 @@
       bounded: false,
       snapToGrid: false,
 
-      /*
-      This only delays when SnapGrid claims the gesture as a drag.
-      Your separate cross-slide recognizer should own:
-        0 → REVEAL_PX: selection-band/reveal feedback
-        DRAG_PX+:     permit tile reordering
-    */
       threshold: DRAG_PX,
-      // Touch must arm on the same distance as mouse and pen. The default
-      // hold also sets touch-action: pan-y, which gives quick vertical
-      // swipes to the browser instead of the cross-slide recognizer.
       touchHold: 0,
     },
 
@@ -198,16 +157,11 @@
     },
 
     onDragStart: () => {
-      // Preserve enough board columns for the current drag.
       liveCols = usedCols(layout)
       onDragStart()
     },
 
     onDrag: (previewLayout) => {
-      /*
-      Grow only while dragging. Do not shrink during a drag,
-      because that changes the board geometry under the pointer.
-    */
       liveCols = Math.max(liveCols, usedCols(previewLayout))
     },
 
@@ -222,11 +176,6 @@
     if (dragging)
       event.preventDefault()
   }
-  /**
-   * Keyboard activation for the header trigger: dispatches a contextmenu at the
-   * trigger's position. Deferred to a microtask so it does not run nested inside
-   * the current keydown's event-delegation walk, whose handler ordering differs.
-   */
   function openGroupMenu(event: KeyboardEvent) {
     const target = event.currentTarget
     if (!(target instanceof HTMLElement))

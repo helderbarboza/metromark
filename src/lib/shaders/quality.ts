@@ -1,11 +1,3 @@
-/**
- * Pure quality-control math for the animated background.
- *
- * The renderer owns one normalized load value. The preference decides which
- * knob (render scale or frame rate) is pinned; the engine solves the other.
- * All functions here are side-effect free and unit-testable.
- */
-
 import type { SHADER_QUALITY_VALUES } from '$lib/config'
 
 export type QualityPreference = (typeof SHADER_QUALITY_VALUES)[number]

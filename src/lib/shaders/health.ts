@@ -1,7 +1,3 @@
-/**
- * Runtime frame-health sampler for the animated background.
- */
-
 import { clamp } from '$lib/shaders/quality'
 
 export interface HealthStats {

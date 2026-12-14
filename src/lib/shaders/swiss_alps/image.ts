@@ -9,21 +9,7 @@
  * (https://creativecommons.org/licenses/by-nc-sa/3.0/).
  */
 export const IMAGE = `
-/**
-  My first attempt at rendering volumetric clouds and ray marched terrain. Terrain is
-  rendered based on ray marching techniques by iq, and the clouds are rendered based
-  on techniques by Nathan Vos and Andrew Schneider(Guerrilla), and Sébastien Hillaire
-  (Epic), see buffer C for more details. 
 
-  This main image tab mostly apples some post-process effects to the terrain and cloud
-  textures, including a gaussian blue for the clouds to hide noise/ray marching
-  artifacts, and some lens flares and light scattering effects, along with a
-  luminance based reinhard tonemapper. 
-*/
-
-//-------------------------------------------------------------------------------------
-// Gaussian Blur
-//-------------------------------------------------------------------------------------
 
 #define texelOffset vec2(1.75 / iResolution.xy)
 
@@ -39,15 +25,15 @@ vec4 gaussianBlur(sampler2D buffer, vec2 uv)
     vec4 col = vec4(0.);
     
      vec2 offsets[9] = vec2[](
-        vec2(-texelOffset.x,  texelOffset.y),  // top-left
-        vec2(             0.,   texelOffset.y),  // top-center
-        vec2( texelOffset.x,  texelOffset.y),  // top-right
-        vec2(-texelOffset.x,               0.),  // center-left
-        vec2(             0.,                  0.),  // center-center
-        vec2( texelOffset.x,                0.),  // center-right
-        vec2(-texelOffset.x,  -texelOffset.y), // bottom-left
-        vec2(             0.,   -texelOffset.y), // bottom-center
-        vec2( texelOffset.x,  -texelOffset.y)  // bottom-right    
+        vec2(-texelOffset.x,  texelOffset.y),
+        vec2(             0.,   texelOffset.y),
+        vec2( texelOffset.x,  texelOffset.y),
+        vec2(-texelOffset.x,               0.),
+        vec2(             0.,                  0.),
+        vec2( texelOffset.x,                0.),
+        vec2(-texelOffset.x,  -texelOffset.y),
+        vec2(             0.,   -texelOffset.y),
+        vec2( texelOffset.x,  -texelOffset.y)
     );
     
     for(int i = 0; i < 9; i++)
@@ -58,9 +44,6 @@ vec4 gaussianBlur(sampler2D buffer, vec2 uv)
     return col;
 }
 
-//-------------------------------------------------------------------------------------
-// Lens Flare (from shadertoy.com/view/XdfXRX)
-//-------------------------------------------------------------------------------------
 
 #define ORB_FLARE_COUNT    8
 #define DISTORTION_BARREL 1.3
@@ -120,9 +103,6 @@ vec3 lensflare(vec2 uv,vec2 pos, float brightness, float size)
     return c * brightness;
 }
 
-//-------------------------------------------------------------------------------------
-// Light Scattering
-//-------------------------------------------------------------------------------------
 
 #define NUM_SAMPLES 48
 #define DENSITY .768
@@ -155,9 +135,6 @@ vec3 lightScattering(vec2 uv, vec2 lightPos, vec3 sun)
     return result * (SUN_COLOR) * .2;
 }
 
-//-------------------------------------------------------------------------------------
-// Tone mapping
-//-------------------------------------------------------------------------------------
 
 vec3 luminanceReinhard(vec3 color)
 {
@@ -167,7 +144,6 @@ vec3 luminanceReinhard(vec3 color)
     return color;
 }
 
-//-------------------------------------------------------------------------------------
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord)
 {
@@ -193,7 +169,6 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
 
     fragColor = vec4(col, 1.);
     
-    // hide the ugly red pixel
     if (fragCoord.y < 2. && fragCoord.x < 2.)
         fragColor = vec4(.6) * sun.z;
 }

@@ -1,7 +1,3 @@
-/**
- * Shared, reactive snapshot of the animated background's performance.
- */
-
 import type { QualityPreference } from '$lib/shaders/quality'
 
 export interface ShaderMetrics {

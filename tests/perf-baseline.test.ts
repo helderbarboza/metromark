@@ -9,28 +9,6 @@ import { projectGroups } from '$lib/tree'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { browser } from 'wxt/browser'
 
-/**
- * Deferred performance redesign, Phase 1 measurement harness.
- *
- * Gated: run with `PERF_BASELINE=1 npx vitest run --project unit tests/perf-baseline.test.ts`.
- * Prints one markdown row per command scenario per path. The counts are the
- * baseline for the go / no-go gate in AGENTS.md ("Deferred performance redesign").
- *
- * Native mode runs the real `native.ts` adapters against a fake `wxt/browser`;
- * the background wiring mirrors `src/entrypoints/background.ts` (subscribe ->
- * broadcast `changed` carrying snapshot + source; `snapshot`/`execute`
- * requests -> coordinator).
- * Direct mode runs the coordinator on counting memory ports with the preview
- * adapter's publish behaviour mirrored from `src/lib/adapters/preview.ts`
- * (publish -> notify subscribers with the carried snapshot, originator skipped).
- *
- * `applySnapshot` counts client-side applications: the originator applies
- * `result.snapshot` only when the result changed (as App.runCommand does),
- * and every non-origin subscriber notification applies once more. In the real App each
- * applySnapshot also re-derives `projectGroups`, so coordinator-internal
- * projectGroups (counted here) understates App-side projection work by
- * roughly one per applySnapshot.
- */
 const fake = vi.hoisted(() => {
   interface FakeState {
     memory: MemoryBookmarks | undefined
@@ -243,7 +221,6 @@ async function sleep(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms))
 }
 
-/** Wait until the counters stop moving (debounce + echo cycles drain). */
 async function settle(): Promise<void> {
   let previous = ''
   for (let round = 0; round < 25; round++) {
@@ -281,7 +258,6 @@ async function nativeHarness(): Promise<Harness> {
   stubWindow()
   const memory = installMemory(demoTree())
   const coordinator = new BookmarkCoordinator(nativeBookmarks(), nativePersistence(), SETTINGS_DEFAULTS)
-  // Mirrors background.ts: subscribe -> broadcast, requests -> coordinator.
   coordinator.subscribe((snapshot, sourceId) => {
     fake.counts.publishes++
     void browser.runtime.sendMessage({
@@ -406,7 +382,6 @@ async function directHarness(): Promise<Harness> {
   const bookmarks = new CountingBookmarks(memory)
   const persistence = new CountingPersistence(new MemoryPersistence(structuredClone(demoData())))
   const coordinator = new BookmarkCoordinator(bookmarks, persistence, SETTINGS_DEFAULTS, 'preview')
-  // Mirrors preview.ts: publish -> notify with carried snapshot, originator skipped.
   const clientId = 'direct-harness-client'
   let appliedRevision: number | undefined
   coordinator.subscribe((snapshot, sourceId) => {

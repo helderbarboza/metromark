@@ -1,6 +1,5 @@
 import { tv } from 'tailwind-variants'
 
-/** Shared Metro tile chrome. Used by TileShell (root, check) and the concrete tiles for content slots. */
 export const tileVariants = tv({
   slots: {
     root: `
@@ -28,7 +27,6 @@ export const tileVariants = tv({
       motion-reduce:after:transition-none
       motion-reduce:active:transform-none
     `,
-    // Win8-style sheen: left edge brighter, right edge darker, hue preserved.
     background: `
       bg-[linear-gradient(to_left,color-mix(in_oklab,var(--tile-bg),white_5%),var(--tile-bg)_50%,color-mix(in_oklab,var(--tile-bg),black_11%))]
     `,

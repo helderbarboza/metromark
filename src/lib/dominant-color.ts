@@ -1,17 +1,9 @@
-// Dominant-color extraction and theme-swatch matching for tile accents.
-// Pure module (no DOM) so unit tests can cover the color rules without canvas.
-
 export type Rgb = [number, number, number]
 
-/** Pixels at or below this alpha are treated as transparent. */
 const ALPHA_CUTOFF = 128
-/** Ignore near-black pixels; they have no usable accent. */
 const MIN_LIGHTNESS = 0.08
-/** Ignore near-white pixels, which are usually icon backgrounds. */
 const MAX_LIGHTNESS = 0.96
-/** Ignore grayscale and nearly grayscale pixels (black/white favicons). */
 const MIN_CHROMA = 0.04
-/** 4 bits per channel keeps equal colors in the same bucket. */
 const BUCKET_MASK = 0xF0
 
 interface Bucket {
@@ -21,11 +13,6 @@ interface Bucket {
   blue: number
 }
 
-/**
- * Find the most common chromatic color in RGBA pixel data.
- * Returns null when the icon has no usable accent color, such as a
- * black-and-white logo or a fully transparent image.
- */
 export function extractDominantColor(pixels: ArrayLike<number>): Rgb | null {
   const buckets = new Map<number, Bucket>()
 
@@ -71,11 +58,6 @@ export function extractDominantColor(pixels: ArrayLike<number>): Rgb | null {
   ]
 }
 
-/**
- * Return the index of the perceptually nearest swatch, or undefined when
- * the palette has no valid color. Comparisons use OKLab, so hues win over
- * raw RGB distance.
- */
 export function nearestSwatchIndex(rgb: Rgb, swatches: string[]): number | undefined {
   const target = rgbToOklab(rgb)
   let bestIndex: number | undefined
@@ -95,7 +77,6 @@ export function nearestSwatchIndex(rgb: Rgb, swatches: string[]): number | undef
   return bestIndex
 }
 
-/** Convert an sRGB color (0-255 channels) to OKLab: [lightness, a, b]. */
 export function rgbToOklab([red, green, blue]: Rgb): Rgb {
   const r = srgbToLinear(red)
   const g = srgbToLinear(green)

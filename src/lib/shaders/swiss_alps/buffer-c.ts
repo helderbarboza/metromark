@@ -1,16 +1,4 @@
-/**
- * Swiss Alps, Buffer C: the volumetric clouds - HZD-style density construction,
- * cone-sampled light march, Henyey-Greenstein phase and Hillaire's scatter integral,
- * written 1 pixel in 16 per frame. Verbatim from the export.
- */
 export const BUFFER_C = `
-/**
-  Buffer C draws the clouds in the sky. The texture from buffer A is used to model the
-  clouds in the ray march and the light march loops. Just like buffer B, only 1 out 16
-  pixels are processed per frame and the rest are reprojected. If anyone's interested,
-  I've compiled a useful list of resources for rendering realtime volumetric clouds
-  here: https://gist.github.com/pxv8270/e3904c49cbd8ff52cb53d95ceda3980e
-*/
 
 const vec3 noiseKernel[6u] = vec3[] 
 (
@@ -22,13 +10,9 @@ const vec3 noiseKernel[6u] = vec3[]
     vec3(-.16852403,  .14748697,  .97460106)
 );
 
-//-------------------------------------------------------------------------------------
-// Clouds modeling
-//-------------------------------------------------------------------------------------
 
 float raySphereIntersect(Ray ray, float radius)
 {
-    // note to future me: don't need "a" bcuz rd is normalized and dot(rd, rd) = 1
      float b = 2. * dot(ray.origin, ray.direction);
     float c = dot(ray.origin, ray.origin) - radius * radius;
     float d = sqrt(b * b - 4. * c);
@@ -57,7 +41,6 @@ float cloudBase(vec3 p, float y)
 float cloudDetail(vec3 p, float c, float y)
 {
     p -= WIND_DIR * 3. * iTime * WIND_SPEED;
-    // this is super expensive :(
     float hf = worleyFbm(p, CLOUD_DETAIL_FREQ, false) * .625 +
                worleyFbm(p, CLOUD_DETAIL_FREQ*2., false) * .25 +
                worleyFbm(p, CLOUD_DETAIL_FREQ*4., false) * .125;
@@ -75,9 +58,6 @@ float getCloudDensity(vec3 p, float y, bool detail)
     return ((cloudDetailTest) ? cloudDetail(p, d, y) : d);
 }
 
-//-------------------------------------------------------------------------------------
-// Clouds lighting
-//-------------------------------------------------------------------------------------
 
 float henyeyGreenstein( float sunDot, float g) {
     float g2 = g * g;
@@ -93,10 +73,9 @@ float marchToLight(vec3 p, vec3 sunDir, float sunDot, float scatterHeight)
     float totalDensity = 0.;
     for(int i = 0; i < CLOUD_LIGHT_STEPS; ++i)
     {
-        // cone sampling as explained in GPU Pro 7 article
          vec3 cp = p + lightRayDist + coneSpread * noiseKernel[i] * float(i);
         float y = cloudHeightFract(length(p));
-        if (y > .95 || totalDensity > .95) break; // early exit
+        if (y > .95 || totalDensity > .95) break;
         totalDensity += getCloudDensity(cp, y, false) * lightRayStepSize;
         lightRayDist += lightRayDir;
     }
@@ -105,7 +84,6 @@ float marchToLight(vec3 p, vec3 sunDir, float sunDot, float scatterHeight)
                 CLOUD_ABSORPTION_TOP, scatterHeight)) * (1. - exp(-totalDensity * 2.));
 }
 
-//-------------------------------------------------------------------------------------
 
 void mainImage( out vec4 fragColor, in vec2 fragCoord )
 {
@@ -118,12 +96,11 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
     
     bool updatePixel = writeToPixel(fragCoord, iFrame);
     
-    if (updatePixel) // only draw 1/16th resolution per frame
+    if (updatePixel)
     {
         
         Ray ray = getCameraRay(uv, iTime);
         vec3 sun = getSun(mouse, iTime);
-        // clouds don't get blindingly bright with sun at zenith
         sun.z = clamp(sun.z, 0., .8);
         vec3 sunDir = normalize(vec3(sun.x, sun.z, -1.));
         float sunDot = max(0., dot(ray.direction, sunDir));
@@ -132,14 +109,12 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
         if (terrainDist > CAMERA_FAR)
         {
 
-            // clouds
             ray.origin.y = EARTH_RADIUS;
             float start = raySphereIntersect(ray, EARTH_RADIUS + CLOUD_BOTTOM);
             float end = raySphereIntersect(ray, EARTH_RADIUS + CLOUD_TOP);
             float cameraRayDist = start;
             float cameraRayStepSize = (end - start) / float(CLOUD_STEPS);
             
-            // blue noise offset
             cameraRayDist += cameraRayStepSize * texelFetch(iChannel3,
                             (ivec2(fragCoord) + iFrame * ivec2(113, 127)) & 1023, 0).r;
             vec3 skyCol = atmosphericScattering(vec2(0.15, 0.05),
@@ -149,10 +124,8 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
             float sunScatterHeight = smoothstep(.15, .4, sun.z);
             float hgPhase = mix(henyeyGreenstein(sunDot, .4),
                                 henyeyGreenstein(sunDot, -.1), .5);
-            // sunrise/sunset hack
             hgPhase = max(hgPhase, 1.6 * henyeyGreenstein(sqrt(sunDot),
                             SAT(.8 - sunScatterHeight)));
-            // shitty night time hack
             hgPhase = mix(pow(sunDot, .25), hgPhase, sunHeight);
             
             vec4 intScatterTrans = vec4(0., 0., 0., 1.);
@@ -167,13 +140,11 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
                     ambient = mix(CLOUDS_AMBIENT_BOTTOM, CLOUDS_AMBIENT_TOP, 
                                       heightFract);
                     
-                    // cloud illumination
                     vec3 luminance = (ambient * SAT(pow(sun.z + .04, 1.4))
                         + skyCol * .125 + (sunHeight * skyCol + vec3(.0075, .015, .03))
                         * SUN_COLOR * hgPhase
                         * marchToLight(p, sunDir, sunDot, sunScatterHeight)) * density;
 
-                    // improved scatter integral by Sébastien Hillaire
                     float transmittance = exp(-density * cameraRayStepSize);
                     vec3 integScatter = (luminance - luminance * transmittance)
                         * (1. / density);
@@ -187,7 +158,6 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
                 cameraRayDist += cameraRayStepSize;
             }
 
-            // blend clouds with sky at a distance near the horizon (again super hacky)
             float fogMask = 1. - exp(-smoothstep(.15, 0., ray.direction.y) * 2.);
             vec3 fogCol = atmosphericScattering(uv * .5 + .2, sun.xy * .5 + .2, false);
             intScatterTrans.rgb = mix(intScatterTrans.rgb,
@@ -196,7 +166,6 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
 
             col = vec4(max(vec3(intScatterTrans.rgb), 0.), intScatterTrans.a);
             
-            //temporal reprojection
             col = mix(prevCol, col, .5);
         }
     }

@@ -29,13 +29,13 @@ export function flip3d(
     delay = 0,
     duration = 600,
     easing = cubicOut,
-    hinge = 'left', // 'left' | 'right' | 'top' | 'bottom' | 'center'
-    origin, // optional custom transform-origin, overrides hinge's
-    axis, // optional 'X' | 'Y' override
+    hinge = 'left',
+    origin,
+    axis,
     angle = 90,
-    direction = 1, // -1 swings the other way (toward the viewer)
+    direction = 1,
     perspective = 800,
-    fade = false, // also fade opacity
+    fade = false,
     startScale = 1,
   }: Flip3dParams = {},
 ): TransitionConfig {

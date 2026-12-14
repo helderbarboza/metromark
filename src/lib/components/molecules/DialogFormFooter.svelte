@@ -5,12 +5,9 @@
   import * as Dialog from '$lib/components/ui/dialog'
 
   interface Props {
-    /** True while the submit command runs; swaps the label to Saving and disables both buttons. */
     busy: boolean
-    /** Extra disabled condition for the submit button (for example, no folder selected). */
     disabled?: boolean
     oncancel: () => void
-    /** Submit label for the idle state. */
     children: Snippet
   }
 

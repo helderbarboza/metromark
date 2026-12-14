@@ -1,9 +1,4 @@
-// FOUC prevention for mode-watcher. Extension-page CSP blocks the inline
-// script ModeWatcher would otherwise inject, so the newtab page loads this
-// static file (copied from public/ by Vite and WXT) before first paint.
-// Storage keys and defaults mirror mode-watcher's own conventions.
 ;(function () {
-  // theme-color per theme: the theme base00 (background) hex.
   // BEGIN GENERATED THEME COLORS - do not edit; run `npm run generate:themes` after editing src/lib/themes.ts
   var DEFAULT_LIGHT_THEME = 'catppuccin-latte'
   var DEFAULT_DARK_THEME = 'catppuccin-mocha'
@@ -40,12 +35,11 @@
   var theme = localStorage.getItem('mode-watcher-theme')
   try {
     var saved = JSON.parse(localStorage.getItem('app-theme-selections') || 'null')
-    var savedTheme = saved && saved[light ? 'light' : 'dark']
-    if (typeof savedTheme === 'string')
-      theme = savedTheme
+    var savedThemeFromModeWatcherStorage = saved && saved[light ? 'light' : 'dark']
+    if (typeof savedThemeFromModeWatcherStorage === 'string')
+      theme = savedThemeFromModeWatcherStorage
   }
   catch {
-    // A malformed selection falls back to mode-watcher's stored theme.
   }
   if (typeof theme !== 'string' || !Object.prototype.hasOwnProperty.call(THEME_COLORS, theme))
     theme = light ? DEFAULT_LIGHT_THEME : DEFAULT_DARK_THEME

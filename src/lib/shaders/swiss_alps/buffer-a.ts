@@ -1,14 +1,4 @@
-/**
- * Swiss Alps, Buffer A: the tileable Perlin-Worley and Worley fbm noises the cloud
- * pass samples. Regenerates only when Buffer B reports a resolution change, and
- * copies its own previous frame otherwise. Verbatim from the export.
- */
 export const BUFFER_A = `
-/**
-  Buffer A generates Perlin-Worley and Worley fbm noises used for modeling clouds
-  in buffer C. This buffer only writes to texture at the beginning or whenever the
-  viewport resolution is changed.
-*/
 
 bool resolutionChanged() {
     return int(texelFetch(iChannel1, ivec2(0), 0).r) != int(iResolution.x);

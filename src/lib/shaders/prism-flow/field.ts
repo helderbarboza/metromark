@@ -27,8 +27,6 @@ uniform vec3 iResolution;
 uniform float iTime;
 uniform sampler2D iChannel0;
 
-// ---- Wayglim preset, baked to constants (values derived with the upstream
-// arithmetic, not copied raw from the settings file) ----
 const float LOOP_START = 1.1401016666666667;
 const float LOOP_RATE = 0.008333333333333333;
 const float LOOP_RADIANS = 62.83185307179586;
@@ -116,7 +114,6 @@ float cfPointerFalloff = 0.0;
 
 out vec4 cfFragColor;
 
-// === Paper Shaders PAPER_GRAIN_NOISE_GLSL (Apache 2.0, Copyright 2026 Paper) ===
 vec3 permute(vec3 x){return mod(((x*34.0)+ 1.0)*x,289.0);}
 float snoise(vec2 v){
 const vec4 C=vec4(0.211324865405187,0.366025403784439,
@@ -184,7 +181,6 @@ amplitude*=0.6;
 return total;
 }
 
-// === CF_MOTION_PAPER_GRAIN_GLSL (Apache 2.0, Copyright 2026 Paper) ===
 vec3 paperGrainShape(
 vec2 grain_uv,
 float intensity,
@@ -240,7 +236,6 @@ vec3 grainColor=paperSpectrumGradient(paperShape.y,softness,paperShape.z);
 return vec4(grainColor,paperShape.x);
 }
 
-// === CF_MOTION_FORM_GLSL (Apache 2.0, Copyright 2026 Paper) ===
 vec2 cfPathPoint(int i){
 vec4 q=uPath[i/2];
 return((i % 2==0?q.xy:q.zw)*2.0-1.0)*vec2(1.0,-1.0)*iResolution.xy/min(iResolution.x,iResolution.y);
@@ -297,7 +292,6 @@ float along=0.6*R*(a-1.5707963-0.5*sin(2.0*a));
 return vec2(along,cfFormDistance(p,R,rr));
 }
 
-// === CF_MOTION_SHEET_GLSL (Apache 2.0, Copyright 2026 Paper) ===
 float dispersionCurveProfile(float u){
 if(uCurveForm<0.5)return 0.0;
 if(uCurveForm<1.5)return u*u;
@@ -393,7 +387,6 @@ result.sheetAcc=sheetAcc;
 return result;
 }
 
-// === CF_MOTION_COMPOSE_GLSL (Apache 2.0, Copyright 2026 Paper) ===
 float generateFineNoise(vec2 p){
 vec3 p3=fract(vec3(p.xyx)*8.6231);
 p3 +=dot(p3,p3.yzx+67.92);

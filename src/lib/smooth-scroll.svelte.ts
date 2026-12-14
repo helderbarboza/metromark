@@ -1,12 +1,3 @@
-/**
- * Smooth horizontal board scrolling for the Metro tile board.
- *
- * Owns the wheel-driven easing loop (requestAnimationFrame), the scroll
- * progress/canScroll/activeGroup state read by the footer, and the rule
- * that a user wheel scroll dismisses an open context menu while incidental
- * programmatic scrolls do not.
- */
-/** Scroll a group element into view, leaving a 68px margin on the left. */
 export function scrollGroupIntoView(scroller: HTMLElement, element: HTMLElement, reducedMotion: boolean): void {
   scroller.scrollTo({
     left: Math.max(0, element.offsetLeft - 68),
@@ -24,11 +15,6 @@ export class SmoothScroller {
   #targetScroll = 0
   #currentScroll = 0
   #smoothFrame: number | null = null
-  /**
-   * Timestamp of the last wheel event, used to tell user scrolls (dismiss the
-   * context menu) from incidental programmatic ones such as layout-transition
-   * clamps and scrollIntoView, which must not dismiss it.
-   */
   #wheelIntentAt = 0
 
   #getScroller: () => HTMLElement | null
@@ -71,10 +57,6 @@ export class SmoothScroller {
     )
   }
 
-  /**
-   * A user scroll (wheel/touchpad) dismisses the context menu. Incidental
-   * programmatic scrolls (layout transitions, scrollIntoView) do not.
-   */
   closeMenuOnBoardScroll = () => {
     if (this.#isMenuOpen() && performance.now() - this.#wheelIntentAt < 600)
       this.#closeMenu()
@@ -99,7 +81,6 @@ export class SmoothScroller {
     }
     const diff = this.#targetScroll - this.#currentScroll
 
-    // Stop when close enough
     if (Math.abs(diff) < 0.5) {
       this.#currentScroll = this.#targetScroll
       scroller.scrollLeft = this.#currentScroll
@@ -108,7 +89,7 @@ export class SmoothScroller {
       return
     }
 
-    this.#currentScroll += diff * 0.15 // easing factor (lower = smoother/slower)
+    this.#currentScroll += diff * 0.15
     scroller.scrollLeft = this.#currentScroll
     this.#smoothFrame = requestAnimationFrame(this.#smoothScroll)
   }
@@ -147,10 +128,8 @@ export class SmoothScroller {
     }
 
     if (this.#smoothFrame === null) {
-      // Resync in case of external scrolls (scrollbar, keyboard, buttons).
       this.#targetScroll = scroller.scrollLeft
       this.#currentScroll = scroller.scrollLeft
-      // Avoid CSS smooth behavior double-smoothing direct scrollLeft writes.
       scroller.style.scrollBehavior = 'auto'
     }
 

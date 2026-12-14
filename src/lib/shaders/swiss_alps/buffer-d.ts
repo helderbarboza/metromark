@@ -1,12 +1,4 @@
-/**
- * Swiss Alps, Buffer D: TXAA over the cloud pass, with a variance clamp on the
- * history buffer. Verbatim from the export.
- */
 export const BUFFER_D = `
-/**
-  Buffer D performs TXAA on the clouds from buffer C to hide some blue noise and
-  ghosting artifacts.
-*/
 
 const ivec2 offsets[8u] = ivec2[]
 (
@@ -25,7 +17,6 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
     vec4 colorAvg = currentBuffer;
     vec4 colorVar = currentBuffer * currentBuffer;
     
-    // Marco Salvi's Implementation (by Chris Wyman)
     for(int i = 0; i < 8; i++)
     {
         vec4 neighborTexel = texelFetch(iChannel0, ivec2(fragCoord.xy) + offsets[i], 0);

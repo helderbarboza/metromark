@@ -10,12 +10,6 @@ export default defineConfig({
   manifest: ({ browser }) => ({
     name: 'MetroMark — Your bookmarks at a glance',
     description: 'Make your new tab your own: Metro-style tiles, themes and backgrounds, with your bookmarks arranged your way.',
-    // Chrome-only `favicon` permission for the local favicon-cache tier.
-    // Firefox has no equivalent scheme, so it stays permission-free there.
-    // `declarativeNetRequestWithHostAccess` + the youtube-nocookie host
-    // permission let the extension set the Referer header on the YouTube
-    // embed request; without it, current Chromium sends no Referer from
-    // extension pages and YouTube refuses to play the embed (error 153).
     permissions: browser === 'firefox'
       ? ['bookmarks', 'storage', 'declarativeNetRequestWithHostAccess']
       : [

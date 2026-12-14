@@ -13,7 +13,6 @@
 
   interface Props extends CommonTileProps {
     tile: BookmarkTileDef
-    /** Rendered element: 'a' when the tile launches a URL, 'button' otherwise. */
     as?: 'a' | 'button'
     href?: string
     target?: string

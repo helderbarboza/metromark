@@ -25,7 +25,6 @@
     onclose: () => void
   } = $props()
 
-  // This dialog mounts only while a loaded snapshot is present.
   const readSnapshot = requireSnapshot()
   const snapshot = $derived(readSnapshot())
 

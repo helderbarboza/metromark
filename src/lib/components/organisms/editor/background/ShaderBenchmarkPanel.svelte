@@ -1,5 +1,4 @@
 <script lang='ts'>
-  // Benchmark controls live beside the shader gallery and its result badges.
 
   import LL from '$i18n/i18n-svelte'
   import Icon from '$lib/components/atoms/Icon.svelte'

@@ -90,7 +90,6 @@ export function demoData(): AppData {
     id,
     { size: 'medium' as const, colorIndex: idx % 8 },
   ]))
-  // Override steam to large (4x4 in layout)
   appearance.steam = { size: 'large', colorIndex: appearance.steam.colorIndex }
   return {
     ...emptyData(SETTINGS_DEFAULTS),

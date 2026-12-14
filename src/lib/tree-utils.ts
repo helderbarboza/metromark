@@ -1,4 +1,3 @@
-/** Stable accent index from a string (domains, folder ids). 0-7. */
 export function hashColorIndex(value: string): number {
   const hash = [...value].reduce((n, letter) => (n * 31 + letter.charCodeAt(0)) >>> 0, 0)
   return hash % 8

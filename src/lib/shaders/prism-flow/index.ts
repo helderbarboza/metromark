@@ -29,7 +29,6 @@ export const prismFlow: ShaderDefinition = {
   id: 'prism-flow',
   name: 'Prism Flow',
   vertexShader: VERTEX_SHADER,
-  // The lens pass is the final pass; it is what the canvas sees.
   fragmentShader: LENS,
   glslVersion: 300,
   renderScale: 0.5,
@@ -38,9 +37,6 @@ export const prismFlow: ShaderDefinition = {
       id: 'field',
       fragmentShader: FIELD,
       channels: [
-        // Upstream binds an R8 128x128 grain texture (embedded as base64 in
-        // the preset). MetroMark does not ship it; the pipeline's generated
-        // 128x128 RGBA noise is bound instead.
         {
           texture: { noise: 128 },
         },

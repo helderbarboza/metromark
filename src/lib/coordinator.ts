@@ -38,16 +38,13 @@ export function emptyData(settings: Settings): AppData {
 interface PerformResult {
   changed: boolean
   notice?: Notice
-  /** True when the command mutated native bookmarks, so execute must re-read the tree. */
   treeMutated?: boolean
 }
 
-/** Deep equality for plain JSON values (settings). Key order follows construction. */
 function sameJson(a: unknown, b: unknown): boolean {
   return JSON.stringify(a) === JSON.stringify(b)
 }
 
-/** Field-wise layout equality (key order in stored items is not significant). */
 function sameLayout(a: Layout | undefined, b: Layout | undefined): boolean {
   if (!a || !b)
     return a === b
@@ -58,29 +55,24 @@ function sameLayout(a: Layout | undefined, b: Layout | undefined): boolean {
     })
 }
 
-/** True when a stored layout item fits the given row count. */
 function fitsRows(item: { y: number, h: number }, rows: number): boolean {
   return item.y >= 0 && item.y + item.h <= rows
 }
 
-/** True for a strict `#rrggbb` color. No trimming, no other CSS formats. */
 function isHexColor(value: string): boolean {
   return /^#[0-9a-f]{6}$/i.test(value)
 }
 
-/** True for `#rrggbb`, or the empty string that clears a custom color. */
 function isHexColorOrEmpty(value: string): boolean {
   return value === '' || isHexColor(value)
 }
 
-/** Validate a theme swatch index. Custom colors stay outside this range. */
 function checkedColorIndex(value: number): number {
   if (!Number.isInteger(value) || value < 0 || value > 7)
     throw new Error(getT().errors.colorIndexRange())
   return value
 }
 
-/** Validate a custom hex color. An empty string clears the custom color. */
 function checkedColor(value: string): string {
   if (!isHexColorOrEmpty(value))
     throw new Error(getT().errors.hexColor())
@@ -89,7 +81,6 @@ function checkedColor(value: string): string {
 
 type ColorAppearance = Pick<Appearance, 'colorIndex' | 'color'>
 
-/** Validate the color fields of an appearance patch. Omitted fields stay omitted. */
 function checkedAppearance(patch: ColorAppearance): ColorAppearance {
   const appearance: ColorAppearance = {}
   if (patch.colorIndex !== undefined)
@@ -104,12 +95,10 @@ type ImageBackground = Extract<Settings['background'], { type: 'image' }>
 type YoutubeBackground = Extract<Settings['background'], { type: 'youtube' }>
 type ShaderBackground = Extract<Settings['background'], { type: 'shader' }>
 
-/** True for a finite number in the unit interval. */
 function isUnitInterval(value: unknown): boolean {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1
 }
 
-/** True for a finite parallax zoom factor in the accepted range. */
 function isParallaxZoomInRange(value: unknown): boolean {
   return typeof value === 'number' && Number.isFinite(value) && value >= 1 && value <= 4
 }
@@ -230,7 +219,6 @@ function validateSettingsPatch(patch: Partial<Settings>): void {
     validateBackgroundPatch(patch.background)
 }
 
-/** A single writer for bookmark commands and extension metadata. No UI or DOM dependency. */
 interface EmittedSnapshot {
   snapshot: Snapshot
   treeKey: string
@@ -243,8 +231,7 @@ interface EmittedSnapshot {
 export class BookmarkCoordinator {
   private data: AppData
   private tree: BookmarkNode[] = []
-  // Random epoch so a restarted coordinator never reuses a version a live tab already applied.
-  private revision = crypto.getRandomValues(new Uint32Array(1))[0]
+  private revisionWithRandomRestartEpoch = crypto.getRandomValues(new Uint32Array(1))[0]
   private tail: Promise<unknown> = Promise.resolve()
   private listeners = new Set<(snapshot: Snapshot, sourceId?: string) => void>()
   private emitted: EmittedSnapshot | undefined
@@ -261,7 +248,6 @@ export class BookmarkCoordinator {
     readonly mode: 'preview' | 'extension' = 'extension',
   ) {
     this.data = emptyData(settings)
-    // Registration is synchronous, before the first asynchronous read.
     this.unsubscribe = bookmarks.onChange(() => {
       clearTimeout(this.timer)
       this.timer = setTimeout(() => {
@@ -272,8 +258,6 @@ export class BookmarkCoordinator {
           const recovered = this.recoverPrepared()
           if (recovered)
             await this.save()
-          // Own mutations re-read identical here and publish nothing; genuine
-          // external changes always differ from the last published tree.
           if (recovered || this.treeKeyOf(this.tree) !== this.lastPublishedTreeKey)
             this.publish()
         }).catch((error: unknown) => console.error('Bookmark refresh failed:', error))
@@ -314,12 +298,6 @@ export class BookmarkCoordinator {
     return JSON.stringify(tree)
   }
 
-  /**
-   * Build the snapshot handed to clients. Bumps `revision` only when the
-   * emitted content differs from the previous emission, and reuses the
-   * previous part objects (tree, appearance, layouts, settings, undos)
-   * whose content is unchanged, so clients can memoize on references.
-   */
   private emitSnapshot(): Snapshot {
     const next = this.currentSnapshot()
     const keys = {
@@ -341,7 +319,7 @@ export class BookmarkCoordinator {
       return previous.snapshot
     }
     if (previous)
-      this.revision++
+      this.revisionWithRandomRestartEpoch++
     const shared: Snapshot = {
       ...next,
       tree: previous && keys.treeKey === previous.treeKey
@@ -359,7 +337,7 @@ export class BookmarkCoordinator {
       undos: previous && keys.undosKey === previous.undosKey
         ? previous.snapshot.undos
         : next.undos,
-      revision: this.revision,
+      revision: this.revisionWithRandomRestartEpoch,
     }
     this.emitted = { snapshot: shared, ...keys }
     return shared
@@ -426,22 +404,18 @@ export class BookmarkCoordinator {
       throw new Error(getT().errors.cannotMoveIntoSelf())
   }
 
-  /** All registered grid views, in definition order. */
   private viewDefs() {
     return GRID_VIEW_IDS.map(gridViewDef)
   }
 
-  /** Defs of every view other than the active one. */
   private otherDefs() {
     return this.viewDefs().filter(def => def.id !== gridViewDef(this.data.settings.gridView).id)
   }
 
-  /** The def of the active view. */
   private activeDef() {
     return gridViewDef(this.data.settings.gridView)
   }
 
-  /** Which layouts map the active view uses. */
   private activeKey(): 'layouts' | 'dockLayouts' {
     return this.activeDef().layoutsKey
   }
@@ -450,7 +424,6 @@ export class BookmarkCoordinator {
     return this.activeDef().rows
   }
 
-  /** Map used by the other view; kept in sync by the move/commit paths. */
   private inactiveKey(): 'layouts' | 'dockLayouts' {
     return this.otherDefs()[0]?.layoutsKey ?? 'dockLayouts'
   }
@@ -459,12 +432,10 @@ export class BookmarkCoordinator {
     return this.otherDefs()[0]?.rows ?? this.activeRows()
   }
 
-  /** Saved tile dimensions for the given rows, falling back to the default size. */
   private tileDimensions(id: string, rows: number): [number, number] {
     return SIZES[effectiveTileSize(this.data.appearance[id]?.size ?? APPEARANCE_DEFAULTS.size, rows)]
   }
 
-  /** Drop the given tiles from every group of every view's layout map. */
   private removeFromAllViews(ids: ReadonlySet<string>): void {
     for (const def of this.viewDefs()) {
       const map = { ...this.data[def.layoutsKey] }
@@ -474,7 +445,6 @@ export class BookmarkCoordinator {
     }
   }
 
-  /** Reconcile one group's layout in every view after its tiles changed size. */
   private reconcileGroupInAllViews(parentId: string, children: BookmarkNode[]): void {
     for (const def of this.viewDefs()) {
       this.data[def.layoutsKey][parentId] = reconcileLayout(
@@ -486,11 +456,6 @@ export class BookmarkCoordinator {
     }
   }
 
-  /**
-   * Mirror a Move-to-folder relocation into the inactive view. The moved tile
-   * drops out of the old group and lands at the next free slot in the new one;
-   * other groups keep their entries and self-heal on projection.
-   */
   private mirrorMovedTileInInactiveView(nodeId: string, sourceId: string, destinationId: string): void {
     const other = this.inactiveKey()
     const otherRows = this.inactiveRows()
@@ -508,11 +473,6 @@ export class BookmarkCoordinator {
     }
   }
 
-  /**
-   * Mirror a drag relocation into the inactive view: remove the tile from
-   * every group there, then drop it at the destination's next free slot. Its
-   * active-view coordinates cannot be reused in the other view.
-   */
   private mirrorDraggedTileInInactiveView(nodeId: string, destinationId: string): void {
     const other = this.inactiveKey()
     const otherRows = this.inactiveRows()
@@ -528,7 +488,6 @@ export class BookmarkCoordinator {
     this.data[other] = otherMap
   }
 
-  /** Remap restored folder ids in both view maps. Legacy records without a Dock map restore as empty. */
   private remapRestoredIds(
     map: Record<string, string>,
     layouts: Record<string, Layout>,
@@ -546,11 +505,6 @@ export class BookmarkCoordinator {
     }
   }
 
-  /**
-   * Put a restored tile back at its backed-up position in every view where
-   * the position fits that view's rows. A stale-view position that does not
-   * fit leaves the map unchanged; reconcileLayout re-places it on next read.
-   */
   private restorePositionAcrossViews(position: Layout[number], newId: string, target: string): void {
     for (const def of this.viewDefs()) {
       const key = def.layoutsKey
@@ -574,7 +528,7 @@ export class BookmarkCoordinator {
       appearance: this.data.appearance,
       layouts: this.data[this.activeKey()],
       settings: this.data.settings,
-      revision: this.revision,
+      revision: this.revisionWithRandomRestartEpoch,
       mode: this.mode,
       undos: this.data.undos.filter(undo => undo.phase === 'committed' && undo.expiresAt > Date.now()).map(undo => ({
         id: undo.id,
@@ -638,7 +592,6 @@ export class BookmarkCoordinator {
     }
     this.data.undos = this.data.undos.filter(record => record.expiresAt > Date.now()).slice(-19)
     this.data.undos.push(undo)
-    // The destructive API call is not allowed to proceed if this write fails.
     try {
       await this.save()
     }
@@ -658,21 +611,16 @@ export class BookmarkCoordinator {
     return this.exclusive(async () => {
       if (typeof command?.type !== 'string')
         throw new TypeError(getT().errors.invalidCommand())
-      // Settings changes never touch the bookmark tree. Skip the tree reads so
-      // high-frequency updates (slider drags) stay cheap. Exception: settings
-      // commands prune expired Undo records only (see settings.update in
-      // perform); prepared-phase recovery needs a fresh tree and stays with
-      // tree-touching commands, snapshot(), and external-change refresh.
-      const settingsOnly = command.type === 'settings.update'
+      const settingsOnlySkippingTreeRefreshAndPreparedRecovery = command.type === 'settings.update'
       let recoveryChanged = false
-      if (!settingsOnly) {
+      if (!settingsOnlySkippingTreeRefreshAndPreparedRecovery) {
         await this.refresh()
         recoveryChanged = this.recoverPrepared()
       }
       try {
         const { changed: commandChanged, notice, treeMutated = false } = await this.perform(command)
         let treeChanged = false
-        if (!settingsOnly) {
+        if (!settingsOnlySkippingTreeRefreshAndPreparedRecovery) {
           if (commandChanged && treeMutated)
             await this.refresh()
           treeChanged = this.treeKeyOf(this.tree) !== this.lastPublishedTreeKey
@@ -690,7 +638,7 @@ export class BookmarkCoordinator {
         }
       }
       catch (error) {
-        if (!settingsOnly) {
+        if (!settingsOnlySkippingTreeRefreshAndPreparedRecovery) {
           await this.refresh()
           if (this.recoverPrepared())
             await this.save().catch(() => undefined)
@@ -709,7 +657,6 @@ export class BookmarkCoordinator {
         const created = await this.bookmarks.create({
           parentId: command.parentId,
           title: this.title(command.title),
-          // Unsafe schemes stay in the tree; launch-url.ts guards every opening path.
           url: command.url.trim(),
         })
         if (Object.keys(appearance).length > 0) {
@@ -756,7 +703,6 @@ export class BookmarkCoordinator {
         if (command.url !== undefined) {
           if (!isBookmark(node))
             throw new Error(getT().errors.foldersNoUrl())
-          // Unsafe schemes stay in the tree; launch-url.ts guards every opening path.
           after.url = command.url.trim()
         }
         if (after.title === node.title && after.url === node.url)
@@ -798,8 +744,6 @@ export class BookmarkCoordinator {
           position,
         })
         await this.bookmarks.move(node.id, { parentId: command.parentId })
-        // Folder tiles keep their size and position through a Move-to-folder
-        // as part of the same layout sync.
         if ((isBookmark(node) || isFolder(node)) && source && target && position) {
           const key = this.activeKey()
           this.data[key] = {
@@ -961,9 +905,6 @@ export class BookmarkCoordinator {
       case 'settings.update': {
         const patch = command.patch
         validateSettingsPatch(patch)
-        // Settings commands skip the tree refresh (see execute), so full
-        // prepared-phase recovery is out of reach here. Expiry pruning is
-        // time-only and safe on cached data.
         const now = Date.now()
         const undoCount = this.data.undos.length
         this.data.undos = this.data.undos.filter(undo => undo.expiresAt > now)
@@ -1004,7 +945,6 @@ export class BookmarkCoordinator {
         }
       }
       case 'factory.reset': {
-        // Restore MetroMark presentation data only. Native bookmarks stay untouched.
         this.data = emptyData(this.settings)
         applyLocale(this.data.settings.language, { persist: false })
         return {
@@ -1063,7 +1003,6 @@ export class BookmarkCoordinator {
           })
           newId = created.id
           payload.restored![old.id] = newId
-          // Persist progress so a partial restore can be retried without duplicating siblings.
           await this.save()
         }
         for (const [childIndex, child] of (old.children ?? []).entries()) await restore(child, newId, childIndex)

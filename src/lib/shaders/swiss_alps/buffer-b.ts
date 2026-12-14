@@ -1,16 +1,5 @@
-/**
- * Swiss Alps, Buffer B: ray marched terrain with iq's three-light model and height
- * fog, written 1 pixel in 16 per frame and copied forward otherwise. Verbatim from
- * the export.
- */
 export const BUFFER_B = `
-/**
-  Buffer B ray marches and shades the terrain using iq's 3 light model and improved
-  height fog. This buffer only updates 1 pixel in a 4x4 grid per frame, and the rest
-  are reprojected.
-*/
 
-// Iq's slightly modified terrain fbm
 const mat2 m2 = mat2(.8, -.6, .6, .8);
 
 float terrainFbm(vec2 uv, int octaves, sampler2D smp)
@@ -88,7 +77,7 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
     
     vec4 col = textureLod(iChannel1, st, 0.);
     
-    if(updatePixel) // only draw 1/16th resolution per frame
+    if(updatePixel)
     {
         Ray ray = getCameraRay(uv, iTime);
     
@@ -105,11 +94,9 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
         
         if (terrainDist > CAMERA_FAR)
         {
-            // sky
             col.rgb += atmosphericScattering(uv * .5 + .225, sun.xy * .5 + .225, true);
-            col.gb += .006 - uv.y * .0048; // slight night time blue-green tint
+            col.gb += .006 - uv.y * .0048;
 
-            // stars
             float t = iTime * .15;
             float stars = pow(hash12(fragCoord), 4. * iResolution.x);
             float twinkle = sin(t * 3.7 + uv.x - sin(uv.y * 20. + t) * 10.) * 2.;
@@ -122,7 +109,6 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
             vec3 marchPos = ray.origin + ray.direction * terrainDist;
             terrainNormal += calcNormal(marchPos, TERRAIN_FREQ, terrainDist); 
             
-            // terrain colors
             vec3 rock = vec3(.1, .1, .08);
             vec3 snow = vec3(.9);
             vec3 grass = vec3(.02, .1, .05);
@@ -140,26 +126,20 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
             float specular = SAT(dot(sunHalf, ray.direction));
             float skyAmbient = SAT(.5 + .5 * terrainNormal.y);
 
-            col.rgb += SUN_INTENSITY * SUN_COLOR * diffuse; // sun diffuse
-            // sky ambient
+            col.rgb += SUN_INTENSITY * SUN_COLOR * diffuse;
             col.rgb += vec3(.5, .7, 1.2) * skyAmbient;
-            // backlight ambient
             col.rgb += SUN_COLOR * (SAT(.5 + .5 * dot(
                 normalize(vec3(-sunDir.x, sunDir.y, sunDir.z)), terrainNormal)));
-            // terrain tex color
             col.rgb *= albedo;
 
-            // specular
             col.rgb += SUN_INTENSITY * .4 * SUN_COLOR * diffuse 
                             * pow(SAT(specular), 16.);
 
-            // Iq's height based density fog
             float fogMask = FOG_C * exp(-ray.origin.y * FOG_B) *
                 (1. - exp(-pow(terrainDist * FOG_B, 1.5) * ray.direction.y))
                 / ray.direction.y;
             vec3 fogCol = mix(atmosphericScattering(uv * .5 + .75, sun.xy * .5 + .225,
                                 false) * .75, vec3(.8, .6, .3), pow(sunDot, 8.));
-            // shitty night time fog hack
             fogCol = mix(vec3(.4, .5, .6), fogCol, smoothstep(0., .1, sun.z));
             col.rgb = mix(col.rgb, fogCol, SAT(fogMask));
 
@@ -167,8 +147,6 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
                 + mix(vec3(smoothstep(.1, 0., sun.z)) * terrainNormal.y, fogCol, 
                       SAT(fogMask)) * (.012, .024, .048);
         }
-        // Keep sky alpha well above CAMERA_FAR so float16 storage/sampling
-        // cannot round a sky hit (200.0, 200.0625] down to CAMERA_FAR (200.0).
         col.a = terrainDist > CAMERA_FAR ? CAMERA_FAR + 10. : terrainDist;
     }
     

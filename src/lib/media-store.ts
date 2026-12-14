@@ -1,8 +1,3 @@
-// Background media in IndexedDB. Uploaded blobs live in the extension origin's
-// storage pool (the demo preview gets the same API in its own origin), so
-// settings, Undo records and snapshot broadcasts only carry a short `idb:<uuid>`
-// reference instead of megabytes of base64.
-
 import { isMediaKey } from '$lib/background-image'
 import { openKeyValueDb, transactionDone } from '$lib/idb'
 
@@ -21,7 +16,6 @@ async function openDb(): Promise<IDBDatabase> {
   return openKeyValueDb(DB_NAME, STORE_NAME, BLOCKED_MESSAGE, DB_VERSION)
 }
 
-/** Store a blob and return its `idb:<uuid>` key. Throws when the write fails (quota, blocked). */
 export async function saveBackgroundMedia(blob: Blob): Promise<string> {
   const key = `idb:${crypto.randomUUID()}`
   const db = await openDb()
@@ -37,17 +31,14 @@ export async function saveBackgroundMedia(blob: Blob): Promise<string> {
   finally {
     db.close()
   }
-  // Best effort: ask the browser not to evict this origin's storage under pressure.
   try {
     await navigator.storage?.persist?.()
   }
   catch {
-    // Persistence is advisory; failures do not affect the upload.
   }
   return key
 }
 
-/** Read a blob previously stored under `key`. Returns undefined for unknown or malformed keys. */
 export async function loadBackgroundMedia(key: string): Promise<Blob | undefined> {
   if (!isMediaKey(key))
     return undefined
@@ -71,7 +62,6 @@ export async function loadBackgroundMedia(key: string): Promise<Blob | undefined
   }
 }
 
-/** Delete one stored blob. Unknown keys and malformed ids are ignored. */
 export async function deleteBackgroundMedia(key: string): Promise<void> {
   if (!isMediaKey(key))
     return
@@ -86,12 +76,6 @@ export async function deleteBackgroundMedia(key: string): Promise<void> {
   }
 }
 
-/**
- * Delete every stored blob that is not in `referenced`. Run once per page load;
- * it reclaims media orphaned by a factory reset or by switching background
- * type without going through the settings UI (the factory reset itself is
- * coordinator-side and cannot reach the page).
- */
 export async function sweepBackgroundMedia(referenced: readonly string[]): Promise<void> {
   const keep = new Set(referenced)
   const db = await openDb()

@@ -4,14 +4,8 @@
   import * as ContextMenu from '$lib/components/ui/context-menu'
   import * as DropdownMenu from '$lib/components/ui/dropdown-menu'
 
-  /**
-   * Shared body for the app's context and dropdown menus. Each family has its
-   * own Item/Group/Separator primitives, so the two blocks below mirror each
-   * other; keep them in sync when changing item rendering.
-   */
   interface Props {
     items: MenuItem[]
-    /** Which menu family renders these items. */
     variant: 'context' | 'dropdown'
   }
 

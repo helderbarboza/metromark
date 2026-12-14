@@ -1,9 +1,3 @@
-// Persistent store for converted favicon glyphs in IndexedDB. Data URLs are
-// stored directly (a flat 2-tone 128 px PNG is a few KB), so a cache hit is a
-// plain string read with no decode, no canvas work and no PNG re-encode.
-// All operations are best-effort: failures are logged and swallowed so a
-// missing, blocked or full IndexedDB never breaks tile icons.
-
 import type { GlyphRecord } from '$lib/favicon-policy'
 import { evictOldest, MAX_ENTRIES } from '$lib/favicon-policy'
 import { openKeyValueDb, transactionDone } from '$lib/idb'
@@ -19,16 +13,18 @@ async function openDb(): Promise<IDBDatabase> {
 function isGlyphRecord(value: unknown): value is GlyphRecord {
   if (typeof value !== 'object' || value === null)
     return false
-  // eslint-disable-next-line ts/consistent-type-assertions
-  const record = value as Record<string, unknown>
-  return typeof record.key === 'string'
-    && typeof record.dataUrl === 'string'
-    && Number.isFinite(record.created)
-    && Number.isFinite(record.fingerprint)
-    && Number.isFinite(record.lastChecked)
+  return 'key' in value
+    && typeof value.key === 'string'
+    && 'dataUrl' in value
+    && typeof value.dataUrl === 'string'
+    && 'created' in value
+    && Number.isFinite(value.created)
+    && 'fingerprint' in value
+    && Number.isFinite(value.fingerprint)
+    && 'lastChecked' in value
+    && Number.isFinite(value.lastChecked)
 }
 
-/** Read a stored glyph. Returns undefined for unknown keys, malformed records, or any failure. */
 export async function loadCachedGlyph(key: string): Promise<GlyphRecord | undefined> {
   try {
     const db = await openDb()
@@ -52,7 +48,6 @@ export async function loadCachedGlyph(key: string): Promise<GlyphRecord | undefi
   }
 }
 
-/** Store a glyph and evict the oldest entries when the cap is exceeded. Failures are logged and ignored. */
 export async function saveCachedGlyph(record: GlyphRecord): Promise<void> {
   try {
     const db = await openDb()

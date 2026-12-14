@@ -28,8 +28,6 @@ mat2 Rot(float a)
 }
 
 
-// Created by inigo quilez - iq/2014
-// License Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported License.
 vec2 hash( vec2 p )
 {
     p = vec2( dot(p,vec2(2127.1,81.17)), dot(p,vec2(1269.5,283.37)) );
@@ -59,7 +57,6 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
     vec2 tuv = uv;
     tuv -= .5;
 
-    // rotate with Noise
     float degree = noise(vec2(iTime*.1, tuv.x*tuv.y));
 
     tuv.y *= 1./ratio;
@@ -67,7 +64,6 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
   tuv.y *= ratio;
 
     
-    // Wave warp with sin
     float frequency = 5.;
     float amplitude = 30.;
     float speed = iTime * 2.;
@@ -75,7 +71,6 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
      tuv.y += sin(tuv.x*frequency*1.5+speed)/(amplitude*.5);
     
     
-    // draw the image
     vec3 colorYellow = vec3(.957, .804, .623);
     vec3 colorDeepBlue = vec3(.192, .384, .933);
     vec3 layer1 = mix(colorYellow, colorDeepBlue, S(-.3, .2, (tuv*Rot(radians(-5.))).x));

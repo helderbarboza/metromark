@@ -7,14 +7,6 @@ import { applyLocale } from '$lib/locale'
 import { browser } from 'wxt/browser'
 import { defineBackground } from 'wxt/utils/define-background'
 
-/**
- * YouTube refuses embedded players that arrive without an HTTP Referer
- * ("Error 153"). Chromium does not send a Referer from extension pages,
- * so the extension sets it explicitly on the embed request via a dynamic
- * declarativeNetRequest rule. Requires the youtube-nocookie.com host
- * permission (see wxt.config.ts). Registered synchronously at startup and
- * idempotently; safe to re-register on every launch.
- */
 const YOUTUBE_EMBED_RULE_ID = 1
 
 function youtubeEmbedRefererRule(withInitiator: boolean): Browser.declarativeNetRequest.Rule {
@@ -45,6 +37,14 @@ function youtubeEmbedRefererRule(withInitiator: boolean): Browser.declarativeNet
   }
 }
 
+function youtubeEmbedRefererRuleForExtensionInitiator(): Browser.declarativeNetRequest.Rule {
+  return youtubeEmbedRefererRule(true)
+}
+
+function youtubeEmbedRefererRuleWithoutInitiatorDomain(): Browser.declarativeNetRequest.Rule {
+  return youtubeEmbedRefererRule(false)
+}
+
 async function registerYoutubeEmbedRefererRule(): Promise<void> {
   const dnr = browser.declarativeNetRequest
   if (typeof dnr?.updateDynamicRules !== 'function')
@@ -53,18 +53,16 @@ async function registerYoutubeEmbedRefererRule(): Promise<void> {
     await dnr.updateDynamicRules({
       removeRuleIds: [YOUTUBE_EMBED_RULE_ID],
       addRules: [
-        youtubeEmbedRefererRule(true),
+        youtubeEmbedRefererRuleForExtensionInitiator(),
       ],
     })
   }
   catch {
-    // Some engines reject the initiator-domain condition for extension
-    // requests; fall back to a rule scoped by domain and frame type only.
     try {
       await dnr.updateDynamicRules({
         removeRuleIds: [YOUTUBE_EMBED_RULE_ID],
         addRules: [
-          youtubeEmbedRefererRule(false),
+          youtubeEmbedRefererRuleWithoutInitiatorDomain(),
         ],
       })
     }
@@ -77,7 +75,6 @@ async function registerYoutubeEmbedRefererRule(): Promise<void> {
 export default defineBackground(() => {
   void registerYoutubeEmbedRefererRule()
   const settings = loadSettings()
-  // Provisional locale for messages thrown before the stored settings arrive.
   applyLocale(settings.language, { persist: false })
   const coordinator = new BookmarkCoordinator(nativeBookmarks(), nativePersistence(), settings)
   coordinator.subscribe((snapshot, sourceId) => {

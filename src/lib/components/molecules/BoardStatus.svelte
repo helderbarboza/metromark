@@ -5,13 +5,9 @@
   import * as Empty from '$lib/components/ui/empty'
 
   interface Props {
-    /** Which empty/loading state to render. */
     variant: 'loading' | 'no-results' | 'no-folders'
-    /** Loading variant only: the load failure, if any. */
     loadError?: string
-    /** No-results variant only: the query that produced no matches. */
     query?: string
-    /** No-results variant only: clear the search box. */
     onclearsearch?: () => void
   }
 

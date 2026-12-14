@@ -1,21 +1,6 @@
-// Silhouette icon conversion: an arbitrary icon image becomes a flat tinted
-// silhouette PNG data URL (used by the favicon cache). Production is
-// silhouette-only — there are no filled-tile, shape-clipping, or canvas/blob
-// outputs.
-
-// ---------------------------------------------------------------------------
-// Constants
-// ---------------------------------------------------------------------------
-
-/** Alpha below this counts as transparent for range detection. */
 export const ALPHA_CUTOFF = 64
 export const LUM_CUTOUT_PERCENTILE = 0.7
 
-// ---------------------------------------------------------------------------
-// Public types
-// ---------------------------------------------------------------------------
-
-/** Anything `processIconImage` can load: file/blob, URL, or drawable. */
 export type IconImageSource
   = | Blob
     | string
@@ -24,13 +9,7 @@ export type IconImageSource
     | ImageBitmap
 
 export interface ProcessIconOptions {
-  /** 0xAARRGGBB tint color. */
   tintArgb: number
-  /**
-   * Transparency handling for near-transparent source pixels (alpha < 64).
-   * false (default): force them to opaque tint (flat tile look).
-   * true: keep them transparent so the glyph crops to its real shape.
-   */
   preserveTransparency?: boolean
 }
 
@@ -39,14 +18,6 @@ type DrawableImage
     | HTMLCanvasElement
     | ImageBitmap
 
-/**
- * Main entry point for frontend use.
- *
- * - File/Blob from `<input type="file">`
- * - string (URL or data URL)
- * - an already-loaded `<img>`, `<canvas>`, or ImageBitmap
- */
-/** Convert an icon image to a tinted silhouette PNG data URL. */
 export async function processIconImage(
   imageSource: IconImageSource,
   options: ProcessIconOptions,
@@ -56,22 +27,17 @@ export async function processIconImage(
     preserveTransparency = false,
   } = options
 
-  // 1. Normalize input into a drawable element
   const drawable = await loadDrawable(imageSource)
 
-  // 2. Get intrinsic dimensions of the source
   const { width, height } = getDrawableSize(drawable)
 
-  // 3. Draw into a canvas at intrinsic size (1:1)
   const srcCanvas = createCanvas(width, height)
   get2dContext(srcCanvas).drawImage(drawable, 0, 0, width, height)
 
-  // 4. Run the silhouette pipeline and return it as a PNG data URL.
   const resultCanvas = renderLuminanceSilhouette(srcCanvas, tintArgb, preserveTransparency)
   return resultCanvas.toDataURL('image/png')
 }
 
-/** Normalizes any supported input into a drawable (Image/Canvas/ImageBitmap). */
 async function loadDrawable(src: IconImageSource): Promise<DrawableImage> {
   if (src instanceof HTMLCanvasElement || src instanceof ImageBitmap) {
     return Promise.resolve(src)
@@ -85,14 +51,13 @@ async function loadDrawable(src: IconImageSource): Promise<DrawableImage> {
         reject(new Error('Failed to load HTMLImageElement'))
     })
   }
-  // File / Blob / URL string
   const isBlob = src instanceof Blob
   const url: string = isBlob
     ? URL.createObjectURL(src)
     : src
   return new Promise<DrawableImage>((resolve, reject) => {
     const img = new Image()
-    img.crossOrigin = 'anonymous' // needed if loading from remote URLs (CORS)
+    img.crossOrigin = 'anonymous'
     img.onload = () => {
       if (isBlob)
         URL.revokeObjectURL(url)
@@ -103,9 +68,6 @@ async function loadDrawable(src: IconImageSource): Promise<DrawableImage> {
   })
 }
 
-// ---------------------------------------------------------------------------
-// Canvas helpers (Bitmap equivalents)
-// ---------------------------------------------------------------------------
 function createCanvas(w: number, h: number): HTMLCanvasElement {
   const c = document.createElement('canvas')
   c.width = w
@@ -120,9 +82,6 @@ function get2dContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   return ctx
 }
 
-// ---------------------------------------------------------------------------
-// Canvas size helpers
-// ---------------------------------------------------------------------------
 function getDrawableSize(drawable: DrawableImage): { width: number, height: number } {
   if (drawable instanceof HTMLImageElement) {
     const w = drawable.naturalWidth || drawable.width
@@ -139,13 +98,6 @@ function getDrawableSize(drawable: DrawableImage): { width: number, height: numb
   throw new Error('Unsupported drawable type for size extraction.')
 }
 
-// ---------------------------------------------------------------------------
-// renderLuminanceSilhouette
-//   Turns an arbitrary icon image into a flat 2-tone silhouette based
-//   on a luminance threshold computed from the icon's own min/max luminance.
-//   Reads from the source canvas but only writes to a new canvas, so the
-//   input is never mutated. Output preserves the source dimensions.
-// ---------------------------------------------------------------------------
 function renderLuminanceSilhouette(
   srcCanvas: HTMLCanvasElement,
   tintArgb: number,
@@ -156,9 +108,8 @@ function renderLuminanceSilhouette(
 
   const ctx = get2dContext(srcCanvas)
   const imgData = ctx.getImageData(0, 0, width, height)
-  const data = imgData.data // RGBA bytes
+  const data = imgData.data
 
-  // Pass 1: find luminance range among "opaque enough" pixels.
   let minLum = 1
   let maxLum = 0
   for (let i = 0; i < data.length; i += 4) {
@@ -180,7 +131,6 @@ function renderLuminanceSilhouette(
   const tG = greenOf(tintArgb)
   const tB = blueOf(tintArgb)
 
-  // Pass 2: binarize into tint-colored vs. transparent cutout.
   for (let i = 0; i < data.length; i += 4) {
     const a = data[i + 3]
     if (a < ALPHA_CUTOFF) {
@@ -221,10 +171,6 @@ function renderLuminanceSilhouette(
   return out
 }
 
-// ---------------------------------------------------------------------------
-// Color helpers (Android packs colors as 0xAARRGGBB ints)
-// ---------------------------------------------------------------------------
-
 export function alphaOf(argb: number): number {
   return (argb >>> 24) & 0xFF
 }
@@ -238,11 +184,6 @@ export function blueOf(argb: number): number {
   return argb & 0xFF
 }
 
-/**
- * Parse a `#rgb`, `#rgba`, `#rrggbb`, or `#rrggbbaa` CSS hex color into a
- * 0xAARRGGBB int. DOM-free so unit tests can cover the caller migration
- * from CSS strings to ARGB ints without canvas.
- */
 export function cssColorToArgb(css: string): number {
   const hex = css.trim().replace(/^#/, '')
   const expand = (h: string) =>

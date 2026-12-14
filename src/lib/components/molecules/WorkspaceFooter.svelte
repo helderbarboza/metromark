@@ -35,8 +35,6 @@
     onScroll,
   }: Props = $props()
 
-  // One tether for every jump dot, so the singleton tooltip uses a single
-  // portal instead of one portal per dot.
   const jumpTether = TooltipPrimitive.createTether<string>()
 
   function handleInput(event: Event) {

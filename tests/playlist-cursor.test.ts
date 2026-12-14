@@ -22,7 +22,7 @@ describe('createPlaylistCursorStore', () => {
     expect(store.read('PLnew')).toBe(3)
     expect(JSON.parse(map.get(KEY)!)).toEqual({ PLnew: 3 })
     store.write('PLother', 1)
-    expect(store.read('PLnew')).toBe(3) // playlists do not clobber each other
+    expect(store.read('PLnew')).toBe(3)
     expect(store.read('PLother')).toBe(1)
   })
 
@@ -38,7 +38,7 @@ describe('createPlaylistCursorStore', () => {
       const { storage } = fakeStorage({ [KEY]: corrupt })
       const store = createPlaylistCursorStore(storage)
       expect(store.read('PL')).toBeNull()
-      store.write('PL', 2) // must not throw either
+      store.write('PL', 2)
       expect(store.read('PL')).toBe(2)
     }
   })

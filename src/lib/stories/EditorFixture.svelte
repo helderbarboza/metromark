@@ -19,7 +19,6 @@
   const client = createPreviewClient(SETTINGS_DEFAULTS)
   let snapshot = $state.raw<Snapshot | null>(null)
   let open = $state(true)
-  // The editor reads the snapshot from context instead of a prop.
   setSnapshot(() => snapshot)
   async function command(command: Command) {
     snapshot = (await client.execute(command)).snapshot

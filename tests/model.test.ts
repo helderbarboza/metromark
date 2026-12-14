@@ -84,8 +84,6 @@ describe('independent layouts', () => {
     const bar = indexTree(state.tree).get('bar')!
     const before = projectGroups(state)[0].layout
     bar.children!.reverse()
-    // Bookmarks keep their saved positions regardless of sibling order; folder
-    // tiles that were never saved may pack afresh around them.
     const bookmarkIds = new Set([
       'steam',
       'linear',
@@ -172,7 +170,6 @@ describe('dock grid view', () => {
     expect(() => validateLayout([
       { i: 'a', x: 0, y: 0, w: 4, h: 4 },
     ], DOCK_ROWS)).toThrow()
-    // The same 4x4 item is valid in the classic grid.
     expect(validateLayout([
       { i: 'a', x: 0, y: 4, w: 4, h: 4 },
     ], ROWS)).toHaveLength(1)
@@ -256,7 +253,6 @@ describe('folder tiles', () => {
     expect(bar.tiles.inspiration?.kind).toBe('folder')
     expect(bar.tiles.learning?.kind).toBe('folder')
     expect(bar.layout.find(entry => entry.i === 'work')).toBeDefined()
-    // Folder tiles and bookmarks share one persisted layout.
     expect(bar.layout.map(entry => entry.i)).toEqual(expect.arrayContaining([
       'steam',
       'work',
@@ -275,12 +271,10 @@ describe('folder tiles', () => {
       'tailwind',
       'tools',
     ]))
-    // Preview order is the folder's own layout order, not sibling order.
     const learning = groups.find(group => group.id === 'learning')!
     expect(preview.map(cell => cell.id)).toEqual(learning.layout.map(entry => entry.i))
     expect(preview.find(cell => cell.id === 'tools')?.kind).toBe('folder')
     expect(preview.find(cell => cell.id === 'mdn')?.kind).toBe('bookmark')
-    // Bookmark preview cells carry a favicon source and their own tile colors.
     expect(preview.find(cell => cell.id === 'mdn')?.url).toBe('https://developer.mozilla.org/')
     expect(preview.find(cell => cell.id === 'mdn')?.colorIndex).toBeTypeOf('number')
   })

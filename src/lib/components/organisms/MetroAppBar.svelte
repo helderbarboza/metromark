@@ -12,21 +12,15 @@
 
   interface Props {
     title: string
-    /** Domain shown in the overflow menu heading, when known. */
     subtitle?: string
     size: TileSize
     writable: boolean
-    /** Tile kind; folder tiles rename instead of editing and cannot be deleted. */
     kind?: 'bookmark' | 'folder'
-    /** Presets the active view offers, smallest first. */
     sizes?: readonly TileSize[]
-    /** Increments when a selection was made from the keyboard, so focus can move here. */
     focusRequest?: number
-    /** Commands that stay off the app bar itself. */
     menuItems: MenuItem[]
     onresize: (size: TileSize) => void
     onedit: () => void
-    /** Omit to hide the delete command (folder tiles cannot be deleted). */
     ondelete?: () => void
     onmove: () => void
     onclear: () => void
@@ -56,8 +50,6 @@
 
   let bar = $state<HTMLDivElement | null>(null)
   let menuContentEl = $state<HTMLDivElement | null>(null)
-  // Selection commands sit on the far left; a keyboard selection
-  // moves focus into the bar so the commands are reachable with Tab.
   $effect(() => {
     if (focusRequest > 0) {
       bar

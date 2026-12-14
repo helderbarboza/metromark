@@ -1,6 +1,3 @@
-// Base locale. Every other locale derives its types from this file.
-// Run `npm run i18n` after editing keys here.
-
 import type { BaseTranslation } from '../i18n-types'
 
 const en = {

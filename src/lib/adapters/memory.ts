@@ -15,7 +15,6 @@ export function normalizeTree(tree: BookmarkNode[]): BookmarkNode[] {
   return walk(tree)
 }
 
-/** The same port is used by isolated stories and unit tests, never the browser's bookmarks. */
 export class MemoryBookmarks implements BookmarkPort {
   private tree: BookmarkNode[]
   private listeners = new Set<() => void>()

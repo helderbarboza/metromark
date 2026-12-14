@@ -1,14 +1,7 @@
-/**
- * Launch-time URL policy. Bookmark addresses stay verbatim in the browser tree;
- * this guard decides whether an address may be opened. It uses a denylist on
- * purpose: custom protocol handlers and future schemes must keep working.
- */
-
 export type LaunchUrlCheck
   = | { ok: true, url: string }
     | { ok: false, reason: 'empty' | 'unsafe-scheme' }
 
-/** Schemes that can execute script or carry a document into the page. */
 const BLOCKED_SCHEMES: readonly string[] = [
   'javascript:',
   'data:',
@@ -17,11 +10,6 @@ const BLOCKED_SCHEMES: readonly string[] = [
   'filesystem:',
 ]
 
-/**
- * URL input preprocessing drops tabs, newlines and other C0 controls before
- * scheme detection. `java\nscript:` is still `javascript:` to the browser.
- * Filter by code point so the check does not need a control-character regex.
- */
 function stripIgnoredCharacters(value: string): string {
   return [...value]
     .filter((character) => {
@@ -46,8 +34,6 @@ export function inspectLaunchUrl(raw: string): LaunchUrlCheck {
       return { ok: false, reason: 'unsafe-scheme' }
   }
   catch {
-    // A relative or unparseable address cannot carry a blocked scheme after
-    // the normalized check above, so it stays usable.
   }
 
   return { ok: true, url }

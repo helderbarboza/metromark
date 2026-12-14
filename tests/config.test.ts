@@ -1,4 +1,6 @@
-import { loadSettings, SETTINGS_DEFAULTS } from '$lib/config'
+import fs from 'node:fs'
+import path from 'node:path'
+import { BACKGROUND_DEFAULTS, loadSettings, SETTINGS_DEFAULTS } from '$lib/config'
 import { describe, expect, it } from 'vitest'
 
 describe('loadSettings', () => {
@@ -49,5 +51,22 @@ describe('loadSettings', () => {
 
   it('throws and names the key when METROMARK_SHADER_ID is empty', () => {
     expect(() => loadSettings({ METROMARK_SHADER_ID: '' })).toThrowError(/METROMARK_SHADER_ID/)
+  })
+
+  it('defaults the shader background to no shader so a first benchmark is uncontended', () => {
+    expect(BACKGROUND_DEFAULTS.shader.shaderId).toBe('none')
+  })
+
+  it('defines every METROMARK_* variable read by loadSettings in the build defines', () => {
+    const configSource = fs.readFileSync(path.join(process.cwd(), 'src/lib/config.ts'), 'utf8')
+    const definesSource = fs.readFileSync(path.join(process.cwd(), 'build/shared.mjs'), 'utf8')
+    const readVariableNames = new Set([
+      ...configSource.matchAll(/\$\{ENV_PREFIX\}([A-Z_]+)/g),
+    ].map(match => `METROMARK_${match[1]}`))
+    const definedVariableNames = new Set([
+      ...definesSource.matchAll(/import\.meta\.env\.(METROMARK_[A-Z_]+)/g),
+    ].map(match => match[1]))
+    for (const variableName of readVariableNames)
+      expect(definedVariableNames.has(variableName), variableName).toBe(true)
   })
 })

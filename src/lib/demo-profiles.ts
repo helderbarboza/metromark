@@ -1,8 +1,3 @@
-// Seeded demo profiles for the web preview (?profile=<id>).
-// Each profile pairs a bookmark tree with a curated layout, tile appearance,
-// mode, gallery theme and local shader background, so the published
-// screenshots render the same on any machine without remote assets.
-// Hex values are not used here; themes and shaders are referenced by id.
 import type { Settings } from '$lib/config'
 import type { DemoProfileId } from '$lib/demo-profile-ids'
 import type { ThemeName } from '$lib/themes'
@@ -28,7 +23,6 @@ function shader(shaderId: string): Settings['background'] {
 
 export interface DemoProfile {
   id: DemoProfileId
-  /** Shown in tooling and used as the screenshot file name. */
   label: string
   mode: 'light' | 'dark'
   theme: ThemeName

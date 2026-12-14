@@ -7,9 +7,7 @@
   import { Button } from '$lib/components/ui/button'
 
   interface Props {
-    /** Whether the drawer is expanded. The drawer stays mounted while closed. */
     open: boolean
-    /** Current settings, or undefined while the snapshot has not loaded. */
     settings: Settings | undefined
     oncommand: (command: Command) => Promise<boolean>
     onclose: () => void

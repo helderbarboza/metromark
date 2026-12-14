@@ -34,15 +34,10 @@
     ...rest
   }: Props = $props()
 
-  /** Base duration in ms for tweens and enter/exit effects. */
   const MOTION_MS = 300
-  /** Share of the duration a whole stagger wave may take. */
   const STAGGER_RATIO = 0.2
-  /** Cells past this step share the wave's last delay. */
   const MAX_STAGGER_STEPS = 15
-  /** Fraction of the duration a box must stay still before a new structure is committed. */
   const SETTLE_RATIO = 0.1
-  /** Fraction of the duration before the title starts, after cells begin entering. */
   const TITLE_DELAY_RATIO = 0.5
 
   const readWorkspace = hasWorkspace()
@@ -52,17 +47,13 @@
     readWorkspace?.().reducedMotion ?? SETTINGS_DEFAULTS.reducedMotion,
   )
 
-  /** All timings collapse to zero under reduced motion. */
   const motionDuration = $derived(reducedMotion ? 0 : MOTION_MS)
   const staggerWindow = $derived(motionDuration * STAGGER_RATIO)
-  /** Debounce before committing a new cell structure (15 ms by default, 0 under reduced motion). */
   const settleMs = $derived(motionDuration * SETTLE_RATIO)
 
-  /** Delay for a wave step, capped at `staggerWindow`. */
   const stagger = (order: number) =>
     Math.min(order / MAX_STAGGER_STEPS, 1) * staggerWindow
 
-  /** Anti-diagonal (row + column) order: cells nearest the top-left come first. */
   const diagonalOrder = (index: number, cols: number) =>
     Math.floor(index / cols) + (index % cols)
 
@@ -79,7 +70,6 @@
     : 1))
   const hasTitle = $derived(size !== 'small')
 
-  /** Rendering waits for the first measurement, so cells never animate from a zero box. */
   let container: HTMLDivElement | undefined = $state()
   let box: Box = $state({ width: 0, height: 0 })
   const measured = $derived(box.width > 0 && box.height > 0)
@@ -109,12 +99,9 @@
     bg: string
     tint: string
   }
-  /** Blank slots keep the mosaic's shape when the folder is sparse. */
   type Slot = BlankSlot | FolderSlot | BookmarkSlot
 
-  /** Preview cells with blank padding; colors resolve from the current theme. */
   const cells = $derived.by((): Slot[] => {
-    // Track mode/theme so resolved colors repaint on change.
     void mode.current
     void theme.current
     return Array.from({ length: FOLDER_PREVIEW[size] }, (_, index) => {
@@ -141,13 +128,8 @@
 
   const cellKeys = $derived(cells.map(c => c.key))
 
-  /** Identity of a layout: size plus the ordered cell keys. */
   const structureKey = $derived(`${size}|${cellKeys.join(',')}`)
 
-  /**
-   * The committed structure and the box it was laid out for. A new structure is committed
-   * only after the box settles, so cells are never laid out at a size the tile hasn't reached.
-   */
   interface Shown {
     key: string
     cells: Slot[]
@@ -171,7 +153,6 @@
     }
   }
 
-  /** Grid placements are 1x1 for now; spans would only change this line. */
   const rects = $derived(shown
     ? layoutPlacements(
       gridPlacements(shown.keys, shown.cols),
@@ -186,13 +167,8 @@
     return rects.get(key) ?? ZERO_RECT
   }
 
-  /**
-   * Keys of the previously shown layout. Intentionally not reactive: it is updated in an
-   * effect after DOM updates and must not retrigger `enterOrder`.
-   */
   let previousKeys = new Set<string>()
 
-  /** Anti-diagonal order of cells entering with the committed structure. */
   const enterOrder = $derived.by(() => {
     const order = new SvelteMap<string, number>()
     if (!shown)
@@ -209,9 +185,6 @@
       previousKeys = new Set(shown.keys)
   })
 
-  // Commit immediately with no prior structure; follow box/content changes in place;
-  // debounce a new structure briefly, with a deadline fixed at the first observation so a
-  // continuous CSS resize cannot keep the old structure alive indefinitely.
   let pendingCommit = 0
   let pendingDeadline = 0
 
@@ -240,7 +213,6 @@
         shown = { ...shown, cells: liveCells, box: liveBox }
         return
       }
-      // Reduced motion collapses every timing to zero: commit now, not on a macrotask.
       if (settleMs === 0) {
         clearPending()
         commit()
@@ -258,23 +230,13 @@
     })
   })
 
-  /**
-   * JS-driven layout for each cell and the title. Svelte's enter/exit effects stay on the
-   * inner elements so they cannot override these transforms.
-   */
   const tweens = new SvelteMap<string, Tween<Rect>>()
 
-  /**
-   * Current tweened rect for a key, or the target rect until a tween exists.
-   * Pure read, safe to call during render.
-   */
   function boxOf(key: string, fallback: Rect): Rect {
     const tween = tweens.get(key)
     return tween ? tween.current : fallback
   }
 
-  // `Tween` runs its animation on a raf task that is not tied to effect teardown, and it
-  // exposes no abort method; setting duration 0 is the public way to stop that task.
   onDestroy(() => {
     clearPending()
     for (const tween of tweens.values())
@@ -282,12 +244,7 @@
     tweens.clear()
   })
 
-  /** Last committed structure; only a change to it triggers the staggered animation. */
   let lastStructure = ''
-  /**
-   * Deadline (performance.now) for retargeting box-only tweens. After it they snap,
-   * so a drag follows the pointer.
-   */
   let settleUntil = 0
 
   $effect(() => {
@@ -306,7 +263,6 @@
     if (shown.hasTitle)
       targets.set('title', title)
 
-    // Only cells follow the wave; the title uses TITLE_DELAY_RATIO in the template.
     const shownCols = shown.cols
     const waveOrder = new SvelteMap(
       shown.keys.map((key, index) => [
@@ -317,7 +273,6 @@
 
     untrack(() => {
       for (const [key, rect] of targets) {
-        // Retargets skip the stagger: restarting their delay on every box change would stall them.
         const delay = structural
           ? stagger(waveOrder.get(key) ?? 0)
           : 0
@@ -329,7 +284,6 @@
         void tween.set({ ...rect }, { duration, easing: expoOut, delay })
       }
 
-      // Drop tweens for cells that are gone. Exiting cells keep their own reference.
       for (const key of [
         ...tweens.keys(),
       ]) {
@@ -394,9 +348,6 @@
         {#each shown.cells as cell (cell.key)}
           {@const enterDelay = stagger(enterOrder.get(cell.key) ?? 0)}
           {@const pos = boxOf(cell.key, rectOf(cell.key))}
-          <!--
-            Outer: layout only. Tweens own its position and size; Svelte never animates it.
-          -->
           <div
             class='absolute top-0 left-0'
             data-preview-cell={cell.key}
@@ -405,11 +356,6 @@
             style:width={`${pos.w}px`}
             style:height={`${pos.h}px`}
           >
-            <!--
-              Inner: in:flip3d / out:flip3d animate this element, safely separated from the
-              layout transform on the outer element. Keep the directives on the each-item
-              root (not inside an {#if}) so the exit plays when the cell is removed.
-            -->
             <div
               class='size-full'
               in:flip3d={{

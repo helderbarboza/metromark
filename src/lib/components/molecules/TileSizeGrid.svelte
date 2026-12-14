@@ -5,14 +5,8 @@
   import { TILE_SIZES } from '$lib/layout'
   import { cn } from '$lib/utils.js'
 
-  /**
-   * TILE SIZE preset row shown inside the tile context menu. Kept as a menu
-   * section (not a dialog) by design; the Appearance dialog carries the full
-   * appearance editor.
-   */
   interface Props {
     size: TileSize
-    /** Presets the active view offers, smallest first. */
     sizes?: readonly TileSize[]
     onresize: (size: TileSize) => void
   }
@@ -49,7 +43,6 @@
         class={cn(
           'border border-current',
           boxClass[preset],
-          // Current size gets a shape cue, not color alone.
           size === preset && 'outline-2 outline-offset-2 outline-(--primary)',
         )}
       ></span>

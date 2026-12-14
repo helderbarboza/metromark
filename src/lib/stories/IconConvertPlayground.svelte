@@ -60,7 +60,6 @@
     errorMessage = 'The image could not be loaded.'
   }
 
-  // Reconvert when Storybook controls change and the image is already ready.
   $effect(() => {
     const signature = [
       tint,

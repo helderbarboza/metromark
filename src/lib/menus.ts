@@ -13,9 +13,7 @@ export interface MenuItem {
   action: () => void
   disabled?: boolean
   danger?: boolean
-  /** Render a separator before this item. */
   separator?: boolean
-  /** When set, render as a CheckboxItem with this checked state instead of a plain item. */
   checked?: boolean
 }
 
@@ -36,14 +34,10 @@ export interface GroupMenuInput {
 export interface BoardMenuInput {
   groups: GroupView[]
   selectedId: string | null
-  /** ID of the folder whose grid was right-clicked, if any. */
   contextId: string
   defaultFolder: string
-  /** The current shader background, when the background type is 'shader'. */
   shaderBackground?: Settings['background'] & { type: 'shader' }
-  /** The current YouTube background, when one with a URL is applied. */
   youtubeBackground?: Settings['background'] & { type: 'youtube' }
-  /** Whether an image background with a URL is currently applied. */
   imageActive: boolean
   callbacks: MenuCallbacks
 }
@@ -237,7 +231,6 @@ export function buildBoardMenuItems(input: BoardMenuInput): MenuItem[] {
   return items
 }
 
-/** Folder tiles are never deleted; they resize, recolor, move, and rename. */
 function buildFolderTileMenuItems(tile: FolderTileView | undefined, callbacks: MenuCallbacks): MenuItem[] {
   if (!tile)
     return []

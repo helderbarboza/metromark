@@ -2,12 +2,6 @@ import type { Command, Settings } from '$lib/types'
 
 export type SettingsUpdate = Extract<Command, { type: 'settings.update' }>
 
-/**
- * Trailing debounce for `settings.update` commands. Rapid changes (slider
- * drags, color inputs) merge into one command per quiet window. All callers
- * in the window receive the single result. Non-settings commands must call
- * `flush()` first so they never run before a pending settings patch.
- */
 export class SettingsDebouncer {
   private pending: Partial<Settings> | null = null
   private waiters: Array<(ok: boolean) => void> = []

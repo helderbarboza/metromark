@@ -3,7 +3,6 @@ import { APPEARANCE_DEFAULTS, GRID_VIEW_VALUES, SETTINGS_DEFAULTS } from '$lib/c
 import { getT } from '$lib/locale'
 
 export const ROWS = 8
-/** Rows in the Dock view, which anchors a short 2-row grid to the bottom. */
 export const DOCK_ROWS = 2
 export const GAP = 8
 
@@ -28,12 +27,6 @@ export function cellsToPx(n: number, cell: number, gap = GAP): number {
   return Math.max(0, n * cell + (n - 1) * gap)
 }
 
-/**
- * Pixel geometry for one layout item. Matches Snapgrid: with zero container
- * padding, left/top are `x/y * (cell + gap)` and width/height use cellsToPx.
- * Use this when the grid engine has no item yet, so a tile never falls back to
- * `size-full` and fills its whole folder board.
- */
 export function layoutItemStyle(
   item: Pick<LayoutItem, 'x' | 'y' | 'w' | 'h'>,
   cell: number,
@@ -50,21 +43,11 @@ function tileSizesForRows(rows: number): TileSize[] {
   return TILE_SIZES.filter(size => SIZES[size][1] <= rows)
 }
 
-/**
- * Registry of the grid views. Adding a view is one entry here plus a storage
- * key, an i18n label and an icon; every other consumer derives from the def.
- * Persisted settings and the Dock/Classic storage maps are keyed by `id`.
- */
 export interface GridViewDef {
-  /** Stable id persisted in settings. */
   readonly id: string
-  /** Grid row count of this view. */
   readonly rows: number
-  /** Vertical anchor of the group row inside the board. */
   readonly anchor: 'center' | 'end'
-  /** Bottom inset in px for end-anchored views. */
   readonly inset?: number
-  /** Storage map for this view's layouts in the persisted snapshot. */
   readonly layoutsKey: 'layouts' | 'dockLayouts'
 }
 
@@ -86,10 +69,8 @@ const GRID_VIEWS = {
 
 export type GridView = (typeof GRID_VIEW_VALUES)[number]
 
-/** The Classic view, matching SETTINGS_DEFAULTS.gridView. */
 const DEFAULT_GRID_VIEW: GridView = SETTINGS_DEFAULTS.gridView
 
-/** Whether a value is one of the known grid view ids. */
 export function isGridView(value: unknown): value is GridView {
   if (typeof value !== 'string')
     return false
@@ -98,33 +79,24 @@ export function isGridView(value: unknown): value is GridView {
 
 export const GRID_VIEW_IDS: GridView[] = [...GRID_VIEW_VALUES]
 
-/** The def for a persisted view id; anything unknown falls back to the Classic def. */
 export function gridViewDef(view: string | undefined): GridViewDef {
   return isGridView(view)
     ? GRID_VIEWS[view]
     : GRID_VIEWS[DEFAULT_GRID_VIEW]
 }
 
-/** Row count for a grid view; anything unknown falls back to the Classic grid. */
 export function rowsForGridView(gridView: string | undefined): number {
   return gridViewDef(gridView).rows
 }
 
-/** Tile sizes the given view can host, smallest first. */
 export function tileSizesForView(view: string | undefined): TileSize[] {
   return tileSizesForRows(gridViewDef(view).rows)
 }
 
-/** Whether the grid at the given row count can host the large (4x4) preset. */
 export function allowsLargeSize(rows: number): boolean {
   return SIZES.large[1] <= rows
 }
 
-/**
- * Size used for layout and rendering. Large tiles cannot fit a grid shorter
- * than 4 rows, so they render as wide in the Dock view. The stored appearance
- * keeps its `large` value; nothing is rewritten.
- */
 export function effectiveTileSize(size: TileSize, rows: number = ROWS): TileSize {
   return SIZES[size][1] <= rows
     ? size

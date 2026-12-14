@@ -57,7 +57,6 @@ test('create, edit, customize, resize, move, delete and Undo; dialogs close with
   await dialog.getByRole('button', { name: 'Add bookmark', exact: true }).click()
   await expect(dialog).toHaveCount(0)
   await expect(link(page, 'QA new favorite')).toBeVisible()
-  // Selection commands live on the app bar; the overflow menu holds the rest.
   await rightClick(page, 'QA new favorite')
   await page.getByRole('button', { name: 'Edit selected bookmark' }).click()
   dialog = page.getByRole('dialog')
@@ -87,7 +86,6 @@ test('create, edit, customize, resize, move, delete and Undo; dialogs close with
   ] as const) {
     await rightClick(page, 'QA edited favorite')
     await page.getByRole('button', { name: `Resize selected tile to ${display}`, exact: true }).click()
-    // Small tiles intentionally have no visible title; address via the accessible name.
     await expect(page.locator(`a[data-testid="bookmark-tile"][aria-label^="Open QA edited favorite"][data-size="${raw}"]`)).toHaveCount(1)
   }
   await rightClick(page, 'QA edited favorite')
@@ -109,7 +107,6 @@ test('static tiles keep their geometry transition when resized', async ({ page }
   await page.getByRole('searchbox', { name: 'Search bookmarks' }).fill('Steam')
   const tile = page.locator('[data-testid="tile-slot"]').first()
   const wrapper = tile.locator('xpath=../..')
-  // Search renders tiles outside snapgrid, so the wrapper owns the geometry animation.
   await expect(wrapper).toHaveCSS('transition-property', 'left, top, width, height')
   await expect(wrapper).toHaveCSS('transition-duration', '0.15s')
   await tile.click({ button: 'right' })
@@ -164,7 +161,6 @@ test('folder create/rename, flat nested paths, whole-subtree delete and Undo wit
 test('pointer and keyboard moves persist without reordering native siblings; cancel remains usable', async ({ page }) => {
   await start(page)
   const nativeBefore = await page.evaluate(() => localStorage.getItem('metromark.preview.bookmarks.v1'))
-  // Tiles are always movable; no mode has to be entered first.
   const github = draggable(page, 'github')
   await expect(github).toHaveAttribute('data-grid-id', 'github')
   const original = { x: 4, y: 2 }
@@ -181,7 +177,6 @@ test('pointer and keyboard moves persist without reordering native siblings; can
       : original
   }).not.toEqual(original)
   const afterPointer = (await presentation(page)).layouts.bar.find(item => item.i === 'github')!
-  // Space picks the tile up for a keyboard move; Enter keeps activating the bookmark.
   await github.focus()
   await page.keyboard.press('Space')
   await expect(page.locator('[data-testid="grid-placeholder"]')).toHaveCount(1)
@@ -191,7 +186,6 @@ test('pointer and keyboard moves persist without reordering native siblings; can
   await expect.poll(async () => (await presentation(page)).layouts.bar.find(item => item.i === 'github')).not.toEqual(afterPointer)
   expect(await page.evaluate(() => localStorage.getItem('metromark.preview.bookmarks.v1'))).toBe(nativeBefore)
   const saved = (await presentation(page)).layouts.bar
-  // Escape cancels a keyboard gesture and leaves the tile in place.
   await github.focus()
   await page.keyboard.press('Space')
   await expect(page.locator('[data-testid="grid-placeholder"]')).toHaveCount(1)
@@ -200,13 +194,12 @@ test('pointer and keyboard moves persist without reordering native siblings; can
   await expect(page.locator('[data-testid="grid-placeholder"]')).toHaveCount(0)
   await expect(github).toBeVisible()
   expect((await presentation(page)).layouts.bar).toEqual(saved)
-  // A pointer drop outside every group also cancels without trapping click suppression.
   const cancelFrom = (await github.boundingBox())!
   await page.mouse.move(cancelFrom.x + 40, cancelFrom.y + 40)
   await page.mouse.down()
   await page.mouse.move(350, 110, { steps: 15 })
   await page.mouse.up()
-  await page.waitForTimeout(240) // Match the deliberate post-gesture click-suppression interval.
+  await page.waitForTimeout(240)
   await rightClick(page, 'GitHub')
   expect((await presentation(page)).layouts.bar).toEqual(saved)
   await page.reload()
@@ -256,7 +249,6 @@ test('cross-tab updates, search, persistent Paper theme and small-window access'
   await page.keyboard.press('Escape')
   await page.getByRole('searchbox', { name: 'Search bookmarks' }).fill('QA across')
   await expect(page.locator('a[data-testid="tile-slot"]')).toHaveCount(1)
-  // Results are a filtered read-only view: no selection, no dragging while searching.
   await expect(appBar(page)).toHaveCount(0)
   await expect(page.locator('a[data-grid-id]')).toHaveCount(0)
   await page.getByRole('searchbox', { name: 'Search bookmarks' }).fill('nothing matches this phrase')
@@ -284,21 +276,17 @@ test('right-click and keyboard selection open the app bar; Escape and the board 
   await expect(bar).toBeVisible()
   await expect(bar).toContainText('Steam')
   await expect(page.locator('[data-testid="bookmark-tile"][data-selected]')).toHaveCount(1)
-  // Right-clicking the same tile again keeps its commands open instead of toggling them away.
   await steam.click({ button: 'right' })
   await expect(bar).toBeVisible()
-  // Commands that are not bar commands live in the bar's overflow menu.
   await moreActions(page, 'Steam')
   await expect(page.getByRole('menuitem', { name: 'Open in new tab', exact: true })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('menu')).toHaveCount(0)
   await expect(bar).toBeVisible()
-  // Escape clears the selection and hands focus back to the tile it came from.
   await page.keyboard.press('Escape')
   await expect(bar).toHaveCount(0)
   await expect(page.locator('[data-testid="bookmark-tile"][data-selected]')).toHaveCount(0)
   await expect(steam).toBeFocused()
-  // The keyboard path moves focus into the bar so its commands are reachable.
   await steam.focus()
   await page.keyboard.press('Shift+F10')
   await expect(bar).toBeVisible()
@@ -306,7 +294,6 @@ test('right-click and keyboard selection open the app bar; Escape and the board 
   await page.keyboard.press('Escape')
   await expect(bar).toHaveCount(0)
   await expect(steam).toBeFocused()
-  // Pressing the board drops the selection too.
   await steam.click({ button: 'right' })
   await expect(bar).toBeVisible()
   await page.locator('#board').click({
@@ -332,7 +319,6 @@ test('touch cross-slide selects instead of launching, and picks the tile up past
         ? [point]
         : [],
     })
-  // A short drag down self-reveals the check; releasing there selects without launching.
   await touch('touchStart', { x, y })
   await touch('touchMove', { x, y: y + 14 })
   await touch('touchEnd')
@@ -341,7 +327,6 @@ test('touch cross-slide selects instead of launching, and picks the tile up past
   expect(popups).toEqual([])
   await page.keyboard.press('Escape')
   await expect(appBar(page)).toHaveCount(0)
-  // Continuing past the drag threshold hands the tile to the grid instead of selecting it.
   const box2 = (await tile.boundingBox())!
   const x2 = Math.round(box2.x + box2.width / 2)
   const y2 = Math.round(box2.y + box2.height / 2)
@@ -356,16 +341,12 @@ test('touch cross-slide selects instead of launching, and picks the tile up past
 test('theme accent foreground contrast adapts to mode and theme', async ({ page }) => {
   await start(page)
 
-  // In catppuccin-latte (initial), Notion has colorIndex 3 -> base0B #40a02b (green)
-  // which should produce black text.
   const notion = link(page, 'Notion')
   await expect(notion).toHaveCSS('color', 'rgb(0, 0, 0)')
 
-  // Steam has colorIndex 0 -> base08 #d20f39 (red) which should produce white text.
   const steam = link(page, 'Steam')
   await expect(steam).toHaveCSS('color', 'rgb(255, 255, 255)')
 
-  // Switch to dark mode (catppuccin-mocha) via Appearance dialog
   await page.locator('#board').click({
     button: 'right',
     position: { x: 25, y: 20 },
@@ -375,11 +356,9 @@ test('theme accent foreground contrast adapts to mode and theme', async ({ page 
   await page.getByRole('radio', { name: 'Dark', exact: true }).click()
   await page.keyboard.press('Escape')
 
-  // In catppuccin-mocha all accent colors are bright, so both tiles should have black text now.
   await expect(notion).toHaveCSS('color', 'rgb(0, 0, 0)')
   await expect(steam).toHaveCSS('color', 'rgb(0, 0, 0)')
 
-  // Switch back to light mode
   await page.locator('#board').click({
     button: 'right',
     position: { x: 25, y: 20 },
@@ -389,11 +368,9 @@ test('theme accent foreground contrast adapts to mode and theme', async ({ page 
   await page.getByRole('radio', { name: 'Light', exact: true }).click()
   await page.keyboard.press('Escape')
 
-  // Back to catppuccin-latte: Notion black, Steam white.
   await expect(notion).toHaveCSS('color', 'rgb(0, 0, 0)')
   await expect(steam).toHaveCSS('color', 'rgb(255, 255, 255)')
 
-  // Switch theme to one-light (another light theme with different accent colors)
   await page.locator('#board').click({
     button: 'right',
     position: { x: 25, y: 20 },
@@ -404,8 +381,6 @@ test('theme accent foreground contrast adapts to mode and theme', async ({ page 
   await page.getByRole('button', { name: 'One Light', exact: true }).click()
   await page.keyboard.press('Escape')
 
-  // In one-light, colorIndex 3 -> base0B #50a14f (green) -> black
-  // colorIndex 0 -> base08 #ca1243 (red) -> white
   await expect(notion).toHaveCSS('color', 'rgb(0, 0, 0)')
   await expect(steam).toHaveCSS('color', 'rgb(255, 255, 255)')
 })
@@ -468,7 +443,6 @@ test('factory reset restores MetroMark defaults and keeps sample bookmarks', asy
     reducedMotion: false,
     language: 'auto',
     backgroundMode: 'fullScreen',
-    // Keep in sync with SETTINGS_DEFAULTS in src/lib/config.ts.
     background: {
       auto: true,
       type: 'color',
@@ -478,20 +452,16 @@ test('factory reset restores MetroMark defaults and keeps sample bookmarks', asy
 
 test('folder tiles render with previews and scroll to their group', async ({ page }) => {
   await start(page)
-  // Direct subfolders become tiles in their parent group.
   const workTile = group(page, 'Bookmarks bar').locator('button[data-grid-id="work"]')
   await expect(workTile).toBeVisible()
   await expect(workTile).toHaveAttribute('aria-label', /^Folder Work\b/)
   await expect(workTile).toHaveAttribute('data-size', 'medium')
-  // The folder's own group keeps its bookmark tiles plus its subfolder tile.
   await expect(group(page, 'Learning').locator('button[data-grid-id="tools"]')).toBeVisible()
   await expect(group(page, 'Tools').locator('a[data-grid-id="storybook"]')).toBeVisible()
-  // Activating the folder tile pans the board and flashes its folder.
   const before = await page.locator('#board').evaluate(element => element.scrollLeft)
   await workTile.click()
   await expect.poll(async () => page.locator('#board').evaluate(element => element.scrollLeft)).toBeGreaterThan(before)
   await expect(group(page, 'Work')).toHaveClass(/animate-flash/)
-  // The flash clears after ~1s.
   await expect(group(page, 'Work')).not.toHaveClass(/animate-flash/, { timeout: 2500 })
 })
 
@@ -502,16 +472,13 @@ test('folder tiles resize, rename, move and cannot be deleted', async ({ page })
   const bar = appBar(page)
   await expect(bar).toContainText('Work')
   await expect(page.getByRole('button', { name: 'Delete selected bookmark' })).toHaveCount(0)
-  // Resize via the app bar presets.
   await page.getByRole('button', { name: 'Resize selected tile to Large', exact: true }).click()
   await expect(group(page, 'Bookmarks bar').locator('button[data-grid-id="work"]')).toHaveAttribute('data-size', 'large')
-  // Rename via the app bar.
   await folderTile(page, 'Work').click({ button: 'right' })
   await page.getByRole('button', { name: 'Rename selected folder', exact: true }).click()
   await page.getByRole('dialog').getByLabel('Folder name').fill('QA renamed work')
   await page.getByRole('dialog').getByRole('button', { name: 'Save changes' }).click()
   await expect(group(page, 'QA renamed work')).toBeVisible()
-  // Move via the app bar.
   await folderTile(page, 'QA renamed work').click({ button: 'right' })
   await page.getByRole('button', { name: 'Move selected folder to another folder', exact: true }).click()
   await page.getByRole('dialog').getByLabel('Folder', { exact: true }).selectOption('other')
@@ -540,16 +507,13 @@ test('folder tiles appear and disappear with the search filter, read-only', asyn
   await page.getByRole('searchbox', { name: 'Search bookmarks' }).fill('zzz-no-match-zzz')
   await expect(page.locator('button[data-tile-id]')).toHaveCount(0)
   await page.getByRole('searchbox', { name: 'Search bookmarks' }).fill('learning')
-  // The Learning group itself matches via its path; its folder tile is part of the read-only view.
   await expect(page.locator('button[data-tile-id="tools"]')).toHaveCount(1)
-  // Read-only while searching: no app bar.
   await expect(appBar(page)).toHaveCount(0)
 })
 
 test('folder tiles accept custom colors from the shared appearance dialog', async ({ page }) => {
   await start(page)
   const workTile = group(page, 'Bookmarks bar').locator('button[data-grid-id="work"]')
-  // The folder chrome is intentionally not baked in: no flat amber anymore.
   const defaultBackground = await workTile.evaluate(element => getComputedStyle(element).getPropertyValue('--tile-bg').trim())
   expect(defaultBackground).not.toBe('')
   await workTile.click({ button: 'right' })
@@ -565,9 +529,7 @@ test('folder tiles accept custom colors from the shared appearance dialog', asyn
   await dialog.getByRole('button', { name: 'Save changes', exact: true }).click()
   await expect(dialog).toHaveCount(0)
   await expect.poll(async () => workTile.evaluate(element => getComputedStyle(element).getPropertyValue('--tile-bg').trim())).toBe('#f7f7f7')
-  // The appearance is local metadata; the folder itself stays untouched.
   expect((await presentation(page)).appearance.work?.color).toBe('#f7f7f7')
-  // The folder tile still cannot be deleted from its menus.
   await folderTile(page, 'Work').click({ button: 'right' })
   await expect(page.getByRole('button', { name: 'Delete selected bookmark' })).toHaveCount(0)
 })
@@ -626,8 +588,6 @@ test('create a folder from the board menu, then drop a bookmark onto it', async 
   await dialog.getByLabel('Create inside', { exact: true }).selectOption('other')
   await dialog.getByRole('button', { name: 'Create folder', exact: true }).click()
   await expect(dialog).toHaveCount(0)
-  // The tree is the source of truth for the new folder's id; its group is
-  // appended after the groups of its parent.
   let newId = ''
   await expect.poll(async () => {
     newId = flat(await tree(page)).find(node => node.title === 'QA drop target')?.id ?? ''
@@ -637,7 +597,6 @@ test('create a folder from the board menu, then drop a bookmark onto it', async 
   await expect(created).toBeVisible()
   await expect(group(page, 'Other bookmarks').locator(`button[data-grid-id="${newId}"]`)).toBeVisible()
   await scrollBoardToGroup(page, 'other')
-  // Drop YouTube (a child of Other bookmarks) onto the new, empty folder.
   const tile = draggable(page, 'youtube')
   const source = (await tile.boundingBox())!
   const target = (await created.locator('[data-testid="metro-grid"]').boundingBox())!
@@ -669,10 +628,8 @@ test('a new folder cannot be moved into itself, but accepts a bookmark drop', as
   await scrollBoardToGroup(page, 'other')
   const created = group(page, 'QA self move')
   const grid = created.locator('[data-testid="metro-grid"]')
-  // Dropping the folder's own tile onto its own group is rejected with an error toast.
   const ownTile = group(page, 'Other bookmarks').locator(`button[data-grid-id="${newId}"]`)
   const source = (await ownTile.boundingBox())!
-  // Keep the drag on the tile's own row: a diagonal gesture escapes the drop feedback.
   const y = Math.round(source.y + source.height / 2)
   const gridBox = (await grid.boundingBox())!
   await page.mouse.move(source.x + source.width / 2, y)
@@ -682,7 +639,6 @@ test('a new folder cannot be moved into itself, but accepts a bookmark drop', as
   await page.mouse.up()
   await expect(page.locator('[data-sonner-toast]')).toContainText('A folder cannot be moved into itself or a descendant.')
   await expect(group(page, 'Other bookmarks').locator(`button[data-grid-id="${newId}"]`)).toHaveCount(1)
-  // A bookmark can be dropped into the new folder instead.
   const tile = draggable(page, 'youtube')
   const from = (await tile.boundingBox())!
   const to = (await grid.boundingBox())!
@@ -880,8 +836,6 @@ test('tile background cells reveal the configured background color', async ({ pa
   })
   expect(transparent).toBe(true)
 
-  // Folder tiles contribute their individual cells as clip regions, so the
-  // 1px layout gaps stay outside the clip and show the page color.
   const tiles = await page.locator('[data-tile-background]').count()
   const regions = await page.locator('[data-background-region]').count()
   expect(regions).toBeGreaterThan(tiles)

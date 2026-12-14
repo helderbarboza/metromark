@@ -1,6 +1,3 @@
-// Tests for the YouTube widget bridge (src/lib/youtube-bridge.ts).
-// A hand-rolled fake frame + message target; no DOM, no jsdom.
-
 import type { BridgeFrame, BridgeMessageEvent, BridgeMessageTarget } from '$lib/youtube-bridge'
 import { YoutubeBackgroundBridge } from '$lib/youtube-bridge'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -237,7 +234,6 @@ describe('youtubeBackgroundBridge', () => {
     vi.advanceTimersByTime(4000)
     expect(bridge.apiReady).toBe(false)
     expect(bridge.snapshot.attempt).toBe('3/3')
-    // The URL-parameter floor is intact even with no widget answer.
     expect(bridge.snapshot.src).toContain('enablejsapi=1')
   })
 
@@ -408,7 +404,6 @@ describe('youtubeBackgroundBridge', () => {
       },
     ])
 
-    // A second PLAYING transition must not reshuffle.
     win.dispatch(frame.contentWindow, 'https://www.youtube-nocookie.com', {
       event: 'onStateChange',
       info: { playerState: 1 },
@@ -445,7 +440,7 @@ describe('youtubeBackgroundBridge', () => {
   })
 
   it('picks a random starting video from the playlist on each mount', () => {
-    const random = vi.spyOn(Math, 'random').mockReturnValue(0.5) // floor(0.5 * 4) = 2
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.5)
     try {
       const { bridge, frame, win } = makeBridge({ videoId: undefined, playlistId: PLAYLIST })
       bridge.mount()
@@ -458,7 +453,6 @@ describe('youtubeBackgroundBridge', () => {
             args: [2],
           },
         ])
-      // Repeated deliveries must not re-pick.
       win.info(frame, playlistInfo())
       expect(frame.contentWindow.commands().filter(command => command.func === 'playVideoAt')).toHaveLength(1)
     }
@@ -488,7 +482,6 @@ describe('youtubeBackgroundBridge', () => {
     expect(writes).toEqual([
       { playlistId: PLAYLIST, nextIndex: 0 },
     ])
-    // Sequential mode never reshuffles.
     win.dispatch(frame.contentWindow, 'https://www.youtube-nocookie.com', {
       event: 'onStateChange',
       info: { playerState: 1 },
@@ -574,7 +567,7 @@ describe('youtubeBackgroundBridge', () => {
     const { bridge, frame, win } = makeBridge({ videoId: undefined, playlistId: PLAYLIST, loopMode: 'js' })
     bridge.mount()
     win.ready(frame)
-    frame.setAttribute('src', 'about:blank') // observe the reload
+    frame.setAttribute('src', 'about:blank')
     win.dispatch(frame.contentWindow, 'https://www.youtube-nocookie.com', {
       event: 'onStateChange',
       info: { playerState: 0 },

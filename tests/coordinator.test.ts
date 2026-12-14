@@ -1,9 +1,15 @@
+import type { Command } from '$lib/types'
 import { MemoryBookmarks, MemoryPersistence } from '$lib/adapters/memory'
 import { SETTINGS_DEFAULTS } from '$lib/config'
 import { BookmarkCoordinator, UNDO_TTL } from '$lib/coordinator'
 import { demoData, demoTree } from '$lib/demo'
 import { flatten, indexTree, isBookmark, projectGroups } from '$lib/tree'
+import * as v from 'valibot'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+function untrustedCommand(value: unknown): Command {
+  return v.parse(v.custom<Command>(() => true), JSON.parse(JSON.stringify(value)))
+}
 
 const coordinators: BookmarkCoordinator[] = []
 function fixture() {
@@ -142,7 +148,6 @@ describe('commands and synchronization', () => {
     expect(result.changed).toBe(true)
     expect(listener).toHaveBeenCalledTimes(1)
     expect(listener.mock.calls[0][0]).toBe(result.snapshot)
-    // prepareUndo writes durably before the mutation; execute saves once more.
     expect(write).toHaveBeenCalledTimes(2)
   })
   it('prunes expired undos on a settings update without touching the tree', async () => {
@@ -434,12 +439,10 @@ describe('durable Undo', () => {
       patch: { originalFavicons: false },
     })
     expect(reverted.snapshot.settings.originalFavicons).toBe(false)
-    // The command layer rejects a non-boolean at runtime even though the type forbids it.
-    // eslint-disable-next-line ts/consistent-type-assertions
-    await expect(coordinator.execute({
+    await expect(coordinator.execute(untrustedCommand({
       type: 'settings.update',
       patch: { originalFavicons: 1 },
-    } as never)).rejects.toThrow('Invalid favicon setting')
+    }))).rejects.toThrow('Invalid favicon setting')
   })
   it('stores a custom background color and rejects an invalid hex value', async () => {
     const { coordinator } = fixture()
@@ -496,22 +499,19 @@ describe('durable Undo', () => {
         background: { type: 'shader', opacity: 2 },
       },
     })).rejects.toThrow('Invalid shader opacity')
-    // The command layer rejects a non-boolean at runtime even though the type forbids it.
 
-    await expect(coordinator.execute({
+    await expect(coordinator.execute(untrustedCommand({
       type: 'settings.update',
-      // eslint-disable-next-line ts/consistent-type-assertions
       patch: {
         background: { type: 'shader', mouseInteraction: 1 },
-      } as never,
-    })).rejects.toThrow('Invalid shader mouse setting')
-    await expect(coordinator.execute({
+      },
+    }))).rejects.toThrow('Invalid shader mouse setting')
+    await expect(coordinator.execute(untrustedCommand({
       type: 'settings.update',
-      // eslint-disable-next-line ts/consistent-type-assertions
       patch: {
         background: { type: 'shader', parallax: 1 },
-      } as never,
-    })).rejects.toThrow('Invalid parallax setting')
+      },
+    }))).rejects.toThrow('Invalid parallax setting')
     await expect(coordinator.execute({
       type: 'settings.update',
       patch: {
@@ -588,13 +588,12 @@ describe('durable Undo', () => {
     })
     expect(zoomed.snapshot.settings.background).toMatchObject({ parallaxZoom: 2.5 })
 
-    await expect(coordinator.execute({
+    await expect(coordinator.execute(untrustedCommand({
       type: 'settings.update',
-      // eslint-disable-next-line ts/consistent-type-assertions
       patch: {
         background: { type: 'image', url: '', parallaxZoom: 175 },
-      } as never,
-    })).rejects.toThrow('Invalid parallax zoom')
+      },
+    }))).rejects.toThrow('Invalid parallax zoom')
     await expect(coordinator.execute({
       type: 'settings.update',
       patch: {
@@ -632,23 +631,20 @@ describe('durable Undo', () => {
         background: { type: 'image', url: 'data:text/html;base64,PHN2Zz4=' },
       },
     })).rejects.toThrow('Unsupported image data')
-    // The command layer rejects invalid enum members even though the type forbids them.
 
-    await expect(coordinator.execute({
+    await expect(coordinator.execute(untrustedCommand({
       type: 'settings.update',
-      // eslint-disable-next-line ts/consistent-type-assertions
       patch: {
         background: { type: 'image', url: '', fit: 'stretch' },
-      } as never,
-    })).rejects.toThrow('Invalid image fit')
+      },
+    }))).rejects.toThrow('Invalid image fit')
 
-    await expect(coordinator.execute({
+    await expect(coordinator.execute(untrustedCommand({
       type: 'settings.update',
-      // eslint-disable-next-line ts/consistent-type-assertions
       patch: {
         background: { type: 'image', url: '', fit: 'none' },
-      } as never,
-    })).rejects.toThrow('Invalid image fit')
+      },
+    }))).rejects.toThrow('Invalid image fit')
     await expect(coordinator.execute({
       type: 'settings.update',
       patch: {
@@ -656,13 +652,12 @@ describe('durable Undo', () => {
       },
     })).rejects.toThrow('Invalid image opacity')
 
-    await expect(coordinator.execute({
+    await expect(coordinator.execute(untrustedCommand({
       type: 'settings.update',
-      // eslint-disable-next-line ts/consistent-type-assertions
       patch: {
         background: { type: 'image', url: '', parallax: 1 },
-      } as never,
-    })).rejects.toThrow('Invalid parallax setting')
+      },
+    }))).rejects.toThrow('Invalid parallax setting')
     await expect(coordinator.execute({
       type: 'settings.update',
       patch: {
@@ -701,13 +696,12 @@ describe('durable Undo', () => {
     })
     expect(ordered.snapshot.settings.background).toMatchObject({ type: 'youtube', playlistOrder: 'sequential' })
 
-    await expect(coordinator.execute({
+    await expect(coordinator.execute(untrustedCommand({
       type: 'settings.update',
-      // eslint-disable-next-line ts/consistent-type-assertions
       patch: {
         background: { type: 'youtube', url: '', playlistOrder: 'spiral' },
-      } as never,
-    })).rejects.toThrow('Invalid playlist order')
+      },
+    }))).rejects.toThrow('Invalid playlist order')
     const full = await coordinator.execute({
       type: 'settings.update',
       patch: {
@@ -736,23 +730,20 @@ describe('durable Undo', () => {
       auto: false,
       color: '#123abc',
     })
-    // The command layer rejects invalid enum members even though the type forbids them.
 
-    await expect(coordinator.execute({
+    await expect(coordinator.execute(untrustedCommand({
       type: 'settings.update',
-      // eslint-disable-next-line ts/consistent-type-assertions
       patch: {
         background: { type: 'youtube', url: '', fit: 'stretch' },
-      } as never,
-    })).rejects.toThrow('Invalid YouTube fit')
+      },
+    }))).rejects.toThrow('Invalid YouTube fit')
 
-    await expect(coordinator.execute({
+    await expect(coordinator.execute(untrustedCommand({
       type: 'settings.update',
-      // eslint-disable-next-line ts/consistent-type-assertions
       patch: {
         background: { type: 'youtube', url: '', fit: 'none' },
-      } as never,
-    })).rejects.toThrow('Invalid YouTube fit')
+      },
+    }))).rejects.toThrow('Invalid YouTube fit')
     await expect(coordinator.execute({
       type: 'settings.update',
       patch: {
@@ -760,36 +751,32 @@ describe('durable Undo', () => {
       },
     })).rejects.toThrow('Invalid YouTube opacity')
 
-    await expect(coordinator.execute({
+    await expect(coordinator.execute(untrustedCommand({
       type: 'settings.update',
-      // eslint-disable-next-line ts/consistent-type-assertions
       patch: {
         background: { type: 'youtube', url: '', playbackRate: 1.75 },
-      } as never,
-    })).rejects.toThrow('Invalid YouTube playback rate')
+      },
+    }))).rejects.toThrow('Invalid YouTube playback rate')
 
-    await expect(coordinator.execute({
+    await expect(coordinator.execute(untrustedCommand({
       type: 'settings.update',
-      // eslint-disable-next-line ts/consistent-type-assertions
       patch: {
         background: { type: 'youtube', url: '', playbackRate: '2' },
-      } as never,
-    })).rejects.toThrow('Invalid YouTube playback rate')
+      },
+    }))).rejects.toThrow('Invalid YouTube playback rate')
 
-    await expect(coordinator.execute({
+    await expect(coordinator.execute(untrustedCommand({
       type: 'settings.update',
-      // eslint-disable-next-line ts/consistent-type-assertions
       patch: {
         background: { type: 'youtube', url: '', parallax: 1 },
-      } as never,
-    })).rejects.toThrow('Invalid parallax setting')
-    await expect(coordinator.execute({
+      },
+    }))).rejects.toThrow('Invalid parallax setting')
+    await expect(coordinator.execute(untrustedCommand({
       type: 'settings.update',
-      // eslint-disable-next-line ts/consistent-type-assertions
       patch: {
         background: { type: 'youtube', url: '', paused: 'yes' },
-      } as never,
-    })).rejects.toThrow('Invalid background setting')
+      },
+    }))).rejects.toThrow('Invalid background setting')
 
     await expect(coordinator.execute({
       type: 'settings.update',
@@ -874,7 +861,6 @@ describe('folder tiles', () => {
       patch: { colorIndex: 3, color: '#a1b2c3', size: 'large' },
     })
     expect(updated.snapshot.appearance.tools).toMatchObject({ colorIndex: 3, color: '#a1b2c3', size: 'large' })
-    // Clearing the custom color keeps the chosen accent swatch.
     const cleared = await coordinator.execute({
       type: 'tile.appearance',
       id: 'tools',
@@ -1034,12 +1020,11 @@ describe('color validation', () => {
 
   it('rejects a null tile color at runtime', async () => {
     const { coordinator } = fixture()
-    await expect(coordinator.execute({
+    await expect(coordinator.execute(untrustedCommand({
       type: 'tile.appearance',
       id: 'steam',
-      // eslint-disable-next-line ts/consistent-type-assertions
-      patch: { color: null } as never,
-    })).rejects.toThrow('six-digit hex')
+      patch: { color: null },
+    }))).rejects.toThrow('six-digit hex')
   })
 
   it.each([

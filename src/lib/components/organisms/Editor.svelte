@@ -21,14 +21,12 @@
 
   const { spec, oncommand, onclose }: Props = $props()
 
-  // The editor mounts only after the snapshot loads.
   const readSnapshot = requireSnapshot()
   const snapshot = $derived(readSnapshot())
   const nodes = $derived(indexTree(snapshot.tree))
   const node = $derived(spec.id
     ? nodes.get(spec.id)
     : undefined)
-  // Dialog title/eyebrow are translated, so track the locale.
   const title = $derived.by(() => {
     void $locale
     return dialogTitle(spec, node)

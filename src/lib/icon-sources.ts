@@ -1,7 +1,3 @@
-// Helpers for favicon-cache URLs: eligibility checks, size clamping, and
-// Manifest V3 extension favicon-cache URL building. Everything here is
-// DOM-free so it stays unit testable.
-
 declare global {
   interface Window {
     chrome?: { runtime?: { getURL?: (path: string) => string } }
@@ -9,11 +5,8 @@ declare global {
   }
 }
 
-// Chromium serves favicon requests at 16, 32 or 64 DIP at most
-// (IconSize { SIZE_16, SIZE_32, SIZE_64 }); larger requests are served 64px.
 const MAX_FAVICON_SIZE = 64
 
-/** True for http(s) page addresses that can have a cached favicon. */
 export function isFaviconEligible(pageUrl: string): boolean {
   try {
     const parsed = new URL(pageUrl.trim())
@@ -24,18 +17,10 @@ export function isFaviconEligible(pageUrl: string): boolean {
   }
 }
 
-/** Clamp a requested favicon size to the browser-supported range. */
 export function clampFaviconSize(size: number): number {
   return Math.max(16, Math.min(MAX_FAVICON_SIZE, Math.floor(size) || 64))
 }
 
-/**
- * Build a Manifest V3 extension favicon-cache URL for a page.
- * Returns null for blank, malformed, or non-http(s) input, or when the
- * extension runtime URL helper is unavailable (web preview).
- * Loading the URL fails on Firefox (no equivalent scheme); callers must
- * fall back to the default SVG.
- */
 export function buildExtensionFaviconUrl(
   pageUrl: string,
   size = 64,
@@ -65,7 +50,6 @@ export function buildExtensionFaviconUrl(
   return url.toString()
 }
 
-/** Resolve the `/_favicon/` base via the extension runtime when available. */
 function getExtensionFaviconBase(): string | null {
   try {
     const getURL = window.chrome?.runtime?.getURL ?? window.browser?.runtime?.getURL

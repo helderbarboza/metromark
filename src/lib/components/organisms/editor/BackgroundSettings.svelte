@@ -1,6 +1,4 @@
 <script lang='ts'>
-  // Container for the Background tab. It owns settings context and the
-  // in-session selection cache; every section below is presentational.
 
   import type {
     AnimatedBackground,

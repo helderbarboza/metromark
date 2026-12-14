@@ -6,7 +6,6 @@
   import { setWorkspace } from '$lib/workspace-context'
 
   interface Props {
-    /** Overrides for the workspace state; omitted fields default to inert. */
     state?: Partial<WorkspaceState>
     children?: Snippet
   }

@@ -1,14 +1,6 @@
-// Single source of truth for themes. Hex values come verbatim from the
-// Tinted Theming gallery (base16 schemes, https://tinted-theming.github.io/tinted-gallery/).
-// The theme blocks in src/styles.css and the THEME_COLORS map in public/init-mode.js
-// are GENERATED from this file. Run `npm run generate:themes` after editing; do not edit
-// the marked regions by hand.
 export interface Theme {
-  /** Theme name used in data-theme, localStorage and selectors. Gallery slug without 'base16-'. */
   name: string
-  /** Gallery variant. */
   mode: 'light' | 'dark'
-  /** Display name for UI (Storybook backgrounds). */
   label: string
   base00: string
   base01: string

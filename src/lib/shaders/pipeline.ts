@@ -1,22 +1,8 @@
-/**
- * Shared WebGL pipeline for the animated shaders.
- *
- * The live background (`ShaderBackground.svelte`) and the offscreen benchmark
- * (`benchmark.ts`) build the same programs, buffers and textures through
- * `createPipeline`. The pipeline owns everything GL-related; callers own
- * scheduling (the animation frame loop, or the benchmark's timed loop).
- */
 import type { PassChannel, ShaderDefinition, ShaderPass, TextureSource } from './types'
 
 const MAX_CHANNELS = 4
-/**
- * Edge length of the generated noise texture, in texels. Shaders that sample
- * it hard-code the matching size (e.g. `clouds` divides by 256.0).
- */
-const NOISE_SIZE = 256
+const NOISE_TEXTURE_SIZE_MATCHING_HARDCODED_SHADER_DIVISORS = 256
 
-// Half-float colour attachments: filterable everywhere WebGL2 exists, and wide
-// enough for the depth and camera values multipass shaders stash in a buffer.
 const GL_RGBA16F = 0x881A
 const GL_RGBA32F = 0x8814
 const GL_HALF_FLOAT = 0x140B
@@ -28,31 +14,16 @@ const CONTEXT_ATTRIBUTES: WebGLContextAttributes = {
   depth: false,
   stencil: false,
   preserveDrawingBuffer: false,
-  // This is a decorative background, so prefer the integrated GPU over waking
-  // a discrete one.
   powerPreference: 'low-power',
 }
 
 export interface GlContext {
   gl: WebGLRenderingContext
-  /** True for a WebGL2 context, which is what GLSL ES 3.00 shaders require. */
   webgl2: boolean
 }
 
-/**
- * Shader sources default to GLSL ES 1.00, which a WebGL2 context still accepts
- * (a source with no `#version` directive defaults to 100); definitions with
- * `glslVersion` 300 get `#version 300 es` in `prepareSource` and need WebGL2.
- * Ask for WebGL2 first and fall back to WebGL1 where it is unavailable.
- * Nothing below uses WebGL2-only entry points, so both paths share the same code.
- */
 export function getContext(element: HTMLCanvasElement): GlContext | null {
   const webgl2 = element.getContext('webgl2', CONTEXT_ATTRIBUTES)
-  // WebGL2 is a superset for everything used here, and its type is assignable
-  // to `WebGLRenderingContext`, so both contexts share a single code path.
-  // Do not gate this on `instanceof WebGLRenderingContext`: the WebGL2 context
-  // is a sibling interface, not a subclass, so that check always fails and the
-  // canvas is already bound, leaving the WebGL1 fallback with a null context.
   if (webgl2)
     return { gl: webgl2, webgl2: true }
   const gl = element.getContext('webgl', CONTEXT_ATTRIBUTES)
@@ -61,11 +32,6 @@ export function getContext(element: HTMLCanvasElement): GlContext | null {
     : null
 }
 
-/**
- * Extra detail for GL calls that fail without a useful info log — typically
- * an empty string when the GPU process is gone, not a GLSL source problem.
- * `getError` is destructive, so it only runs on the failure path.
- */
 function glDiagnostics(gl: WebGLRenderingContext): string {
   const error = gl.getError()
   const lost = gl.isContextLost()
@@ -95,17 +61,10 @@ function compileShader(
   return shader
 }
 
-/**
- * Shaders written for ES 3.00 need `#version 300 es` on the very first line and
- * `in`/`out` instead of `attribute`/`varying`. Both are mechanical, so the shared
- * vertex source is translated rather than duplicated.
- */
 function prepareSource(definition: ShaderDefinition, source: string, isVertex: boolean): string {
   if ((definition.glslVersion ?? 100) < 300)
     return source
   if (!isVertex) {
-    // ES 3.00 has no `gl_FragColor`; each pass declares its own `out` variable,
-    // as the Shadertoy export does.
     return `#version 300 es\n${source}`
   }
   const translated = source
@@ -152,23 +111,15 @@ function createProgram(
     return program
   }
   finally {
-    // The shader objects only have to outlive the link; deleting them here
-    // releases the compiled code instead of leaking one pair per rebuild.
     gl.deleteShader(vertexShader)
     if (fragmentShader !== null)
       gl.deleteShader(fragmentShader)
   }
 }
 
-/**
- * Deterministic RGBA noise, standing in for Shadertoy's "RGBA Noise Medium"
- * texture. Each channel is independent, which is what `clouds` relies on when
- * it reads `.yx` to get two decorrelated noise fields.
- */
-function createNoiseTexture(gl: WebGLRenderingContext, size: number = NOISE_SIZE): WebGLTexture {
+function createNoiseTexture(gl: WebGLRenderingContext, size: number = NOISE_TEXTURE_SIZE_MATCHING_HARDCODED_SHADER_DIVISORS): WebGLTexture {
   const texels = size * size * 4
   const data = new Uint8Array(texels)
-  // mulberry32: tiny, deterministic, and plenty for a noise source.
   let seed = 0x9E3779B9
   for (let i = 0; i < texels; i++) {
     seed = (seed + 0x6D2B79F5) | 0
@@ -184,7 +135,6 @@ function createNoiseTexture(gl: WebGLRenderingContext, size: number = NOISE_SIZE
   gl.bindTexture(gl.TEXTURE_2D, texture)
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, data)
-  // REPEAT is required: the shaders wrap sample coordinates outside 0..1.
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
@@ -193,28 +143,18 @@ function createNoiseTexture(gl: WebGLRenderingContext, size: number = NOISE_SIZE
   return texture
 }
 
-/**
- * 32-bit float needs OES_texture_float_linear to stay filterable, which the
- * reprojection blends require, so half-float is tried first.
- */
-function probeTargetFormat(gl: WebGLRenderingContext): 'half' | 'float' | null {
-  // Extensions have to be requested before the formats become renderable, and a
-  // filterable one is mandatory: the reprojection blends sample these buffers with
-  // LINEAR. Ask for all of them, then still probe instead of trusting the list.
+function probeFilterableTargetByCreatingOnePixelTarget(gl: WebGLRenderingContext): 'half' | 'float' | null {
   gl.getExtension('EXT_color_buffer_float')
   gl.getExtension('EXT_color_buffer_half_float')
   gl.getExtension('OES_texture_float_linear')
   gl.getExtension('OES_texture_half_float_linear')
   for (const format of ['half', 'float'] as const) {
     try {
-      // Extension availability does not guarantee a complete attachment (WebGL1
-      // with EXT_color_buffer_half_float can still fail), so probe for real.
       const probe = createTarget(gl, 1, 1, 'clamp', format)
       destroyTarget(gl, probe)
       return format
     }
     catch {
-      // Try the next format.
     }
   }
   return null
@@ -264,7 +204,6 @@ function createTarget(
     throw new Error(`Incomplete background framebuffer (0x${status.toString(16)}).`)
   }
 
-  // A fresh target starts empty; the temporal passes rely on reading zeros.
   gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer)
   gl.viewport(0, 0, width, height)
   gl.clearColor(0, 0, 0, 0)
@@ -279,12 +218,9 @@ function destroyTarget(gl: WebGLRenderingContext, target: RenderTarget) {
   gl.deleteTexture(target.texture)
 }
 
-/** A pass output that reads back its own previous frame needs two targets. */
 interface BufferTargets {
   targets: [RenderTarget, RenderTarget]
-  /** Index of the most recently completed render. */
   latest: 0 | 1
-  /** True when the size follows the canvas and must be reallocated on resize. */
   screenSized: boolean
 }
 
@@ -297,7 +233,6 @@ interface PassRuntime {
     time: WebGLUniformLocation | null
     mouse: WebGLUniformLocation | null
     frame: WebGLUniformLocation | null
-    /** Local wall-clock time of day, as a fraction of a day in [0, 1). */
     timeOfDay: WebGLUniformLocation | null
     channelResolution: WebGLUniformLocation | null
     samplers: Array<WebGLUniformLocation | null>
@@ -306,7 +241,6 @@ interface PassRuntime {
   dirty: boolean
 }
 
-/** A single-pass definition is a one-pass pipeline; keeps one code path. */
 function resolvePasses(definition: ShaderDefinition): ShaderPass[] {
   if (definition.passes && definition.passes.length > 0)
     return [...definition.passes]
@@ -319,12 +253,6 @@ function resolvePasses(definition: ShaderDefinition): ShaderPass[] {
   ]
 }
 
-/**
- * The viewer's local wall-clock time as a fraction of a day in [0, 1): midnight
- * is 0, noon is 0.5. Read from the calendar fields rather than from epoch
- * arithmetic so daylight-saving shifts and odd time zones are handled by the
- * platform, and so the value the shader sees always matches the clock on screen.
- */
 function localTimeOfDay(): number {
   const now = new Date()
   const seconds = now.getHours()
@@ -337,59 +265,31 @@ export interface PipelineOptions {
   webgl2: boolean
   canvas: HTMLCanvasElement
   definition: ShaderDefinition
-  /** Pixel size for a given render scale. The benchmark ignores the scale. */
   renderSize: (renderScale: number) => { width: number, height: number }
   initialScale: number
-  /**
-   * Static flag for pages that cannot see themselves render (reduced motion,
-   * or a non-animating background): after those, intermediate renders use time 0.
-   */
   paused: boolean
-  /** Redraw once after an image texture uploads (for static pages). */
   redrawOnImage: boolean
-  /**
-   * Shared mirror of the pointer-interaction setting. Read every frame; the
-   * caller updates `enabled` in place so flipping the toggle never rebuilds
-   * the pipeline. The benchmark passes a static `{ enabled: false }`.
-   */
   mouseState: { enabled: boolean }
 }
 
 interface ShaderPipelinePointer {
-  /** Recompute the pointer position in framebuffer pixels from a pointer event. */
   update: (event: PointerEvent) => void
-  /** Update position and track button state / press origin. */
   move: (event: PointerEvent) => void
-  /** Update position and mark the press origin. */
   down: (event: PointerEvent) => void
-  /** Clear the button state. */
   up: () => void
 }
 
 export interface ShaderPipeline {
-  /** Render one frame at `time` seconds. */
   renderFrame: (time: number) => void
-  /** Recompute the canvas size; reallocates screen-sized buffers and redraws. */
   resize: () => void
-  /** Change the render scale; reallocates the canvas and targets when the pixel size changes. */
   setScale: (scale: number) => void
-  /** The runtime render scale, after adaptive quality adjustments. */
   currentScale: () => number
-  /** True once every image channel has uploaded (or failed). Procedural sources never block. */
   imagesSettled: () => boolean
-  /** True when at least one pass samples `iMouse`. */
   readonly hasMouse: boolean
-  /** Pointer tracking in framebuffer pixels; wire these to window listeners. */
   readonly pointer: ShaderPipelinePointer
-  /** Release every GL resource created by this pipeline. */
   dispose: () => void
 }
 
-/**
- * Build the GL state for `definition`. Returns the pipeline handle; if anything
- * throws mid-setup, whatever was created so far is released before the error
- * escapes.
- */
 export function createPipeline(options: PipelineOptions): ShaderPipeline {
   const {
     gl,
@@ -420,7 +320,7 @@ export function createPipeline(options: PipelineOptions): ShaderPipeline {
     const passDefinitions = resolvePasses(definition)
     const multiPass = passDefinitions.length > 1
     const format = multiPass
-      ? probeTargetFormat(gl)
+      ? probeFilterableTargetByCreatingOnePixelTarget(gl)
       : null
     if (multiPass && !format) {
       throw new Error([
@@ -447,7 +347,6 @@ export function createPipeline(options: PipelineOptions): ShaderPipeline {
     }
     disposers.push(disposeBuffers)
 
-    // --- canvas sizing -----------------------------------------------------
     let runtimeScale = initialScale
     const currentRenderSize = () => renderSize(runtimeScale)
 
@@ -462,21 +361,18 @@ export function createPipeline(options: PipelineOptions): ShaderPipeline {
         createTarget(gl, size.width, size.height, wrap, format ?? 'half'),
         createTarget(gl, size.width, size.height, wrap, format ?? 'half'),
       ]
-      const existing = buffers.get(id)
-      if (existing) {
-        // Mutate in place: passes hold a reference to this object, and swapping in
-        // a new one leaves them binding the framebuffers we just deleted.
-        destroyTarget(gl, existing.targets[0])
-        destroyTarget(gl, existing.targets[1])
-        existing.targets = targets
-        existing.latest = 0
-        existing.screenSized = screenSized
+      const buffersHeldByPasses = buffers.get(id)
+      if (buffersHeldByPasses) {
+        destroyTarget(gl, buffersHeldByPasses.targets[0])
+        destroyTarget(gl, buffersHeldByPasses.targets[1])
+        buffersHeldByPasses.targets = targets
+        buffersHeldByPasses.latest = 0
+        buffersHeldByPasses.screenSized = screenSized
         return
       }
       buffers.set(id, { targets, latest: 0, screenSized })
     }
 
-    // --- build programs ----------------------------------------------------
     const canvasSize = currentRenderSize()
     element.width = canvasSize.width
     element.height = canvasSize.height
@@ -526,13 +422,9 @@ export function createPipeline(options: PipelineOptions): ShaderPipeline {
       })
     })
 
-    // --- procedural textures ----------------------------------------------
-    // Keyed by edge length: a shader may hard-code the texel count it samples
-    // (Swiss Alps' blue noise is 1024 square), so one shared 256 texture is not
-    // always the right fallback.
     const noiseTextures = new Map<number, WebGLTexture>()
     const imageEntries = new Map<string, ImageEntry>()
-    const getNoiseTexture = (size: number = NOISE_SIZE) => {
+    const getNoiseTexture = (size: number = NOISE_TEXTURE_SIZE_MATCHING_HARDCODED_SHADER_DIVISORS) => {
       let texture = noiseTextures.get(size)
       if (!texture) {
         texture = createNoiseTexture(gl, size)
@@ -560,9 +452,6 @@ export function createPipeline(options: PipelineOptions): ShaderPipeline {
       height: number
     }
 
-    // Image sources decode asynchronously. Until one arrives the generated noise
-    // is bound, which has the same statistics, so the first frames look right
-    // instead of black.
     interface ImageEntry {
       texture: WebGLTexture | null
       width: number
@@ -570,12 +459,9 @@ export function createPipeline(options: PipelineOptions): ShaderPipeline {
       failed: boolean
     }
 
-    // Tracked before the first render; updated by the render loop every frame.
     let renderedTime = 0
 
     const loadImage = (url: string, wrap: 'clamp' | 'repeat', flipY: boolean): ImageEntry => {
-      // Wrap mode and flip are upload-time properties, so they are part of the
-      // identity: the same file bound two ways needs two textures.
       const key = `${url}|${wrap}|${flipY ? 'flip' : 'noflip'}`
       const cached = imageEntries.get(key)
       if (cached !== undefined)
@@ -598,8 +484,6 @@ export function createPipeline(options: PipelineOptions): ShaderPipeline {
             throw new Error('Unable to create the texture.')
           gl.bindTexture(gl.TEXTURE_2D, texture)
           gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
-          // Shadertoy channels declare `vflip` per texture; the default is false,
-          // which is also GL's default.
           gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, flipY)
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
           const wrapMode = wrap === 'repeat'
@@ -615,13 +499,10 @@ export function createPipeline(options: PipelineOptions): ShaderPipeline {
           entry.height = image.height
           gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4)
           gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
-          // The bound texture and its iChannelResolution just changed.
           for (const pass of passes) {
             if (pass.definition.once)
               pass.dirty = true
           }
-          // Animated pipelines redraw on the next frame; paused ones have no
-          // next frame coming.
           if (redrawOnImage)
             renderFrame(renderedTime)
         }
@@ -644,8 +525,8 @@ export function createPipeline(options: PipelineOptions): ShaderPipeline {
       if (source === 'noise') {
         return {
           texture: getNoiseTexture(),
-          width: NOISE_SIZE,
-          height: NOISE_SIZE,
+          width: NOISE_TEXTURE_SIZE_MATCHING_HARDCODED_SHADER_DIVISORS,
+          height: NOISE_TEXTURE_SIZE_MATCHING_HARDCODED_SHADER_DIVISORS,
         }
       }
       if ('noise' in source) {
@@ -659,9 +540,7 @@ export function createPipeline(options: PipelineOptions): ShaderPipeline {
       const entry = loadImage(source.image, source.wrap ?? 'clamp', source.flipY ?? false)
       if (entry.texture)
         return { texture: entry.texture, width: entry.width, height: entry.height }
-      // Until the decode lands, hold the fallback at the same texel count so
-      // `iChannelResolution` — and any `& mask` in the shader — stays coherent.
-      const fallback = source.noiseFallback ?? NOISE_SIZE
+      const fallback = source.noiseFallback ?? NOISE_TEXTURE_SIZE_MATCHING_HARDCODED_SHADER_DIVISORS
       return {
         texture: getNoiseTexture(fallback),
         width: fallback,
@@ -677,13 +556,10 @@ export function createPipeline(options: PipelineOptions): ShaderPipeline {
       const buffer = buffers.get(channel.buffer)
       if (!buffer)
         return { texture: null, width: 0, height: 0 }
-      // Always read the most recently *completed* render, so a pass that samples
-      // its own buffer sees the previous frame while it writes the other target.
       const target = buffer.targets[buffer.latest]
       return { texture: target.texture, width: target.width, height: target.height }
     }
 
-    // --- per-frame state ---------------------------------------------------
     let frameCount = 0
     let pointerX = 0
     let pointerY = 0
@@ -691,8 +567,6 @@ export function createPipeline(options: PipelineOptions): ShaderPipeline {
     let pressY = 0
     let pointerDown = false
 
-    // Sampled once per frame so every pass in a frame agrees on the time of day,
-    // even if the clock ticks halfway through the pipeline.
     let timeOfDay = localTimeOfDay()
     const channelResolution = new Float32Array(MAX_CHANNELS * 3)
     const warnedChannels = new Set<string>()
@@ -716,10 +590,6 @@ export function createPipeline(options: PipelineOptions): ShaderPipeline {
       channelResolution.fill(0)
       for (let i = 0; i < MAX_CHANNELS; i++) {
         const resolved = resolveChannel(pass.definition.channels?.[i] ?? null)
-        // A sampler the compiler kept (so the shader really reads it) paired with no
-        // texture is an *incomplete* texture: every fetch returns black with no GL
-        // error to point at. That silently guts shaders whose detail comes from a
-        // texture, so say it once per channel instead of leaving it to guesswork.
         if (!resolved.texture && pass.uniform.samplers[i]) {
           const key = `${definition.id}/${pass.definition.id}/${i}`
           if (!warnedChannels.has(key)) {
@@ -755,11 +625,6 @@ export function createPipeline(options: PipelineOptions): ShaderPipeline {
       if (pass.uniform.timeOfDay)
         gl.uniform1f(pass.uniform.timeOfDay, timeOfDay)
       if (pass.uniform.mouse) {
-        // Shadertoy semantics: xy is the pointer in framebuffer pixels measured
-        // from the bottom-left, zw is the press position with the sign carrying
-        // the button state.
-        // With the setting off the pointer is reported as absent, which is the
-        // state shaders test for to begin with (no drag in progress).
         const live = mouseState.enabled
         gl.uniform4f(
           pass.uniform.mouse,
@@ -800,9 +665,6 @@ export function createPipeline(options: PipelineOptions): ShaderPipeline {
         return
       element.width = next.width
       element.height = next.height
-      // Setting the canvas size clears the drawing buffer, and new targets start
-      // empty, so redraw in the same task rather than letting a blank frame
-      // reach the compositor.
       for (const [id, buffer] of buffers) {
         if (!buffer.screenSized)
           continue
@@ -811,8 +673,6 @@ export function createPipeline(options: PipelineOptions): ShaderPipeline {
           allocateBuffer(id, passDefinition, next, true)
       }
       for (const pass of passes) {
-        // Fixed-size look-up tables survive a resize; screen-sized buffers were
-        // just reallocated (and cleared), and the final pass draws to the canvas.
         if (!pass.buffer || pass.buffer.screenSized)
           pass.dirty = true
       }
@@ -835,15 +695,10 @@ export function createPipeline(options: PipelineOptions): ShaderPipeline {
     }
 
     const updatePointer = (event: PointerEvent) => {
-      // Still tracked while disabled, so turning the setting back on does not
-      // need a fresh pointer move to pick up where the cursor is.
       const rect = element.getBoundingClientRect()
       if (rect.width === 0 || rect.height === 0)
         return
-      // The canvas backing store can differ from its CSS box (DPR, zoom, render
-      // scale), so scale instead of assuming they match.
       pointerX = ((event.clientX - rect.left) / rect.width) * element.width
-      // GL fragment rows start at the bottom.
       pointerY = ((rect.bottom - event.clientY) / rect.height) * element.height
     }
     const pointer: ShaderPipelinePointer = {

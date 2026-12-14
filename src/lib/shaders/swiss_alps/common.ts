@@ -13,10 +13,6 @@
  * fidelity even though nothing reads it now.
  */
 export const COMMON = `
-/**
-  Common tab contains all the control values for the terrain, clouds, sky etc, along
-  with all the helper functions used in multiple buffers. 
-*/
 
 
 #define PI 3.1415926535
@@ -47,7 +43,7 @@ export const COMMON = `
 #define EARTH_RADIUS 6378100. 
 #define CLOUD_BOTTOM 3200.
 #define CLOUD_TOP 4800.
-#define CLOUD_COVERAGE .48 // lower means more cloud coverage, and vice versa
+#define CLOUD_COVERAGE .48
 #define CLOUD_BASE_FREQ .00005
 #define CLOUD_DETAIL_FREQ .0015
 #define CLOUD_STEPS 18
@@ -65,7 +61,6 @@ export const COMMON = `
 #define BAYER_LIMIT 16
 #define BAYER_LIMIT_H 4
 
-// 4 x 4 Bayer matrix
 const int bayerFilter[BAYER_LIMIT] = int[]
 (
      0,  8,  2, 10,
@@ -79,9 +74,6 @@ struct Ray
     vec3 origin, direction;   
 };
     
-//-------------------------------------------------------------------------------------
-//  Helper functions
-//-------------------------------------------------------------------------------------
     
 float remap(float x, float a, float b, float c, float d)
 {
@@ -102,9 +94,6 @@ bool writeToPixel(vec2 fragCoord, int iFrame)
         
 }
 
-//-------------------------------------------------------------------------------------
-//  Camera stuff
-//-------------------------------------------------------------------------------------
 
 mat3 getCameraMatrix(vec3 origin, vec3 target)
 {
@@ -116,7 +105,7 @@ mat3 getCameraMatrix(vec3 origin, vec3 target)
 
 Ray getCameraRay(vec2 uv, float t)
 {
-    uv *= (CAMERA_FOV / 360.) * PI; // fov
+    uv *= (CAMERA_FOV / 360.) * PI;
     vec3 origin = vec3(0., CAMERA_HEIGHT, CAMERA_DEPTH);
     vec3 target = vec3(0., origin.y + CAMERA_PITCH,  CAMERA_DEPTH - 1.2);
     mat3 camera = getCameraMatrix(origin, target);
@@ -124,32 +113,16 @@ Ray getCameraRay(vec2 uv, float t)
     return Ray(origin, direction);
 }
 
-/**
- * Sun position, in the same screen space the pointer uses.
- *
- * Upstream this is the pointer, with an automatic day/night cycle you could start
- * by parking the pointer at the bottom of the frame (mouse.y < -.95). Here the cycle
- * is the wall clock: iTimeOfDay is the viewer's local time of day, so the scene
- * shows the sun where it is right now. Holding the pointer down still drags the sun
- * exactly as upstream does, and releasing it hands the sun back to the clock.
- *
- * The arc keeps upstream's parameterisation (x sweeps through [-.7, .7] and y is set
- * so that sunHeight = max(0, y * .75 + .25) runs from 0 at the horizon to 1 at the
- * zenith), but spreads the elevation across the whole day instead of
- * mod(iTime * SUN_SPEED, PI), so 06:00-18:00 is day and the rest is night.
- */
 vec3 getSun(vec2 mouse, float iTime)
 {
     vec2 sunPos;
 
     if (iMouse.z > 0.)
     {
-        // Pointer held down: drag the sun, as upstream.
         sunPos = mouse;
     }
     else
     {
-        // Wall clock: iTimeOfDay is 0 at midnight, .5 at local noon.
         float dayAngle = (iTimeOfDay - .5) * 2. * PI;
         sunPos = vec2(-sin(dayAngle) * .7, -.3333 + 1.3333 * cos(dayAngle));
     }
@@ -159,13 +132,7 @@ vec3 getSun(vec2 mouse, float iTime)
     return vec3(sunPos, sunHeight);
 }
 
-//-------------------------------------------------------------------------------------
-//  Atmospheric Scattering
-//-------------------------------------------------------------------------------------
 
-/** Slightly modified version of robobo1221's fake atmospheric scattering
-     (https://www.shadertoy.com/view/4tVSRt)
-*/
 vec3 miePhase(float dist, vec3 sunL)
 {
     return max(exp(-pow(dist, .3)) * sunL - .4, 0.);
@@ -195,11 +162,7 @@ vec3 atmosphericScattering(vec2 uv, vec2 sunPos, bool isSun)
     return color;    
 }
 
-//-------------------------------------------------------------------------------------
-//  Hash Functions
-//-------------------------------------------------------------------------------------
     
-// Hash functions by Dave_Hoskins
 #define UI0 1597334673U
 #define UI1 3812015801U
 #define UI2 uvec2(UI0, UI1)
@@ -228,25 +191,19 @@ float hash12(vec2 p)
     return float(n) * UIF;
 }
 
-//-------------------------------------------------------------------------------------
-// Noise generation
-//-------------------------------------------------------------------------------------
 
-// Iq's value noise, and its analytical derivatives
 vec3 valueNoiseDerivative(vec2 x, sampler2D smp)
 {
     vec2 f = fract(x);
     vec2 u = f * f * (3. - 2. * f);
 
 #if 1
-    // texel fetch version
     ivec2 p = ivec2(floor(x));
     float a = texelFetch(smp, (p + ivec2(0, 0)) & 255, 0).x;
     float b = texelFetch(smp, (p + ivec2(1, 0)) & 255, 0).x;
     float c = texelFetch(smp, (p + ivec2(0, 1)) & 255, 0).x;
     float d = texelFetch(smp, (p + ivec2(1, 1)) & 255, 0).x;
 #else    
-    // texture version    
     vec2 p = floor(x);
     float a = textureLod(smp, (p + vec2(.5, .5)) / 256., 0.).x;
     float b = textureLod(smp, (p + vec2(1.5, .5)) / 256., 0.).x;
@@ -274,7 +231,6 @@ float valueNoise(vec3 x, float freq)
                        hash13(mod(i + vec3(1, 1, 1), freq)), f.x), f.y), f.z);
 }
 
-// Tileable 3D worley noise
 float worleyNoise(vec3 uv, float freq, bool tileable)
 {    
     vec3 id = floor(uv);
@@ -290,9 +246,9 @@ float worleyNoise(vec3 uv, float freq, bool tileable)
                 vec3 offset = vec3(x, y, z);
                 vec3 h = vec3(0.);
                 if (tileable)
-                    h = hash33(mod(id + offset, vec3(freq))) * .4 + .3; // [.3, .7]
+                    h = hash33(mod(id + offset, vec3(freq))) * .4 + .3;
                 else
-                    h = hash33(id + offset) * .4 + .3; // [.3, .7]
+                    h = hash33(id + offset) * .4 + .3;
                 h += offset;
                 vec3 d = p - h;
                    minDist = min(minDist, dot(d, d));
@@ -300,11 +256,9 @@ float worleyNoise(vec3 uv, float freq, bool tileable)
         }
     }
     
-    // inverted worley noise
     return 1. - minDist;
 }
 
-// Fbm for Perlin noise based on iq's blog
 float perlinFbm(vec3 p, float freq, int octaves)
 {
     float G = exp2(-.85);
@@ -320,8 +274,6 @@ float perlinFbm(vec3 p, float freq, int octaves)
     return noise;
 }
 
-// Tileable Worley fbm inspired by Andrew Schneider's Real-Time Volumetric Cloudscapes
-// chapter in GPU Pro 7.
 float worleyFbm(vec3 p, float freq, bool tileable)
 {
     float fbm = worleyNoise(p * freq, freq, tileable) * .625 +

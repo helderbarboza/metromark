@@ -76,7 +76,6 @@ describe('layoutPlacements', () => {
 
 describe('titleRect', () => {
   it('starts below the icon rows and fills the rest of the box', () => {
-    // pitch = 50 + 1 = 51, so two icon rows end at y = 102
     expect(titleRect({
       box: { width: 101, height: 151 },
       cols: 2,

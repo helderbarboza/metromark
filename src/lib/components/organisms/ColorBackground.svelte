@@ -1,6 +1,5 @@
 <script lang='ts'>
   interface Props {
-    /** Custom page background color. */
     color: string
   }
 

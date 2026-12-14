@@ -15,6 +15,22 @@ Chrome/Firefox MV3 extension that replaces the new tab with a MetroMark bookmark
 - Storybook 10 with native Svelte CSF stories.
 - `$lib` alias points to `src/lib`.
 
+## Code comments
+
+Do not write comments in code. Carry meaning in names, types, and tests. Put explanations in the commit, the issue, the PR, or this file.
+
+Exceptions, as enforced by `metromark/no-comments` in `eslint.config.mjs` and `tests/rules.test.ts`:
+
+- Legal or SPDX headers, and generated-file banners, as the first comment.
+- `BEGIN/END GENERATED THEMES` and `BEGIN/END GENERATED THEME COLORS` markers that `scripts/generate-themes.mjs` finds by exact string.
+- A comment that contains a source URL, for behaviour forced by a browser, platform, vendor, or protocol that we cannot change. Keep it brief and put the full explanation in this file.
+
+Do not add lint or TypeScript suppressions in first-party code. Fix the code or the rule.
+
+This applies to TypeScript, Svelte, CSS, GLSL in `src/lib/shaders/`, HTML in Svelte templates, and shell scripts, not Markdown or user-facing copy. `src/lib/components/ui/**` and generated `src/i18n/i18n-*.ts` are excluded.
+
+If a comment encodes a constraint such as "do not remove", encode the constraint in a type, test, or lint rule before you delete it. If you cannot encode it, report the constraint as open work.
+
 ## Commands
 
 ```sh
@@ -59,7 +75,9 @@ Testing quirks:
 - `src/lib/adapters/native.ts`: native bookmark/storage APIs and privileged background messaging.
 - `src/lib/adapters/preview.ts`: isolated demo persistence and cross-tab updates.
 - `src/lib/components/`: atoms, molecules and organisms. shadcn-svelte primitives live in `src/lib/components/ui` and stay registry-managed. `docs/atomic-design.md` states the hierarchy, the classification of each component and the presentational boundary. Prefer the shadcn primitives over hand-rolled dialogs, menus and inputs.
-- `src/lib/shaders/`: background shader registry and implementations.
+- `src/lib/shaders/`: background shader registry and implementations. `getContext` in `pipeline.ts` must never gain an `instanceof WebGLRenderingContext` check: the WebGL2 context is a sibling type, the check always fails, and the canvas is already bound so the WebGL1 fallback would return null.
+- `src/lib/youtube-bridge.ts`: the bridge pings `listening` in both shapes (with `channel: 'widget'` and id-only, alternating by index) because widget builds differ, and `toggle()` flips on `#intent`, not the lagging `playerState`, or a double-click pauses twice.
+- Every `METROMARK_*` variable read in `src/lib/config.ts` must also be defined in `metromarkDefines` (`build/shared.mjs`), or the extension build silently gets `undefined`.
 - `src/entrypoints/`: new-tab override and background coordinator.
 - `.storybook/` and `src/lib/stories/`: component docs, fixtures, interactions, accessibility config.
 - `tests/`: unit tests (`vitest` unit project).
@@ -81,7 +99,7 @@ Put bookmark mutations behind coordinator commands. Keep browser API details in 
 - `--base00…--base0F` drive tile accent swatches, charts and theme previews. Do not hand-pick them.
 - To add a theme: add one entry to `THEMES` in `src/lib/themes.ts`, run `npm run generate:themes`, check with `npm run generate:themes -- --check`. Optionally reference the theme in a story. The name is the gallery slug without the `base16-` prefix (for example `base16-tokyo-night-moon` becomes `tokyo-night-moon`).
 - To remove or rename a theme: remove or rename the same single entry, regenerate. Do not write migration code; `isOneOf` in `theme-picker.ts` falls back to the defaults for stale saved selections.
-- `public/init-mode.js` cannot import modules. The generator fills its `THEME_COLORS` region; keep the hand-written pre-paint logic intact.
+- `public/init-mode.js` cannot import modules. The generator fills its `THEME_COLORS` region; keep the hand-written pre-paint logic intact. It stays an external pre-paint script because extension CSP blocks the inline script ModeWatcher would inject, and its storage keys (`mode-watcher-mode`, `mode-watcher-theme`, `app-theme-selections`) mirror mode-watcher's own.
 - Keep the static `theme-color` meta in `index.html` and `src/entrypoints/newtab/index.html` synced to the light default base00 when you change the light default.
 - Theme edits do not update `release/` artifacts. Regenerate them with `npm run build` + `npm run package` when a themed release is needed.
 - Metro/Fluent theme palettes do not exist anymore; the Metro design language stays, but palettes are gallery `base16` only.
@@ -162,6 +180,9 @@ throw new Error(getT().errors.noLongerExists())
 - Feature-detect optional bookmark events and platform-specific fields.
 - Coalesce source/destination layout callbacks into one cross-folder operation. Source removal during dragging is not bookmark deletion.
 - Preserve local placement when native titles, URLs, or sibling order change.
+- Preserve separator pass-through in the native adapter `create`: Firefox alone supports the separator type, and subtree Undo recreates existing separators through it.
+- Subtree restore saves after each recreated node so a retry resumes from the recovery record's restored list instead of duplicating siblings.
+- The favicon glyph cache is stale-while-revalidate: a failed refresh never overwrites a stored glyph, and the fingerprint hashes decoded 16×16 pixels, never encoded PNG bytes.
 - Keep restart-critical Undo state in extension storage, not only process memory.
 - Undo expires after 30 seconds. Expiry is not a secure-erasure guarantee.
 - Native bookmark sync belongs to the browser. Presentation metadata is local, not a hosted sync service.
@@ -181,11 +202,12 @@ throw new Error(getT().errors.noLongerExists())
 ## UI and accessibility
 
 - Use Svelte runes for reactive state. Clean up subscriptions, listeners, timers, and animation callbacks.
-- Use Tailwind utilities for new or changed styles. Do not add a CSS rule or `<style>` block when a utility can express the style. Use theme tokens and arbitrary values such as `border-(--line)`, `text-(--muted)`, `pt-[22px]`. Keep existing CSS only when a utility cannot express the requirement; state the reason in a comment.
+- Use Tailwind utilities for new or changed styles. Do not add a CSS rule or `<style>` block when a utility can express the style. Use theme tokens and arbitrary values such as `border-(--line)`, `text-(--muted)`, `pt-[22px]`. Keep existing CSS only when a utility cannot express the requirement; state the reason in the commit or PR, not in a comment.
 - Preserve keyboard operation, visible focus, dialog focus handling, menu navigation, and drag cancellation.
 - Accessible names must include visible labels, including displayed domain text where applicable.
 - Give form controls clear labels; connect hints with `aria-describedby`, not control names.
 - Keep tile text readable on custom colors and preserve reduced-motion behavior.
+- Mount-enter utilities (`animate-rise-enter`, `animate-pop-enter`) animate transform/scale properties only, never opacity: opacity-0 elements fail visibility checks in Storybook interaction tests.
 - Dialog submission must not keep reading mutable dialog state after a successful command closes the dialog.
 - Do not remove accessibility checks just to make a story pass.
 

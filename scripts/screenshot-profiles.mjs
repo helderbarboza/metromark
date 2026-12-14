@@ -1,7 +1,3 @@
-// Captures one screenshot per seeded demo profile into release/screenshots/.
-// Output names mirror the profile ids. The directory is gitignored scratch output.
-// The script reuses a server on 127.0.0.1:5173 when one responds.
-// Otherwise it starts `vite` on that port and stops it on exit.
 import { spawn } from 'node:child_process'
 import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
@@ -66,7 +62,6 @@ const browser = await chromium.launch()
 let failed = false
 try {
   for (const id of DEMO_PROFILE_IDS) {
-    // A fresh context has empty storage, so each profile seeds from scratch.
     const context = await browser.newContext({ viewport: VIEWPORT })
     const page = await context.newPage()
     const problems = []

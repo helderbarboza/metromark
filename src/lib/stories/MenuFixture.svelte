@@ -9,16 +9,11 @@
   import * as DropdownMenu from '$lib/components/ui/dropdown-menu'
   import { focusFirstMenuItem } from '$lib/menu-focus'
 
-  /**
-   * Fixture for menu stories: renders the exact composition the app uses,
-   * either as a right-click context menu or an overflow dropdown.
-   */
   interface Props {
     variant?: 'context' | 'dropdown'
     items: MenuItem[]
     headingTitle?: string
     headingSubtitle?: string
-    /** When set, the context menu also shows the TILE SIZE preset row. */
     tileSize?: TileSize
     onresize?: (size: TileSize) => void
   }

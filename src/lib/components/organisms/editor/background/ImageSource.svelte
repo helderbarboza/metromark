@@ -32,7 +32,6 @@
     return isDataImageUri(url ?? '') || isMediaKey(url ?? '')
   }
 
-  // Mount-time values; the effect below keeps the draft in sync afterwards.
   const initialUrl = () => background.url ?? ''
   const initialSourceTab = (): ImageSourceTab =>
     initialUrl() !== '' && !isStoredMedia(initialUrl())
@@ -52,7 +51,6 @@
   let dragDepth = 0
 
   $effect(() => {
-    // Never show a multi-megabyte data URI or an opaque media key in the text field.
     if (!urlDirty) {
       urlDraft = isStoredMedia(background.url)
         ? ''
@@ -69,7 +67,6 @@
     })
   }
 
-  /** Draw at (width, height) and re-encode. WebP when the engine supports it, JPEG otherwise. */
   function encodeAt(image: HTMLImageElement, width: number, height: number): Promise<Blob> {
     const canvas = document.createElement('canvas')
     canvas.width = width
@@ -95,7 +92,6 @@
     })
   }
 
-  /** SVG passes through untouched; large rasters are downscaled and re-encoded. */
   async function encodeForStorage(file: File, image: HTMLImageElement): Promise<Blob> {
     if (file.type === 'image/svg+xml')
       return file
@@ -148,7 +144,6 @@
   async function handleUpload(event: Event & { currentTarget: HTMLInputElement }) {
     const input = event.currentTarget
     const file = input.files?.[0]
-    // Reset so picking the same file twice still fires `change`.
     input.value = ''
     if (!file)
       return
@@ -164,7 +159,6 @@
   }
 
   function handleDragOver(event: DragEvent) {
-    // Required so the browser allows a drop.
     if (busy || uploading)
       return
     event.preventDefault()
@@ -188,7 +182,6 @@
       void uploadFile(file)
   }
 
-  /** Confirm a remote address decodes as an image before persisting it. */
   function preflightImage(url: string, timeoutMs = 10000): Promise<void> {
     return new Promise((resolve, reject) => {
       const probe = new Image()
@@ -249,7 +242,6 @@
     urlDirty = false
     urlError = ''
     if (isMediaKey(current)) {
-      // Orphaned blobs are reclaimed by the startup sweep, so a failure here is safe to ignore.
       deleteBackgroundMedia(current).catch(() => {})
     }
   }

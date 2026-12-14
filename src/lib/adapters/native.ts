@@ -10,7 +10,6 @@ export function nativeBookmarks(): BookmarkPort {
   return {
     async getTree() { return normalizeTree(await browser.bookmarks.getTree()) },
     async create(details) {
-      // Firefox alone supports the separator type. Existing separators are preserved on subtree Undo.
       return browser.bookmarks.create(details)
     },
     async update(id, changes) { return browser.bookmarks.update(id, changes) },
@@ -104,7 +103,6 @@ export function createNativeClient(): Client {
   const onMessage = (message: { scope?: string, kind?: string, snapshot?: Snapshot, source?: string }) => {
     if (message?.scope !== MESSAGE_SCOPE || message.kind !== 'changed')
       return
-    // The originator already applied result.snapshot; its echo adds nothing.
     if (message.source === clientId)
       return
     if (message.snapshot) {

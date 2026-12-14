@@ -57,7 +57,6 @@ function loadSelections(): ThemeSelections {
 
 let selections = loadSelections()
 
-/** Sync one theme to mode-watcher's storage key. Caller handles failures. */
 function persistWatcherTheme(theme: ThemeChoice): void {
   localStorage.setItem('mode-watcher-theme', theme)
 }
@@ -65,13 +64,11 @@ function persistWatcherTheme(theme: ThemeChoice): void {
 function saveSelections(): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(selections))
-    // Sync current mode's theme to mode-watcher's storage for consistency
     const currentMode = mode.current
     if (currentMode)
       persistWatcherTheme(selections[currentMode])
   }
   catch {
-    // Theme selection still works for this session if storage is unavailable.
   }
 }
 
@@ -79,10 +76,6 @@ export function getThemeSelections(): ThemeSelections {
   return { ...selections }
 }
 
-/**
- * Choose the theme to use for one mode. This never changes the light/dark mode.
- * The active data-theme is updated only when `targetMode` is the current mode.
- */
 export function setThemeForMode(targetMode: 'light', theme: LightTheme): void
 export function setThemeForMode(targetMode: 'dark', theme: DarkTheme): void
 export function setThemeForMode(targetMode: ThemeMode, theme: ThemeChoice): void {
@@ -98,26 +91,21 @@ export function setThemeForMode(targetMode: ThemeMode, theme: ThemeChoice): void
 
   saveSelections()
 
-  // setTheme changes only data-theme; it does not call setMode or toggleMode.
   if (mode.current === targetMode)
     setTheme(theme)
 }
 
-/** Apply the saved theme for the currently resolved mode (light or dark). */
 export function applyThemeForMode(resolvedMode: ThemeMode | undefined = mode.current): void {
   if (resolvedMode) {
     setTheme(selections[resolvedMode])
-    // Ensure mode-watcher's storage stays in sync
     try {
       persistWatcherTheme(selections[resolvedMode])
     }
     catch {
-      // Ignore storage errors
     }
   }
 }
 
-/** Restore the default mode and theme selections. */
 export function resetThemePreferences(): void {
   selections = { ...DEFAULTS }
   setMode('system')

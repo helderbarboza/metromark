@@ -54,8 +54,6 @@ export function projectGroups(snapshot: Snapshot): GroupView[] {
   const rootIds = new Set(snapshot.tree.map(root => root.id))
   const rows = rowsForGridView(snapshot.settings?.gridView)
 
-  // Phase 1: lay out every folder group. Layout order is shared with the
-  // folder tile preview, so all layouts must exist before tiles are built.
   function collectFolderDrafts(): FolderDraft[] {
     const drafts: FolderDraft[] = []
     const walk = (node: BookmarkNode, path: string[], rootId: string): void => {
@@ -89,8 +87,6 @@ export function projectGroups(snapshot: Snapshot): GroupView[] {
   const drafts = collectFolderDrafts()
   const draftsById = new Map(drafts.map(draft => [draft.node.id, draft]))
 
-  // Phase 2: build groups. Folder children become folder tiles whose preview
-  // reads from the folder's own draft layout.
   function buildFolderTiles(draft: FolderDraft): Record<string, GroupView['tiles'][string]> {
     const layoutById = new Map(draft.layout.map(entry => [entry.i, entry]))
     return Object.fromEntries(draft.layoutable.map((child): [string, GroupView['tiles'][string]] => {

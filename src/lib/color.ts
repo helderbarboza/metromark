@@ -11,7 +11,6 @@ export function foreground(bgColor: string | number[]): number {
     if (trimmed.length === 0) {
       return 0
     }
-    // Parse rgb(r, g, b) or rgba(r, g, b, a)
     const rgbMatch = trimmed.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i)
     if (rgbMatch) {
       r = Number.parseInt(rgbMatch[1], 10)

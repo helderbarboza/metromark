@@ -1,6 +1,3 @@
-// French locale (France, fr-FR). Type-complete against the English
-// dictionary; run `npm run i18n` after editing the English keys.
-
 import type { Translation } from '../i18n-types'
 
 const fr: Translation = {

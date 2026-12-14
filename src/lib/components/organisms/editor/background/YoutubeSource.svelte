@@ -18,7 +18,6 @@
 
   const { background, busy, onchange }: Props = $props()
 
-  // Capture the mount-time URL on purpose; the effect below syncs later changes.
   const initialUrl = () => background.url ?? ''
   let urlDraft = $state(initialUrl())
   let urlDirty = $state(false)

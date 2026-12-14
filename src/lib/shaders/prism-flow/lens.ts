@@ -52,7 +52,6 @@ const float u_imageY = 0.0;
 
 out vec4 fragColor;
 
-// === Paper Shaders PAPER_LENS_FRAGMENT_GLSL, engine-transformed (Apache 2.0, Copyright 2026 Paper) ===
 float hash21(vec2 p){
 p=fract(p*vec2(0.3183099,0.3678794))+ 0.1;
 p +=dot(p,p+19.19);

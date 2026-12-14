@@ -1,7 +1,3 @@
-// Regenerates the theme-dependent regions of src/styles.css and public/init-mode.js
-// from src/lib/themes.ts (the single source of truth). Run after editing themes.ts.
-//   npm run generate:themes          rewrite the marked regions
-//   npm run generate:themes -- --check   exit 1 if the regions are out of date
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -59,18 +55,11 @@ function mixHex(fg, bg, t) {
   return `#${channels.map(v => v.toString(16).padStart(2, '0')).join('')}`
 }
 
-/**
- * muted-foreground is NOT a base slot: the gallery base04 is dimmer than 4.5:1
- * against base00 in 7 of the 12 themes. Instead, blend base05 (the foreground)
- * toward base00 until the contrast against base00 stays at 4.5:1. Keeps every
- * theme as dim as readable, deterministically, with no per-theme exceptions.
- * Throws if the foreground itself does not reach 4.5:1.
- */
 function mutedForeground(theme) {
   if (contrastRatio(theme.base05, theme.base00) < 4.5)
     throw new Error(`Theme ${theme.name}: foreground does not reach 4.5:1 against its background`)
-  let lo = 0 // blend factor; ratio >= 4.5 here
-  let hi = 1 // blend factor; ratio < 4.5 here
+  let lo = 0
+  let hi = 1
   for (let i = 0; i < 40; i++) {
     const mid = (lo + hi) / 2
     if (contrastRatio(mixHex(theme.base05, theme.base00, mid), theme.base00) >= 4.5)
@@ -91,7 +80,7 @@ function themeBlock(theme) {
     `  --accent: ${theme.base02};`,
     `  --border: ${theme.base02};`,
     `  --foreground: ${theme.base05};`,
-    `  --muted-foreground: ${mutedForeground(theme)}; /* derived: base05 blended toward base00 to 4.5:1 */`,
+    `  --muted-foreground: ${mutedForeground(theme)};`,
     `  --primary: ${theme.base0D};`,
     `  --primary-foreground: ${theme.base00};`,
     ...BASE_SLOTS.map(slot => `  --base${slot}: ${theme[`base${slot}`]};`),

@@ -50,19 +50,9 @@ import { BUFFER_D } from './buffer-d'
 import { COMMON } from './common'
 import { IMAGE } from './image'
 
-/** Every pass is compiled as prelude + Common tab + the pass itself + main(). */
 const pass = (body: string) => `${PRELUDE}\n${COMMON}\n${body}\n${EPILOGUE}`
 
-/**
- * The export's value noise, used for the terrain and for the cloud coverage texture.
- * Sampled with `texelFetch(... & 255)`, so it must stay 256 square and must not be
- * filtered or resized on the way in.
- */
 const VALUE_NOISE_URL = new URL('./value-noise.png', import.meta.url).href
-/**
- * The export's blue noise, used to rotate the cloud march start. Sampled with
- * `texelFetch(... & 1023)`, so it must stay 1024 square.
- */
 const BLUE_NOISE_URL = new URL('./blue-noise.png', import.meta.url).href
 
 export const swissAlps: ShaderDefinition = {
@@ -76,20 +66,15 @@ export const swissAlps: ShaderDefinition = {
     {
       id: 'a',
       fragmentShader: pass(BUFFER_A),
-      // iChannel1 is Buffer B: its first texel stores the width the terrain pass is
-      // rendering at, which is how this pass notices a resize.
       channels: [
         { buffer: 'a' },
         { buffer: 'b' },
       ],
-      // Buffer C samples this with wrapped world-space coordinates.
       wrap: 'repeat',
     },
     {
       id: 'b',
       fragmentShader: pass(BUFFER_B),
-      // iChannel0 is the export's value noise (repeat, vflip=true upstream);
-      // iChannel1 is this pass's own previous frame, for the 1-in-16 update.
       channels: [
         {
           texture: {
@@ -103,15 +88,11 @@ export const swissAlps: ShaderDefinition = {
           buffer: 'b',
         },
       ],
-      // rgb = terrain colour, a = marched distance (CAMERA_FAR marks sky).
       wrap: 'clamp',
     },
     {
       id: 'c',
       fragmentShader: pass(BUFFER_C),
-      // Upstream order: B (terrain distance), own previous frame, A (cloud noise),
-      // blue noise. The own-frame channel is declared nearest upstream; it is read
-      // at texel centres, where nearest and linear agree.
       channels: [
         { buffer: 'b' },
         { buffer: 'c' },
@@ -125,13 +106,11 @@ export const swissAlps: ShaderDefinition = {
           },
         },
       ],
-      // rgb = scattered cloud light, a = transmittance (1 = clear sky).
       wrap: 'clamp',
     },
     {
       id: 'd',
       fragmentShader: pass(BUFFER_D),
-      // iChannel0 is Buffer C, iChannel1 is this pass's own TXAA history.
       channels: [
         { buffer: 'c' },
         { buffer: 'd' },
@@ -141,8 +120,6 @@ export const swissAlps: ShaderDefinition = {
     {
       id: 'image',
       fragmentShader: pass(IMAGE),
-      // iChannel0 = terrain, iChannel1 = clouds (its alpha feeds the light scatter
-      // and the lens flare mask).
       channels: [
         { buffer: 'b' },
         { buffer: 'd' },

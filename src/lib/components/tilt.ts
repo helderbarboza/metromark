@@ -1,8 +1,3 @@
-/**
- * Metro "tilt": the tile leans away from where you press it. Purely decorative
- * press feedback; CSS drops it under reduced motion. Attached
- * imperatively so the visual wrapper needs no interactive ARIA role.
- */
 export function tilt(node: HTMLElement) {
   const lean = (event: PointerEvent) => {
     const rect = node.getBoundingClientRect()

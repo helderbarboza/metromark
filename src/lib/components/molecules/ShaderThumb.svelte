@@ -8,12 +8,10 @@
   import { BENCHMARK_PRESENTATION } from '$lib/shaders/benchmark-ui'
 
   interface Props {
-    /** The shader to preview, or null for the "None" tile (no shader renders). */
     shader?: ShaderDefinition | null
     pressed: boolean
     disabled: boolean
     reducedMotion: boolean
-    /** Benchmark result for this shader, null when it has not run yet. */
     benchmark?: ShaderBenchmarkResult | null
     onselect: () => void
   }
@@ -27,8 +25,6 @@
     onselect,
   }: Props = $props()
 
-  // Shaders animate only while hovered (or keyboard-focused); otherwise a
-  // representative frame stays on the canvas.
   let animated = $state(false)
 
   const signal = $derived.by(() => {

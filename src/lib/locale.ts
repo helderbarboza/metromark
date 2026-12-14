@@ -6,7 +6,6 @@ import { APP_LOCALES, LANGUAGE_SETTING_VALUES } from '$lib/config'
 
 export { APP_LOCALES }
 export type AppLocale = Locales
-/** The `language` setting: an explicit locale, or `auto` to infer from the environment. */
 export type LanguageSetting = 'auto' | AppLocale
 
 export const LANGUAGE_NATIVE_NAMES: Record<AppLocale, string> = {
@@ -25,7 +24,6 @@ export function isLanguageSetting(value: unknown): value is LanguageSetting {
     && values.includes(value)
 }
 
-/** Candidate BCP 47 tags from the environment, most preferred first. */
 function environmentCandidates(): string[] {
   const candidates: string[] = []
   const nav = globalThis.navigator
@@ -39,16 +37,10 @@ function environmentCandidates(): string[] {
       candidates.push(resolved)
   }
   catch {
-    /* Intl is always available in practice; keep the list whatever it holds. */
   }
   return candidates
 }
 
-/**
- * Resolve the effective locale for a `language` setting. `auto` (or an
- * unrecognized stored value) infers from the environment: exact match first,
- * then the base language subtag, then English.
- */
 export function resolveLocale(setting: string | undefined, candidates?: string[]): AppLocale {
   if (isLanguageSetting(setting) && setting !== 'auto')
     return setting
@@ -66,7 +58,6 @@ export function resolveLocale(setting: string | undefined, candidates?: string[]
   return 'en'
 }
 
-/** The last persisted `language` setting, for pre-snapshot rendering. Defaults to `auto`. */
 export function provisionalLanguageSetting(): LanguageSetting {
   try {
     if (typeof localStorage !== 'undefined') {
@@ -76,13 +67,11 @@ export function provisionalLanguageSetting(): LanguageSetting {
     }
   }
   catch {
-    /* Storage can be unavailable (private mode, disabled cookies). */
   }
   return 'auto'
 }
 
 let activeLocale: AppLocale | null = null
-/** The normalized setting last written to localStorage; null until a write succeeds. */
 let lastPersistedSetting: string | null = null
 let localesLoaded = false
 
@@ -94,15 +83,9 @@ function loadLocalesOnce(): void {
 }
 
 interface ApplyOptions {
-  /** Persist the setting for pre-snapshot rendering; defaults to true. */
   persist?: boolean
 }
 
-/**
- * Apply a `language` setting: resolve it, load the locales, point the Svelte
- * store and module state at it, sync `<html lang>`, and remember it for the
- * next load. Returns the effective locale.
- */
 export function applyLocale(setting: LanguageSetting | string | undefined, options: ApplyOptions = {}): AppLocale {
   const resolved = resolveLocale(setting)
   const settingValue = isLanguageSetting(setting)
@@ -123,13 +106,11 @@ export function applyLocale(setting: LanguageSetting | string | undefined, optio
       }
     }
     catch {
-      /* Storage can be unavailable; the setting itself persists through the coordinator. */
     }
   }
   return resolved
 }
 
-/** Translation functions for non-Svelte modules; re-read at every call. */
 export function getT() {
   if (activeLocale === null) {
     loadLocalesOnce()

@@ -1,7 +1,4 @@
 <script lang='ts'>
-  // The page backdrop: picks the right layer for the configured background and
-  // centralizes the settings defaults so callers pass one object. Hidden from
-  // the accessibility tree; every layer sits behind the page content.
 
   import type { Settings } from '$lib/config'
   import { buildBackgroundClipPath } from '$lib/background-clip'
@@ -15,19 +12,12 @@
 
   interface Props {
     background: Settings['background']
-    /** The app "Reduce motion" setting or the OS reduced-motion preference. */
     reducedMotion?: boolean
-    /** 0..1 progress through the horizontal scroll; drives the image parallax */
     scrollProgress?: number
-    /** Called when the renderer freezes due to sustained struggle */
     onstruggle?: () => void
-    /** Called when the image fails to load. */
     onerror?: () => void
-    /** Called when the YouTube video cannot be played. */
     onyoutubeerror?: () => void
-    /** Clip the live background layer to the tile rectangles. */
     tileBackground?: boolean
-    /** Board scroll viewport; used to clip tile background regions. */
     scroller?: HTMLElement | null
   }
 
@@ -56,7 +46,6 @@
       return undefined
     return getShader(id)
   })
-  /** Custom base color, or undefined when the theme background shows through. */
   const baseColor = $derived(
     background.auto === false
       ? background.color
@@ -112,10 +101,6 @@
   })
 </script>
 
-<!--
-  With tile background on, the live background stays visible but is clipped to the tile
-  rectangles. Gaps fall back to the page color; no offscreen canvas is needed.
--->
 <div
   bind:this={wrapper}
   data-testid='page-background'

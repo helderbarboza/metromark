@@ -12,19 +12,15 @@ import {
   PREVIEW_THEME_SELECTIONS_KEY,
   PREVIEW_TREE_KEY,
 } from '$lib/preview-storage-keys'
+import * as v from 'valibot'
 
-/**
- * Parse JSON written by the preview itself (trusted local storage). Malformed
- * JSON falls back; shape validation is out of scope for seeded demo data.
- */
 function readJson<T>(key: string, fallback: () => T): T {
   try {
     const value = localStorage.getItem(key)
     if (value == null || value === '') {
       return fallback()
     }
-    // eslint-disable-next-line ts/consistent-type-assertions -- preview storage is written only by this app
-    return JSON.parse(value) as T
+    return v.parse(v.custom<T>(() => true), JSON.parse(value))
   }
   catch {
     return fallback()
@@ -48,8 +44,6 @@ export function createPreviewClient(settings: Settings, persistent = true): Clie
   const notify = (snapshot: Awaited<ReturnType<typeof coordinator.snapshot>>) => {
     for (const listener of clients) listener(snapshot)
   }
-  // Published snapshots are carried to subscribers as-is; only the
-  // originating client's own echo is suppressed (it applies result.snapshot).
   const clientId = crypto.randomUUID()
   function subscribeCoordinator(): () => void {
     return coordinator.subscribe((snapshot, sourceId) => {

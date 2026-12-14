@@ -29,11 +29,8 @@ export function tileForFolder(node: BookmarkNode, appearance: Appearance = {}, t
     writable: tree
       ? canModify(node, tree)
       : true,
-    // No domain to hash; the folder id keeps the default accent stable across
-    // renames and moves.
     colorIndex: appearance.colorIndex ?? hashColorIndex(node.id),
     color: appearance.color,
-    // Filled in by the projection, which owns the folder's reconciled layout.
     preview: [],
   }
 }

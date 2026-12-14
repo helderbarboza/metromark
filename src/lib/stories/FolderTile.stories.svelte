@@ -306,7 +306,6 @@
     const cells = () => canvasElement.querySelectorAll('[data-preview-cell]')
     await waitFor(() => expect(cells()).toHaveLength(6))
     await userEvent.click(canvas.getByTestId('size-large'))
-    // Zero-duration tweens must still commit the new structure and render its cells.
     await waitFor(() => expect(cells()).toHaveLength(30))
   }}
 >

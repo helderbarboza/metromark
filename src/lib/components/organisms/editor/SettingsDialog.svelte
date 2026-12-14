@@ -68,8 +68,6 @@
     document.getElementById(`settings-tab-${tab}`)?.focus()
   }
 
-  // Provide settings to the dialog subtree (e.g. the Background tab) as a
-  // getter closure so consumers stay reactive without prop drilling.
   setSettingsContext(() => ({
     settings,
     busy: command.busy,
@@ -231,7 +229,6 @@
           type='single'
           value={userPrefersMode.current}
           onValueChange={(v) => {
-            // bits-ui passes a bare string; mode-watcher only accepts known modes.
             if (v === 'light' || v === 'dark' || v === 'system')
               setMode(v)
           }}

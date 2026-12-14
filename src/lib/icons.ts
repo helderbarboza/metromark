@@ -45,8 +45,6 @@ import add from '@iconify-icons/fluent/square-add-20-regular'
 import openTab from '@iconify-icons/fluent/tab-new-20-regular'
 import translate from '@iconify-icons/fluent/translate-20-regular'
 
-// Static per-icon imports keep the Iconify icon data tree-shakable. Passing the
-// bundled data objects to OfflineIcon also avoids any remote icon requests.
 export const icons = {
   add,
   addBookmark,

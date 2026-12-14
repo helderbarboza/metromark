@@ -54,7 +54,6 @@ describe('settingsDebouncer', () => {
     await debouncer.flush()
     expect(run).toHaveBeenCalledTimes(1)
     await expect(pending).resolves.toBe(true)
-    // The timer must not fire a second call.
     await vi.advanceTimersByTimeAsync(1000)
     expect(run).toHaveBeenCalledTimes(1)
   })

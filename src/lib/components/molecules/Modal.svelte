@@ -5,7 +5,6 @@
 
   interface Props {
     title: string
-    /** Override for the small eyebrow line; defaults to the translated "YOUR BOOKMARKS". */
     eyebrow?: string
     children: Snippet
     onclose: () => void
@@ -24,8 +23,6 @@
   }
 
   function handleOpenAutoFocus(event: Event): void {
-    // Preserve the old behavior: land focus on `[data-initial-focus]` when the
-    // dialog has one (e.g. the title field in the bookmark dialog).
     const field = content?.querySelector<HTMLElement>('[data-initial-focus]')
     if (field) {
       event.preventDefault()

@@ -1,6 +1,3 @@
-// Pure helpers for the Background settings tab. Keep this module DOM-free so
-// the unit project can test selection carry-over and control visibility.
-
 import type {
   ImageBackgroundSettings,
   Settings,
@@ -16,7 +13,6 @@ export type MediaBackground = ImageBackgroundSettings | ShaderBackgroundSettings
 export type AnimatedBackground = ShaderBackgroundSettings | YoutubeBackgroundSettings
 export type BackgroundCache = Partial<Record<BackgroundType, BackgroundSelection>>
 
-/** All optional fields of the media variants, without their discriminating `type`. */
 export type BackgroundPatch = Partial<Omit<ImageBackgroundSettings, 'type'>>
   & Partial<Omit<ShaderBackgroundSettings, 'type'>>
   & Partial<Omit<YoutubeBackgroundSettings, 'type'>>
@@ -34,13 +30,11 @@ export type BackgroundControl
 const MEDIA_TYPES: readonly BackgroundType[] = ['image', 'shader', 'youtube']
 const ANIMATED_TYPES: readonly BackgroundType[] = ['shader', 'youtube']
 
-/** Narrow a value from a picklist to a background type. */
 export function isBackgroundType(value: string): value is BackgroundType {
   const all: readonly string[] = BACKGROUND_TYPES
   return all.includes(value)
 }
 
-/** True when a control applies to the selected background type. */
 export function isControlVisible(type: BackgroundType, control: BackgroundControl): boolean {
   if (control === 'placement')
     return true
@@ -53,7 +47,6 @@ export function isControlVisible(type: BackgroundType, control: BackgroundContro
   return true
 }
 
-/** Store a copy of `current` under its type without mutating the caller's cache. */
 export function rememberBackground(
   current: BackgroundSelection,
   cache: BackgroundCache,
@@ -87,10 +80,6 @@ function sharedValues(background: BackgroundSelection): SharedValues {
   return values
 }
 
-/**
- * Build the next variant. Shared display values carry over from `previous`;
- * type-specific values are restored from the cache when available.
- */
 export function mergeBackgroundSelection(
   previous: BackgroundSelection,
   nextType: BackgroundType,
@@ -160,7 +149,6 @@ export function mergeBackgroundSelection(
   }
 }
 
-/** Apply an optional-field patch to a variant without changing its type. */
 export function patchBackground(
   background: BackgroundSelection,
   patch: BackgroundPatch,

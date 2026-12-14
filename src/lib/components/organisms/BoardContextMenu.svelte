@@ -22,9 +22,7 @@
   import { MediaQuery } from 'svelte/reactivity'
 
   interface Props {
-    /** Context menu open state (bindable). */
     open: boolean
-    /** The board element (bindable). */
     scroller: HTMLElement | null
     loadError: string
     normalizedQuery: string
@@ -34,22 +32,18 @@
     layoutStager: LayoutStager
     smoothScroll: SmoothScroller
     flashGroup: string | null
-    /** True in the web preview, false in the native extension. */
     preview: boolean
     query: string
     onClearSearch: () => void
     onDragStart: () => void
     onDragStop: () => void
     onSelect: (id: string, event: PointerEvent) => void
-    /** Called when a bookmark address is unsafe to open. The URL stays in the tree. */
     onblocked?: (url: string) => void
     onActivateFolder: (id: string) => void
     onResizeTile: (id: string, size: TileSize) => void
-    /** Per-group context menu content, rendered by each MetroGroup header. */
     groupMenu: Snippet<[GroupView]>
     onAdd: (parentId: string) => void
     onBoardPointerDown: (event: PointerEvent) => void
-    /** Intercepts the raw contextmenu event before bits-ui opens the menu. */
     onForwardContextMenu: (props: Record<string, unknown>, event: MouseEvent) => void
     menuTarget: { target: 'tile' | 'board', id: string } | null
     contextTile: TileView | undefined
@@ -89,8 +83,6 @@
     onCloseAutoFocus,
   }: Props = $props()
 
-  // Snapshot flows through context (set by the root component). The getter
-  // closure keeps the derived values below reactive across snapshot updates.
   const readSnapshot = getSnapshot()
   const snapshot = $derived(readSnapshot())
   const view = $derived(snapshot?.settings.gridView)
@@ -104,10 +96,7 @@
   let containerEl = $state<HTMLDivElement | null>(null)
   let previousRect: DOMRect | null = null
 
-  // FLIP the board container across view-mode switches: remember its position
-  // before the wrapper classes change, then slide it into the new position.
   $effect.pre(() => {
-    // Tracked read: capture the pre-change rect on every mode flip.
     void view
     previousRect = containerEl?.getBoundingClientRect() ?? null
   })
@@ -132,7 +121,6 @@
   })
 </script>
 
-<!-- Board right-click opens the board menu (add bookmark/folder, settings). -->
 <ContextMenu.Root bind:open>
   <ContextMenu.Trigger>
     {#snippet child({ props })}

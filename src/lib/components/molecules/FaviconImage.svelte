@@ -3,13 +3,6 @@
   import { SETTINGS_DEFAULTS } from '$lib/config'
   import { loadConvertedFavicon, loadFavicon } from '$lib/favicon-cache'
   import { getWorkspace, hasWorkspace } from '$lib/workspace-context'
-  // Container for the tile favicon: resolves the browser's favicon cache
-  // (a Metro-tint silhouette by default, the site's full colors with the
-  // "Original favicons" setting) and passes the result down to the
-  // presentational `FaviconIcon` atom. In the web preview the browser has no
-  // favicon cache, so seeded demo sites render their bundled favicon in full
-  // color instead; the installed extension keeps using the browser's own
-  // favicon cache and never loads the bundled icons.
 
   interface Props {
     pageUrl: string
@@ -23,21 +16,11 @@
     class: className = '',
   }: Props = $props()
 
-  /**
-   * Icon resolves imperatively in an effect instead of `{#await}`. The await
-   * block re-runs its input effect on every settings commit, which tore the
-   * rendered branch down and rebuilt the icon for every tile. This effect
-   * reads the raw props directly, so it re-runs with the parent too, but it
-   * bails out when the key is unchanged — no promise lookups, no state writes.
-   */
   type IconState
     = | { status: 'pending' }
       | { status: 'ready', dataUrl: string }
       | { status: 'failed' }
 
-  // "Original favicons" comes from the workspace context so deep tile
-  // components need no prop drilling. Stories without a provider get the
-  // monochrome default.
   const readWorkspace = hasWorkspace()
     ? getWorkspace()
     : undefined
@@ -48,9 +31,6 @@
   const keyOf = (url: string, shade: string, original: boolean) =>
     `${url} ${original ? 'original' : shade}`
   let state = $state<IconState>({ status: 'pending' })
-  // Plain book-keeping, not reactive state: only the `state` signal drives the
-  // template, and re-assigning it with the identical string is inert. null
-  // forces the initial load on mount.
   let currentKey: string | null = null
 
   $effect(() => {
@@ -62,8 +42,6 @@
     state = { status: 'pending' }
     let stale = false
     const task = async () => {
-      // Web preview only: the build-time flag removes this branch, the dynamic
-      // import and the bundled favicons from the extension bundles.
       if (import.meta.env.METROMARK_PREVIEW) {
         try {
           const { demoFaviconFor } = await import('$lib/demo-favicons')

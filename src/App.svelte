@@ -52,21 +52,15 @@
   import { MediaQuery } from 'svelte/reactivity'
   import { fly } from 'svelte/transition'
 
-  // Provisional locale before the settings snapshot arrives: the persisted
-  // `language` setting wins once it loads, this keeps first paint translated.
   applyLocale(provisionalLanguageSetting(), { persist: false })
 
   const { client, hideDemoBadge = false }: { client: Client, hideDemoBadge?: boolean } = $props()
   let snapshot = $state.raw<Snapshot | null>(null)
-  // Plain guard: the media sweep runs once per page load, not on every snapshot.
   let sweptMedia = false
   let loadError = $state('')
   let query = $state('')
   let rootFilter = $state(loadRootFilter())
   let dragging = $state(false)
-  // Single selection for now: selection is marking without launching, and
-  // `toggleSelection` is the one place a future multi-select
-  // (selection basket) has to change.
   let selectedId = $state<string | null>(null)
   let selectionOrigin = $state<HTMLElement | null>(null)
   let focusRequest = $state(0)
@@ -75,7 +69,6 @@
   let viewportHeight = $state(800)
   let scroller = $state<HTMLElement | null>(null)
   let searchInput = $state<HTMLInputElement | null>(null)
-  /** Group id briefly outlined after an activation scrolled it into view. */
   let flashGroup = $state<string | null>(null)
   let flashTimer: ReturnType<typeof setTimeout> | undefined
   const layoutStager = new LayoutStager(execute)
@@ -86,7 +79,6 @@
     id: string
   } | null>(null)
   let menuOpen = $state(false)
-  /** Element to refocus when the context menu closes. */
   let menuOrigin: HTMLElement | null = null
   const smoothScroll = new SmoothScroller({
     getScroller: () => scroller,
@@ -114,9 +106,6 @@
     focusSearch: () => searchInput?.focus(),
   })
 
-  // The coordinator shares unchanged snapshot parts across emissions, so a
-  // settings-only update keeps the tree/appearance/layouts references and
-  // reuses the cached projection instead of reprojecting every group.
   let groupsCache: {
     tree: Snapshot['tree']
     appearance: Snapshot['appearance']
@@ -191,8 +180,6 @@
   const tileBackground = $derived(
     (snapshot?.settings.backgroundMode ?? SETTINGS_DEFAULTS.backgroundMode) === 'tile',
   )
-  // Snapshot and workspace state reach deep consumers through context. The
-  // getter closures keep consumers reactive without drilling props.
   setSnapshot(() => snapshot)
   setWorkspace(() => ({
     dragging,
@@ -204,13 +191,10 @@
   }))
 
   function applySnapshot(value: Snapshot) {
-    // Identical content version: applying again would only reproject.
     if (snapshot && value.revision === snapshot.revision)
       return
     snapshot = value
     applyLocale(value.settings.language)
-    // Reclaim background-media blobs that are no longer referenced (orphans
-    // from a factory reset land here on the next page load). Once per session.
     if (!sweptMedia) {
       sweptMedia = true
       const background = value.settings.background
@@ -229,13 +213,6 @@
       rootFilter = 'all'
     }
   }
-  /**
-   * Show a toast. `expiration` is the absolute epoch-ms deadline (used for
-   * undo toasts so the action disappears when the restore entry expires).
-   * `onAction` supplies the click handler for notices that carry their own
-   * `actionLabel`; undo notices resolve against the live snapshot instead.
-   */
-  /** Background failure notice whose action resets the background to the plain color. */
   function resetBackgroundWithNotice(message: string) {
     showNotice(
       {
@@ -263,7 +240,6 @@
         ? 9000
         : 4500
     const undoId = value.undoId
-    // An undo action is only offered while its restore entry is still valid.
     const undoEntry
       = undoId === undefined
         ? undefined
@@ -280,8 +256,6 @@
     const action = actionLabel === undefined || onClick === undefined
       ? undefined
       : { label: actionLabel, onClick }
-    // One toast at a time, like the notice slot this replaced: a new notice
-    // replaces the current toast instead of stacking.
     const options = { duration, action, id: 'metromark-notice' }
     if (tone === 'error')
       toast.error(value.message, options)
@@ -290,11 +264,6 @@
     else
       toast.success(value.message, options)
   }
-  // Settings updates never hold `busy`: the debouncer keeps the flag true for
-  // the whole quiet window plus the round trip, which disabled drag controls
-  // mid-gesture (bits-ui then ignores pointermove/pointerup and the thumb
-  // sticks to the cursor). `settingsPending` tracks the same window for the
-  // footer status line only.
   let settingsPending = $state(false)
   async function runCommand(command: Command): Promise<boolean> {
     const trackBusy = command.type !== 'settings.update'
@@ -308,7 +277,6 @@
           resetThemePreferences()
         }
         catch (error) {
-          // The stored bookmark data is already reset. Theme changes are best-effort.
           console.error('Theme reset failed:', error)
         }
         rootFilter = 'all'
@@ -340,7 +308,6 @@
         applySnapshot(await client.snapshot())
       }
       catch {
-      /* The existing view remains visible while disconnected. */
       }
       return false
     }
@@ -349,8 +316,6 @@
         busy = false
     }
   }
-  // High-frequency settings changes (slider drags, color inputs) coalesce
-  // into one command per quiet window. Other commands flush first.
   const settingsDebouncer = new SettingsDebouncer(200, runCommand)
   async function execute(command: Command): Promise<boolean> {
     if (command.type === 'settings.update') {
@@ -396,7 +361,6 @@
     const clock = setInterval(() => {
       now = Date.now()
     }, 300)
-    // Infer the language automatically unless the user picked one explicitly.
     const handleLanguageChange = () => {
       if ((snapshot?.settings.language ?? SETTINGS_DEFAULTS.language) === 'auto')
         applyLocale('auto', { persist: false })
@@ -416,7 +380,6 @@
     }
   })
   $effect(() => {
-    // The root filter persists across sessions; every change path funnels here.
     saveRootFilter(rootFilter)
   })
   $effect(() => {
@@ -433,17 +396,11 @@
       behavior: snapshot?.settings.reducedMotion ? 'instant' : 'smooth',
     })
   }
-  /**
-   * Folder tiles never launch; they pan the board to the folder's own section and
-   * outline it briefly (Windows Explorer-style "open" without leaving the page).
-   * Filters are reset first so the target group is always rendered.
-   */
   function activateFolder(id: string) {
     if (rootFilter !== 'all')
       rootFilter = 'all'
     if (query)
       query = ''
-    // Wait for the unfiltered board to render before locating the group.
     requestAnimationFrame(() => requestAnimationFrame(() => {
       const element = scroller?.querySelector<HTMLElement>(`[data-group-id="${CSS.escape(id)}"]`)
       if (!element || !scroller)
@@ -470,29 +427,19 @@
     dialog = spec
     selectedId = spec.id ?? selectedId
   }
-  /** Right-click, the menu key, or Shift+F10 on a writable tile marks it selected. */
   function selectTile(event: MouseEvent, id: string) {
-    // preventDefault also keeps the board context menu closed (bits-ui honors it).
     event.preventDefault()
     const target = event.target instanceof Element
       ? event.target
       : null
     selectionOrigin = target?.closest<HTMLElement>('a, button') ?? null
-    // Right-click always shows the commands for the tile it was pressed on; the
-    // cross-slide gesture is what cancels a selection.
     const keyboard = keyboardNav.kbMenu || (event.clientX === 0 && event.clientY === 0)
     keyboardNav.kbMenu = false
     selectedId = id
-    // Marking an item also gives it focus, so Escape can hand focus back.
     selectionOrigin?.focus({ preventScroll: true })
     if (keyboard)
       focusRequest += 1
   }
-  /**
-   * Suppress the browser's native context menu in the whole app. The app opens
-   * its own menus and selects tiles on right-click. Editable fields keep the
-   * native menu so cut, copy, paste, and spellcheck stay available.
-   */
   function blockNativeContextMenu(event: MouseEvent) {
     const target = event.target
     if (target instanceof Element
@@ -501,9 +448,7 @@
     }
     event.preventDefault()
   }
-  /** Board handler first, then bits-ui's handler (it opens the menu and honors preventDefault). */
   function forwardContextMenu(props: Record<string, unknown>, event: MouseEvent) {
-    // The group header owns its own context menu; swallow the event here.
     if (event.target instanceof Element
       && event.target.closest('[data-testid="group-header"]')) {
       event.preventDefault()
@@ -514,14 +459,8 @@
     if (typeof triggerContextMenu === 'function')
       Reflect.apply(triggerContextMenu, undefined, [event])
   }
-  /**
-   * Single contextmenu entry point on the board. Writable tiles select instead of
-   * opening a menu; everything else opens the board/tile context menu.
-   */
   function handleContextMenu(event: MouseEvent) {
     const target = event.target
-    // The group header owns its own context menu; never let the board menu
-    // open alongside it (or instead of it, depending on event-ordering).
     if (target instanceof Element && target.closest('[data-testid="group-header"]'))
       return
     if (!(target instanceof Element))
@@ -536,13 +475,11 @@
       }
       keyboardNav.kbMenu = false
       if (id) {
-        // Unsupported tiles stay launchable via commands, not selection (p. 160).
         menuTarget = { target: 'tile', id }
         menuOrigin = tileEl.closest<HTMLElement>('a, button') ?? tileEl
         return
       }
     }
-    // The group header handles its own right-click with its own context menu.
     if (event.defaultPrevented)
       return
     keyboardNav.kbMenu = false
@@ -558,14 +495,12 @@
     }
     menuOrigin = scroller
   }
-  /** Return focus to the element that was right-clicked (or focused for Shift+F10). */
   function handleMenuCloseAutoFocus(event: Event) {
     if (!menuOrigin)
       return
     event.preventDefault()
     menuOrigin.focus({ preventScroll: true })
   }
-  /** Cross-slide selection from a touch or pen gesture. */
   function selectByGesture(id: string, event: PointerEvent) {
     const target = event.target instanceof Element
       ? event.target
@@ -576,7 +511,6 @@
   function clearSelection() {
     if (!selectedId)
       return
-    // Escape and the app bar's own commands leave focus stranded when the bar unmounts.
     const keyboard
       = document.activeElement instanceof HTMLElement
         && document.activeElement.closest('[role="toolbar"]') !== null
@@ -588,7 +522,6 @@
   function boardPointerDown(event: PointerEvent) {
     if (dragging)
       return
-    // Activating a tile opens it; pressing anywhere else drops the selection (p. 82).
     const target = event.target instanceof Element
       ? event.target
       : null
@@ -635,7 +568,6 @@
     clearSelection,
   }
   const menuItems = $derived.by(() => {
-    // Menu labels are translated at build time, so track the locale.
     void $locale
     return menuTarget?.target === 'tile'
       ? buildTileMenuItems(contextTile, menuCallbacks)
@@ -660,10 +592,6 @@
     title: string
     subtitle?: string
   }
-  /**
-   * Accessible/domain line for menus and the app bar;
-   * folders get the translated word for folder.
-   */
   function tileSubtitle(tile: typeof contextTile): string | undefined {
     if (!tile)
       return undefined
@@ -682,8 +610,6 @@
         title: $LL.app.yourBoard(),
       }
   })
-  // Commands that stay off the app bar itself live in a menu opened from one of
-  // its buttons, so they are not duplicated as bar commands.
   const appBarMenuItems = $derived.by(() => {
     void $locale
     return buildAppBarMenuItems(selectedTile, menuCallbacks)
@@ -697,11 +623,8 @@
   }
   function boardDragStart() {
     dragging = true
-    // A tile moving between groups must not keep the app bar.
     selectedId = null
     selectionOrigin = null
-    // An in-flight smooth scroll would fight the drag and keep the board
-    // moving under the pointer, so stop it and hold scrolling still.
     smoothScroll.cancelSmoothScroll()
     if (scroller)
       scroller.style.scrollBehavior = 'auto'
@@ -710,7 +633,6 @@
     clearTimeout(gestureTimer)
     gestureTimer = setTimeout(() => {
       dragging = false
-      // Restore the board's own smooth scrolling once the gesture is over.
       if (scroller)
         scroller.style.scrollBehavior = ''
     }, 180)

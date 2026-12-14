@@ -1,10 +1,3 @@
-/**
- * Shared IndexedDB plumbing for the key-value stores (background media and
- * favicon glyphs). Each store keeps its own database name, store name, and
- * user-facing error messages; this module only owns the promise wrapping.
- */
-
-/** Open a single-store database, creating the store on first use. */
 export async function openKeyValueDb(
   dbName: string,
   storeName: string,
@@ -22,7 +15,6 @@ export async function openKeyValueDb(
   })
 }
 
-/** Resolve when a transaction completes; reject with `fallback` when it fails or aborts without an error. */
 export async function transactionDone(tx: IDBTransaction, fallback: string): Promise<void> {
   return new Promise((resolve, reject) => {
     tx.oncomplete = () => resolve()

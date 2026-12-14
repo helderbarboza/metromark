@@ -1,17 +1,8 @@
-/**
- * Presentation for the benchmark signal icon, shared by the shader picker
- * (`ShaderThumb.svelte`) and the legend below it.
- *
- * The five stages interpolate a neutral → amber → red ramp using the three
- * existing theme tokens; the middle two mix adjacent tokens with color-mix.
- * The stage name itself is translated via `$LL.benchmarkLevels[level]()`.
- */
 import type { IconName } from '$lib/icons'
 import type { BenchmarkLevel } from './benchmark'
 
 export interface BenchmarkPresentation {
   icon: IconName
-  /** Tailwind class with the stage color (color-mix ramp). */
   class: string
 }
 

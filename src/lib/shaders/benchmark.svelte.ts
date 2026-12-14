@@ -1,12 +1,3 @@
-/**
- * In-memory results for the shader benchmark, shared between the
- * background picker and anything that wants to know how a shader
- * performs on this PC.
- *
- * State lives in the module, so it survives tab switches inside the
- * editor but not a page reload — that is deliberate; reloading the
- * tab discards the results.
- */
 import type { ShaderBenchmarkResult } from './benchmark'
 import { getT } from '$lib/locale'
 import { SvelteMap } from 'svelte/reactivity'
@@ -15,7 +6,6 @@ import { shaderList } from './index'
 
 export type { ShaderBenchmarkResult } from './benchmark'
 
-/** Registry order matches the picker grid. */
 const BENCHMARK_SHADERS = shaderList
 
 const results = new SvelteMap<string, ShaderBenchmarkResult>()
@@ -23,11 +13,8 @@ let running = $state(false)
 let done = $state(0)
 let total = $state(0)
 let currentShaderId = $state<string | null>(null)
-/** Set when every benchmark failed (e.g. WebGL unavailable). */
 let failure = $state<string | null>(null)
-/** True after the most recent run was cancelled by the user. */
 let cancelled = $state(false)
-/** Active controller for the in-flight run; null when idle. */
 let activeRun: AbortController | null = null
 
 export const shaderBenchmark = {
@@ -40,7 +27,6 @@ export const shaderBenchmark = {
   get total() {
     return total
   },
-  /** Id of the shader currently being benchmarked, null when idle. */
   get currentShaderId() {
     return currentShaderId
   },
@@ -58,7 +44,6 @@ export const shaderBenchmark = {
   },
 }
 
-/** Cancel the in-flight run, if any. Shaders already measured keep their results. */
 export function cancelShaderBenchmarks(): void {
   activeRun?.abort()
 }
@@ -79,7 +64,7 @@ export async function runShaderBenchmarks(): Promise<void> {
     if (controller.signal.aborted)
       break
     currentShaderId = definition.id
-    const result = await benchmarkShader(definition, { signal: controller.signal })
+    const result = await benchmarkShader(definition, { signalCheckedBetweenFramesOnly: controller.signal })
     if (controller.signal.aborted)
       break
     if (result === null)

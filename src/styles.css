@@ -61,8 +61,6 @@
   font-family: var(--font-sans);
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
-  /* Touch targets: 9x9 mm (48x48 px @1x) minimum actual size and 2 mm padding
-     between targets. */
   --target-min: 48px;
   --target-gap: 8px;
   --warn: #b45309;
@@ -107,7 +105,7 @@
   --accent: #d2d4d8;
   --border: #d2d4d8;
   --foreground: #5c6166;
-  --muted-foreground: #6f7378; /* derived: base05 blended toward base00 to 4.5:1 */
+  --muted-foreground: #6f7378;
   --primary: #399ee6;
   --primary-foreground: #f8f9fa;
   --base00: #f8f9fa;
@@ -135,7 +133,7 @@
   --accent: #ccd0da;
   --border: #ccd0da;
   --foreground: #4c4f69;
-  --muted-foreground: #6a6d82; /* derived: base05 blended toward base00 to 4.5:1 */
+  --muted-foreground: #6a6d82;
   --primary: #1e66f5;
   --primary-foreground: #eff1f5;
   --base00: #eff1f5;
@@ -163,7 +161,7 @@
   --accent: #d1d9e0;
   --border: #d1d9e0;
   --foreground: #454c54;
-  --muted-foreground: #72777e; /* derived: base05 blended toward base00 to 4.5:1 */
+  --muted-foreground: #72777e;
   --primary: #0969da;
   --primary-foreground: #ffffff;
   --base00: #ffffff;
@@ -191,7 +189,7 @@
   --accent: #e5e5e6;
   --border: #e5e5e6;
   --foreground: #383a42;
-  --muted-foreground: #727379; /* derived: base05 blended toward base00 to 4.5:1 */
+  --muted-foreground: #727379;
   --primary: #4078f2;
   --primary-foreground: #fafafa;
   --base00: #fafafa;
@@ -219,7 +217,7 @@
   --accent: #93a1a1;
   --border: #93a1a1;
   --foreground: #586e75;
-  --muted-foreground: #60757a; /* derived: base05 blended toward base00 to 4.5:1 */
+  --muted-foreground: #60757a;
   --primary: #268bd2;
   --primary-foreground: #fdf6e3;
   --base00: #fdf6e3;
@@ -247,7 +245,7 @@
   --accent: #dfe0e5;
   --border: #dfe0e5;
   --foreground: #343b59;
-  --muted-foreground: #575c75; /* derived: base05 blended toward base00 to 4.5:1 */
+  --muted-foreground: #575c75;
   --primary: #34548a;
   --primary-foreground: #d5d6db;
   --base00: #d5d6db;
@@ -275,7 +273,7 @@
   --accent: #202229;
   --border: #202229;
   --foreground: #e6e1cf;
-  --muted-foreground: #7c7a74; /* derived: base05 blended toward base00 to 4.5:1 */
+  --muted-foreground: #7c7a74;
   --primary: #59c2ff;
   --primary-foreground: #0b0e14;
   --base00: #0b0e14;
@@ -303,7 +301,7 @@
   --accent: #323844;
   --border: #323844;
   --foreground: #cccac2;
-  --muted-foreground: #8a8b8a; /* derived: base05 blended toward base00 to 4.5:1 */
+  --muted-foreground: #8a8b8a;
   --primary: #73d0ff;
   --primary-foreground: #1f2430;
   --base00: #1f2430;
@@ -331,7 +329,7 @@
   --accent: #181818;
   --border: #181818;
   --foreground: #cccccc;
-  --muted-foreground: #757575; /* derived: base05 blended toward base00 to 4.5:1 */
+  --muted-foreground: #757575;
   --primary: #888888;
   --primary-foreground: #000000;
   --base00: #000000;
@@ -359,7 +357,7 @@
   --accent: #414559;
   --border: #414559;
   --foreground: #c6d0f5;
-  --muted-foreground: #949cba; /* derived: base05 blended toward base00 to 4.5:1 */
+  --muted-foreground: #949cba;
   --primary: #8caaee;
   --primary-foreground: #303446;
   --base00: #303446;
@@ -387,7 +385,7 @@
   --accent: #363a4f;
   --border: #363a4f;
   --foreground: #cad3f5;
-  --muted-foreground: #878ea9; /* derived: base05 blended toward base00 to 4.5:1 */
+  --muted-foreground: #878ea9;
   --primary: #8aadf4;
   --primary-foreground: #24273a;
   --base00: #24273a;
@@ -415,7 +413,7 @@
   --accent: #313244;
   --border: #313244;
   --foreground: #cdd6f4;
-  --muted-foreground: #80869d; /* derived: base05 blended toward base00 to 4.5:1 */
+  --muted-foreground: #80869d;
   --primary: #89b4fa;
   --primary-foreground: #1e1e2e;
   --base00: #1e1e2e;
@@ -443,7 +441,7 @@
   --accent: #44475a;
   --border: #44475a;
   --foreground: #f8f8f2;
-  --muted-foreground: #8f9194; /* derived: base05 blended toward base00 to 4.5:1 */
+  --muted-foreground: #8f9194;
   --primary: #bd93f9;
   --primary-foreground: #282a36;
   --base00: #282a36;
@@ -471,7 +469,7 @@
   --accent: #2f3742;
   --border: #2f3742;
   --foreground: #d1d7e0;
-  --muted-foreground: #777c83; /* derived: base05 blended toward base00 to 4.5:1 */
+  --muted-foreground: #777c83;
   --primary: #58a6ff;
   --primary-foreground: #0d1117;
   --base00: #0d1117;
@@ -499,7 +497,7 @@
   --accent: #5a496e;
   --border: #5a496e;
   --foreground: #bdb6c5;
-  --muted-foreground: #837691; /* derived: base05 blended toward base00 to 4.5:1 */
+  --muted-foreground: #837691;
   --primary: #bd0152;
   --primary-foreground: #190134;
   --base00: #190134;
@@ -527,7 +525,7 @@
   --accent: #314549;
   --border: #314549;
   --foreground: #eeffff;
-  --muted-foreground: #8b9a9c; /* derived: base05 blended toward base00 to 4.5:1 */
+  --muted-foreground: #8b9a9c;
   --primary: #82aaff;
   --primary-foreground: #263238;
   --base00: #263238;
@@ -555,7 +553,7 @@
   --accent: #3e4451;
   --border: #3e4451;
   --foreground: #abb2bf;
-  --muted-foreground: #8c939e; /* derived: base05 blended toward base00 to 4.5:1 */
+  --muted-foreground: #8c939e;
   --primary: #61afef;
   --primary-foreground: #282c34;
   --base00: #282c34;
@@ -583,7 +581,7 @@
   --accent: #586e75;
   --border: #586e75;
   --foreground: #93a1a1;
-  --muted-foreground: #7e9192; /* derived: base05 blended toward base00 to 4.5:1 */
+  --muted-foreground: #7e9192;
   --primary: #268bd2;
   --primary-foreground: #002b36;
   --base00: #002b36;
@@ -611,7 +609,7 @@
   --accent: #2d3f76;
   --border: #2d3f76;
   --foreground: #828bb8;
-  --muted-foreground: #8189b6; /* derived: base05 blended toward base00 to 4.5:1 */
+  --muted-foreground: #8189b6;
   --primary: #82aaff;
   --primary-foreground: #222436;
   --base00: #222436;
@@ -639,7 +637,7 @@
   --accent: #3c3f4c;
   --border: #3c3f4c;
   --foreground: #8b9cbe;
-  --muted-foreground: #74819e; /* derived: base05 blended toward base00 to 4.5:1 */
+  --muted-foreground: #74819e;
   --primary: #00eaff;
   --primary-foreground: #17191e;
   --base00: #17191e;
@@ -667,7 +665,7 @@
   --accent: #535353;
   --border: #535353;
   --foreground: #cccccc;
-  --muted-foreground: #7a7a7a; /* derived: base05 blended toward base00 to 4.5:1 */
+  --muted-foreground: #7a7a7a;
   --primary: #3b78ff;
   --primary-foreground: #0c0c0c;
   --base00: #0c0c0c;
@@ -695,7 +693,7 @@
   --accent: #4d4d4c;
   --border: #4d4d4c;
   --foreground: #d6d6d6;
-  --muted-foreground: #858686; /* derived: base05 blended toward base00 to 4.5:1 */
+  --muted-foreground: #858686;
   --primary: #4271ae;
   --primary-foreground: #1d1f21;
   --base00: #1d1f21;
@@ -723,7 +721,7 @@
   --accent: #65737e;
   --border: #65737e;
   --foreground: #dfe1e8;
-  --muted-foreground: #a1a6ad; /* derived: base05 blended toward base00 to 4.5:1 */
+  --muted-foreground: #a1a6ad;
   --primary: #81a2be;
   --primary-foreground: #343d46;
   --base00: #343d46;
@@ -767,8 +765,6 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
-  /* The app is not a document: disable selection everywhere, then re-enable
-     it on editable fields and in dialogs. */
   -webkit-user-select: none;
   user-select: none;
 }
@@ -867,7 +863,6 @@ button:focus:not(:focus-visible) {
   will-change: translate, transform;
 }
 
-/* Brief outline flash on a group after a folder tile scrolled it into view. */
 @utility animate-flash {
   animation-name: flash-group;
   animation-timing-function: ease-in-out;
@@ -901,13 +896,6 @@ button:focus:not(:focus-visible) {
   0%, 100% { transform: translateY(-0.1rem); }
   50%      { transform: translateY(0.1rem); }
 }
-/* Mount entrances for elements that unmount from several call sites, so no
-   exit animation is attempted. These animate motion properties only, not
-   opacity: elements entering at opacity 0 fail visibility checks in the
-   story interaction tests (jest-dom treats opacity 0 as not visible), even
-   though the elements are interactive. The individual scale property and
-   transform keep these composable with snapgrid's FLIP and with Tailwind's
-   centering translate property. */
 @utility animate-rise-enter {
   animation: rise-enter 200ms ease-out;
 }
@@ -928,8 +916,6 @@ button:focus:not(:focus-visible) {
   from { opacity: 0; }
 }
 
-/* A utility cannot reach ::backdrop, so the dialog backdrop fade is a plain
-   rule. */
 dialog[open]::backdrop {
   animation: fade-enter 150ms ease-out;
 }
