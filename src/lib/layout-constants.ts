@@ -1,5 +1,5 @@
 import type { Appearance, BookmarkNode, Layout, LayoutItem, TileSize } from '$lib/types'
-import { APPEARANCE_DEFAULTS, SETTINGS_DEFAULTS } from '$lib/config'
+import { APPEARANCE_DEFAULTS, GRID_VIEW_VALUES, SETTINGS_DEFAULTS } from '$lib/config'
 import { getT } from '$lib/locale'
 
 export const ROWS = 8
@@ -82,9 +82,9 @@ const GRID_VIEWS = {
     inset: 32,
     layoutsKey: 'dockLayouts',
   },
-} as const satisfies Record<string, GridViewDef>
+} as const satisfies Record<GridView, GridViewDef>
 
-export type GridView = keyof typeof GRID_VIEWS
+export type GridView = (typeof GRID_VIEW_VALUES)[number]
 
 /** The Classic view, matching SETTINGS_DEFAULTS.gridView. */
 const DEFAULT_GRID_VIEW: GridView = SETTINGS_DEFAULTS.gridView
@@ -96,7 +96,7 @@ export function isGridView(value: unknown): value is GridView {
   return Object.hasOwn(GRID_VIEWS, value)
 }
 
-export const GRID_VIEW_IDS: GridView[] = Object.keys(GRID_VIEWS).filter(isGridView)
+export const GRID_VIEW_IDS: GridView[] = [...GRID_VIEW_VALUES]
 
 /** The def for a persisted view id; anything unknown falls back to the Classic def. */
 export function gridViewDef(view: string | undefined): GridViewDef {

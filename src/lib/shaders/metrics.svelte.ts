@@ -2,6 +2,8 @@
  * Shared, reactive snapshot of the animated background's performance.
  */
 
+import type { QualityPreference } from '$lib/shaders/quality'
+
 export interface ShaderMetrics {
   shader: string
   fps: number
@@ -9,7 +11,7 @@ export interface ShaderMetrics {
   worstMs: number
   nominalMs: number
   scale: number
-  quality: 'motion' | 'detail'
+  quality: QualityPreference
   level: 'full' | 'reduced' | 'frozen'
   targetFps: number
 }

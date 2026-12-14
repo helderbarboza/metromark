@@ -3,6 +3,7 @@
   import type { ShaderDefinition } from '$lib/shaders'
   import type { ShaderMetrics } from '$lib/shaders/metrics.svelte'
   import type { ShaderPipeline } from '$lib/shaders/pipeline'
+  import type { QualityPreference } from '$lib/shaders/quality'
   import { BACKGROUND_DEFAULTS } from '$lib/config'
   import { FrameHealth } from '$lib/shaders/health'
   import { publishMetrics } from '$lib/shaders/metrics.svelte'
@@ -29,7 +30,7 @@
     /** Overrides the shader's own render scale */
     renderScale?: number
     /** Quality preference: motion or detail */
-    quality?: 'motion' | 'detail'
+    quality?: QualityPreference
     /** Whether the frame loop may advance the simulation. When false the last
      * frame stays on the canvas; nothing rebuilds. Default true. */
     animated?: boolean

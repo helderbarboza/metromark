@@ -6,7 +6,9 @@
  * All functions here are side-effect free and unit-testable.
  */
 
-export type QualityPreference = 'motion' | 'detail'
+import type { SHADER_QUALITY_VALUES } from '$lib/config'
+
+export type QualityPreference = (typeof SHADER_QUALITY_VALUES)[number]
 
 export interface QualitySolution {
   scale: number

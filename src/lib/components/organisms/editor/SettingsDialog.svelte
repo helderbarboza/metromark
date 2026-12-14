@@ -17,6 +17,7 @@
   import { Switch } from '$lib/components/ui/switch'
   import * as Tabs from '$lib/components/ui/tabs'
   import * as ToggleGroup from '$lib/components/ui/toggle-group'
+  import { DENSITY_VALUES } from '$lib/config'
   import { GRID_VIEW_IDS, isGridView } from '$lib/layout'
   import { APP_LOCALES, isLanguageSetting, LANGUAGE_NATIVE_NAMES, resolveLocale } from '$lib/locale'
   import { setSettingsContext } from '$lib/settings-context'
@@ -43,7 +44,7 @@
 
   const { state: command, send, run } = createDialogCommand(() => oncommand, () => onclose)
 
-  const densities = ['comfortable', 'compact'] as const
+  const densities = DENSITY_VALUES
   const gridViews = GRID_VIEW_IDS
   const gridViewLabels: Record<GridView, () => string> = {
     classic: $LL.settings.classic,
@@ -311,9 +312,10 @@
           value={settings.density}
           disabled={command.busy}
           onValueChange={(v) => {
-            if (v !== 'comfortable' && v !== 'compact')
+            const density = DENSITY_VALUES.find(item => item === v)
+            if (!density)
               return
-            setting({ density: v })
+            setting({ density })
           }}
         >
           {#each densities as density (density)}

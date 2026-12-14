@@ -3,6 +3,7 @@
   import LL from '$i18n/i18n-svelte'
   import SettingsCard from '$lib/components/molecules/SettingsCard.svelte'
   import * as ToggleGroup from '$lib/components/ui/toggle-group'
+  import { BACKGROUND_MODE_VALUES } from '$lib/config'
 
   type BackgroundMode = NonNullable<Settings['backgroundMode']>
 
@@ -31,8 +32,9 @@
     value={selected}
     disabled={busy}
     onValueChange={(next) => {
-      if (next === 'tile' || next === 'fullScreen')
-        onchange(next)
+      const mode = BACKGROUND_MODE_VALUES.find(item => item === next)
+      if (mode)
+        onchange(mode)
     }}
   >
     <ToggleGroup.Item value='tile' class='grow'>{$LL.settings.tileBackground()}</ToggleGroup.Item>

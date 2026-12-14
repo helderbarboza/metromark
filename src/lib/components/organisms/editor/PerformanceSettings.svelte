@@ -6,7 +6,7 @@
   import SettingsRow from '$lib/components/molecules/SettingsRow.svelte'
   import SettingsSlider from '$lib/components/molecules/SettingsSlider.svelte'
   import * as ToggleGroup from '$lib/components/ui/toggle-group'
-  import { BACKGROUND_DEFAULTS } from '$lib/config'
+  import { BACKGROUND_DEFAULTS, SHADER_QUALITY_VALUES } from '$lib/config'
   import { shaderMetrics } from '$lib/shaders/metrics.svelte'
   import { levelFps, levelFrame, levelWorst } from '$lib/shaders/quality'
 
@@ -50,8 +50,9 @@
       value={quality}
       disabled={busy}
       onValueChange={(next) => {
-        if (next === 'motion' || next === 'detail')
-          onchange({ quality: next })
+        const quality = SHADER_QUALITY_VALUES.find(item => item === next)
+        if (quality)
+          onchange({ quality })
       }}
     >
       <ToggleGroup.Item value='motion' class='grow'>{$LL.settings.frameRate()}</ToggleGroup.Item>
