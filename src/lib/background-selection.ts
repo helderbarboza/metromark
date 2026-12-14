@@ -16,16 +16,6 @@ export type MediaBackground = ImageBackgroundSettings | ShaderBackgroundSettings
 export type AnimatedBackground = ShaderBackgroundSettings | YoutubeBackgroundSettings
 export type BackgroundCache = Partial<Record<BackgroundType, BackgroundSelection>>
 
-/** Fields shared by every media type. The Color type uses the same color fields. */
-export const SHARED_BACKGROUND_KEYS = [
-  'fit',
-  'opacity',
-  'parallax',
-  'parallaxZoom',
-  'auto',
-  'color',
-] as const
-
 /** All optional fields of the media variants, without their discriminating `type`. */
 export type BackgroundPatch = Partial<Omit<ImageBackgroundSettings, 'type'>>
   & Partial<Omit<ShaderBackgroundSettings, 'type'>>

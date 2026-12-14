@@ -3,45 +3,10 @@
 // a custom remote icon URL. Everything here is DOM-free so it stays unit
 // testable; canvas pixel access happens in the component.
 
-import type { TileSize } from '$lib/types'
-
 declare global {
   interface Window {
     chrome?: { runtime?: { getURL?: (path: string) => string } }
     browser?: { runtime?: { getURL?: (path: string) => string } }
-  }
-}
-
-export type ConvertFailureKind = 'cors-taint' | 'load-failure' | 'unsupported-type' | 'unknown'
-
-/** Classify a converter failure so the UI can explain it instead of swallowing it. */
-export function classifyConvertError(error: unknown): ConvertFailureKind {
-  const name = error instanceof Error
-    ? error.name
-    : ''
-  const message = error instanceof Error
-    ? error.message
-    : String(error)
-  if (name === 'SecurityError' || /taint|origin-clean|cross-origin/i.test(message))
-    return 'cors-taint'
-  if (/unsupported image type/i.test(message))
-    return 'unsupported-type'
-  if (/load|network|fetch|decod|empty|naturalwidth|0 px/i.test(message))
-    return 'load-failure'
-  return 'unknown'
-}
-
-/** User-facing explanation per failure kind. The raw error is shown alongside. */
-export function failureHint(kind: ConvertFailureKind): string {
-  switch (kind) {
-    case 'cors-taint':
-      return 'Pixel access blocked: that server does not send CORS headers, so the canvas is tainted and conversion is impossible. Upload the file instead.'
-    case 'load-failure':
-      return 'The image could not be loaded. Check the address, or on Firefox note that chrome://favicon is unavailable.'
-    case 'unsupported-type':
-      return 'That image type cannot be drawn to a canvas here.'
-    case 'unknown':
-      return 'Conversion failed unexpectedly.'
   }
 }
 
@@ -63,15 +28,6 @@ export function isFaviconEligible(pageUrl: string): boolean {
 /** Clamp a requested favicon size to the browser-supported range. */
 export function clampFaviconSize(size: number): number {
   return Math.max(16, Math.min(MAX_FAVICON_SIZE, Math.floor(size) || 64))
-}
-
-/**
- * Always request the highest supported resolution (64 DIP × 2× scale = 128px).
- * The `tileSize` parameter is ignored and kept only for backward compatibility.
- * Chromium's `/_favicon/` parser reads `scaleFactor` (camelCase), not `scale_factor`.
- */
-export function faviconRequestForTile(_tileSize?: TileSize): { requestSize: number, scaleFactor: 1 | 2 } {
-  return { requestSize: 64, scaleFactor: 2 }
 }
 
 /**
@@ -121,66 +77,4 @@ function getExtensionFaviconBase(): string | null {
   catch {
     return null
   }
-}
-
-/**
- * Build a Chrome favicon-cache URL for a page. Throws for blank, malformed, or
- * non-http(s) input. Firefox has no equivalent scheme, so loading this there
- * fails and the caller must surface that as a load failure.
- */
-export function buildChromeFaviconUrl(pageUrl: string, size = 64): string {
-  const trimmed = pageUrl.trim()
-  if (!trimmed)
-    throw new Error('Enter a website address.')
-  let parsed: URL
-  try {
-    parsed = new URL(trimmed)
-  }
-  catch {
-    throw new Error('Use a complete address, such as https://example.com.')
-  }
-  if (!['http:', 'https:'].includes(parsed.protocol)) {
-    throw new Error('Favicons can only be read for http(s) pages.')
-  }
-  const clamped = Math.max(16, Math.min(MAX_FAVICON_SIZE, Math.floor(size) || 64))
-  return `chrome://favicon2/size/${clamped}@1x/${parsed.href}`
-}
-
-const UPLOAD_ALLOWLIST = [
-  'image/png',
-  'image/jpeg',
-  'image/webp',
-  'image/x-icon',
-  'image/vnd.microsoft.icon',
-  'image/svg+xml',
-]
-const MAX_UPLOAD_BYTES = 2 * 1024 * 1024
-
-/** Structural file shape so this stays DOM-free and unit testable. */
-export function validateUploadFile(file: { type: string, size: number }): void {
-  if (!UPLOAD_ALLOWLIST.includes(file.type)) {
-    throw new Error(`Unsupported image type "${file.type || 'unknown'}". Use PNG, JPEG, WebP, ICO or SVG.`)
-  }
-  if (!(file.size > 0))
-    throw new Error('That file looks empty.')
-  if (file.size > MAX_UPLOAD_BYTES)
-    throw new Error('That file is larger than 2 MB.')
-}
-
-/** Remote icon URLs must be http(s): anything else cannot be fetched or drawn safely. */
-export function validateIconRemoteUrl(value: string): string {
-  const trimmed = value.trim()
-  if (!trimmed)
-    throw new Error('Enter an image address.')
-  let parsed: URL
-  try {
-    parsed = new URL(trimmed)
-  }
-  catch {
-    throw new Error('Use a complete address, such as https://example.com/icon.png.')
-  }
-  if (!['http:', 'https:'].includes(parsed.protocol)) {
-    throw new Error('Icon addresses must start with http(s).')
-  }
-  return trimmed
 }

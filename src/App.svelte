@@ -86,7 +86,6 @@
     id: string
   } | null>(null)
   let menuOpen = $state(false)
-  let menuContentEl = $state<HTMLDivElement | null>(null)
   /** Element to refocus when the context menu closes. */
   let menuOrigin: HTMLElement | null = null
   const smoothScroll = new SmoothScroller({
@@ -767,7 +766,6 @@
       <BoardContextMenu
         bind:open={menuOpen}
         bind:scroller
-        bind:contentEl={menuContentEl}
         {loadError}
         {normalizedQuery}
         {visibleGroups}

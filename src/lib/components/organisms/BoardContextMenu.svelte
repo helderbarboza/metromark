@@ -25,8 +25,6 @@
     open: boolean
     /** The board element (bindable). */
     scroller: HTMLElement | null
-    /** The context-menu content element (bindable). */
-    contentEl: HTMLDivElement | null
     loadError: string
     normalizedQuery: string
     visibleGroups: GroupView[]
@@ -62,7 +60,6 @@
   let {
     open = $bindable(false),
     scroller = $bindable(null),
-    contentEl = $bindable(null),
     loadError,
     normalizedQuery,
     visibleGroups,
@@ -102,6 +99,7 @@
   const osReducedMotion = new MediaQuery('(prefers-reduced-motion: reduce)')
   const reducedMotion = $derived(snapshot?.settings.reducedMotion || osReducedMotion.current)
 
+  let contentEl = $state<HTMLDivElement | null>(null)
   let containerEl = $state<HTMLDivElement | null>(null)
   let previousRect: DOMRect | null = null
 

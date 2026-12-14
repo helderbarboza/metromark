@@ -33,7 +33,7 @@ export interface LayoutOptions {
   gap?: number
 }
 
-export const DEFAULT_GAP = 1
+const DEFAULT_GAP = 1
 
 export const ZERO_RECT: Rect = { x: 0, y: 0, w: 0, h: 0 }
 

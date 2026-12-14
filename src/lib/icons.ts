@@ -22,7 +22,6 @@ import darkTheme from '@iconify-icons/fluent/dark-theme-20-regular'
 import deleteIcon from '@iconify-icons/fluent/delete-20-regular'
 import close from '@iconify-icons/fluent/dismiss-circle-20-regular'
 import edit from '@iconify-icons/fluent/edit-20-regular'
-import errorCircle from '@iconify-icons/fluent/error-circle-20-regular'
 import folder from '@iconify-icons/fluent/folder-20-regular'
 import folderAdd from '@iconify-icons/fluent/folder-add-20-regular'
 import folderArrowRight from '@iconify-icons/fluent/folder-arrow-right-20-regular'
@@ -68,7 +67,6 @@ export const icons = {
   delete: deleteIcon,
   density,
   edit,
-  errorCircle,
   folder,
   folderAdd,
   folderArrowRight,

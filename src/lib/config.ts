@@ -1,14 +1,14 @@
 import * as v from 'valibot'
 
 /** Allowed values behind the settings picklists. The schemas below and the command checks share them. */
-export const DENSITY_VALUES = ['comfortable', 'compact'] as const
-export const GRID_VIEW_VALUES = ['classic', 'dock'] as const
+const DENSITY_VALUES = ['comfortable', 'compact'] as const
+const GRID_VIEW_VALUES = ['classic', 'dock'] as const
 const LANGUAGE_SETTING_VALUES = ['auto', 'en', 'de', 'fr', 'es', 'pt'] as const
-export const BACKGROUND_MODE_VALUES = ['tile', 'fullScreen'] as const
+const BACKGROUND_MODE_VALUES = ['tile', 'fullScreen'] as const
 export const BACKGROUND_FIT_VALUES = ['cover', 'contain', 'fill'] as const
 export const PLAYBACK_RATE_VALUES = [0.25, 0.5, 1, 1.5, 2] as const
 export const PLAYLIST_ORDER_VALUES = ['shuffle', 'sequential'] as const
-export const SHADER_QUALITY_VALUES = ['motion', 'detail'] as const
+const SHADER_QUALITY_VALUES = ['motion', 'detail'] as const
 
 export const DensitySchema = v.picklist(DENSITY_VALUES)
 export const GridViewSchema = v.picklist(GRID_VIEW_VALUES)

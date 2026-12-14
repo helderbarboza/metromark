@@ -1,7 +1,7 @@
 import type { Snapshot } from '$lib/types'
 import { normalizeTree } from '$lib/adapters/memory'
 import { demoData, demoTree } from '$lib/demo'
-import { buildExtensionFaviconUrl, clampFaviconSize, faviconRequestForTile, isFaviconEligible } from '$lib/icon-sources'
+import { buildExtensionFaviconUrl, clampFaviconSize, isFaviconEligible } from '$lib/icon-sources'
 import { DOCK_ROWS, effectiveTileSize, overlaps, reconcileLayout, ROWS, usedCols, validateLayout } from '$lib/layout'
 import { canAddTo, canModify, flatten, indexTree, isBookmark, projectGroups } from '$lib/tree'
 import { hashColorIndex } from '$lib/tree-utils'
@@ -218,12 +218,6 @@ describe('tile favicons', () => {
   it('appends the density probe only at 2x', () => {
     expect(buildExtensionFaviconUrl('https://example.com', 64, base, 2)).toContain('scaleFactor=2x')
     expect(buildExtensionFaviconUrl('https://example.com', 64, base)).not.toContain('scaleFactor')
-  })
-  it('maps tile sizes to favicon requests', () => {
-    expect(faviconRequestForTile('small')).toEqual({ requestSize: 64, scaleFactor: 2 })
-    expect(faviconRequestForTile('medium')).toEqual({ requestSize: 64, scaleFactor: 2 })
-    expect(faviconRequestForTile('wide')).toEqual({ requestSize: 64, scaleFactor: 2 })
-    expect(faviconRequestForTile('large')).toEqual({ requestSize: 64, scaleFactor: 2 })
   })
   it.each([
     'javascript:alert(1)',

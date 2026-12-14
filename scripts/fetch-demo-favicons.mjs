@@ -89,14 +89,7 @@ const entries = [
 const output = `${SOURCES_HEAD}// Real favicons for the seeded demo profiles. Bundled so the web preview
 // renders real site icons with no network requests at runtime.
 // The installed extension is unaffected and uses the browser's favicon cache.
-declare global {
-  interface Window {
-    chrome?: { runtime?: { getURL?: (path: string) => string } }
-    browser?: { runtime?: { getURL?: (path: string) => string } }
-  }
-}
-
-export const DEMO_FAVICONS: Readonly<Record<string, string>> = {
+const DEMO_FAVICONS: Readonly<Record<string, string>> = {
 ${entries}
 }
 
@@ -108,16 +101,6 @@ export function demoFaviconFor(pageUrl: string): string | undefined {
   catch {
     return undefined
   }
-}
-
-/**
- * True only in the web preview: no extension runtime is present.
- * The installed extension is unaffected and uses the browser's own favicon cache.
- */
-export function demoFaviconsAvailable(): boolean {
-  if (typeof window === 'undefined')
-    return false
-  return !window.chrome?.runtime?.getURL && !window.browser?.runtime?.getURL
 }
 `
 
