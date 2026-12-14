@@ -2,6 +2,8 @@
  * Runtime frame-health sampler for the animated background.
  */
 
+import { clamp } from '$lib/shaders/quality'
+
 export interface HealthStats {
   fps: number
   frameMs: number
@@ -111,10 +113,6 @@ export class FrameHealth {
     this.badCount = 0
     return 'ok'
   }
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, value))
 }
 
 function minDelta(samples: Sample[]): number {

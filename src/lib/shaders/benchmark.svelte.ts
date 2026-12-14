@@ -11,12 +11,12 @@ import type { ShaderBenchmarkResult } from './benchmark'
 import { getT } from '$lib/locale'
 import { SvelteMap } from 'svelte/reactivity'
 import { benchmarkShader } from './benchmark'
-import { shaders } from './index'
+import { shaderList } from './index'
 
 export type { ShaderBenchmarkResult } from './benchmark'
 
 /** Registry order matches the picker grid. */
-const BENCHMARK_SHADERS = Object.values(shaders)
+const BENCHMARK_SHADERS = shaderList
 
 const results = new SvelteMap<string, ShaderBenchmarkResult>()
 let running = $state(false)

@@ -103,6 +103,6 @@ export function levelWorst(worstMs: number, nominalMs: number): MetricLevel {
   return 'normal'
 }
 
-function clamp(value: number, min: number, max: number): number {
+export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }

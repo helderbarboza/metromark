@@ -4,7 +4,7 @@
   import LL from '$i18n/i18n-svelte'
   import Icon from '$lib/components/atoms/Icon.svelte'
   import { Button } from '$lib/components/ui/button'
-  import { shaders } from '$lib/shaders'
+  import { shaderList } from '$lib/shaders'
   import { BENCHMARK_LEVELS } from '$lib/shaders/benchmark'
   import { BENCHMARK_PRESENTATION } from '$lib/shaders/benchmark-ui'
   import {
@@ -19,7 +19,7 @@
 
   const { busy }: Props = $props()
 
-  const SHADERS = Object.values(shaders)
+  const SHADERS = shaderList
   const currentBenchmarkName = $derived(
     shaderBenchmark.currentShaderId === null
       ? null

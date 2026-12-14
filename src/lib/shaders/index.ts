@@ -16,13 +16,14 @@ export const shaders = {
   'swiss-alps': swissAlps,
 } as const satisfies Record<string, ShaderDefinition>
 
-const list: readonly ShaderDefinition[] = Object.values(shaders)
+/** Every shader definition, in registry (picker grid) order. */
+export const shaderList: readonly ShaderDefinition[] = Object.values(shaders)
 /**
  * Lookup by each definition's own `id`, not by the property name above. The two
  * are free to differ (`swissAlps` is `swiss-alps`), and selection and persistence
  * use `id`, so keying off the property name silently resolves to the default.
  */
-const byId = new Map(list.map(definition => [definition.id, definition]))
+const byId = new Map(shaderList.map(definition => [definition.id, definition]))
 
 /**
  * Selection id for "no shader background" (base color only). Stored and

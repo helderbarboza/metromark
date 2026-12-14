@@ -135,13 +135,13 @@ function isPlayerResponse(data: unknown): data is PlayerResponse {
   return typeof data.event === 'string'
 }
 
-/** Drop keys whose value is null/undefined/'' — URLSearchParams stringifies them. */
+/** Drop keys whose value is '' — URLSearchParams would emit them as empty assignments. */
 function clean(params: Record<string, string>): Record<string, string> {
   const out: Record<string, string> = {}
   for (const [key, value] of Object.entries(params)) {
-    if (value === null || value === undefined || value === '')
+    if (value === '')
       continue
-    out[key] = String(value)
+    out[key] = value
   }
   return out
 }
@@ -260,7 +260,7 @@ export class YoutubeBackgroundBridge {
   /** Playlist bridges shuffle exactly once per mount; armed in #markReady. */
   #shuffleTimer: ReturnType<typeof setTimeout> | null = null
   #shufflePending = false
-  #pending = new Map<string, [string, ...unknown[]]>()
+  #pending = new Map<string, unknown[]>()
   #resumeAt = 0
   #intent: 'playing' | 'paused' | null = null
   #srcOrigin = ''
@@ -508,7 +508,7 @@ export class YoutubeBackgroundBridge {
     })
     // volume is not an embed parameter, so it is re-applied as a command below.
     if (!muted)
-      this.#pending.set('setVolume', ['setVolume', volume])
+      this.#pending.set('setVolume', [volume])
     const qs = new URLSearchParams(params).toString()
     // videoseries is the canonical playlist embed; it needs no video ID in the path.
     const path = playlistId === null
@@ -562,7 +562,7 @@ export class YoutubeBackgroundBridge {
       this.#post({
         event: 'command',
         func,
-        args: args.slice(1),
+        args,
         id: 'ytbg',
         channel: 'widget',
       })
@@ -680,7 +680,7 @@ export class YoutubeBackgroundBridge {
 
   #cmd(func: string, ...args: unknown[]): void {
     if (!this.#ready) {
-      this.#pending.set(func, [func, ...args]) // replayed in #markReady
+      this.#pending.set(func, args) // replayed in #markReady
       return
     }
     this.#post({
@@ -762,11 +762,11 @@ export class YoutubeBackgroundBridge {
     if ('playerState' in info)
       this.#intent = null
     if ('playerState' in info && info.playerState !== before)
-      this.#onState(Number(before), Number(info.playerState))
+      this.#onState(Number(info.playerState))
     this.#emit()
   }
 
-  #onState(_before: number, next: number): void {
+  #onState(next: number): void {
     if (next === YT_STATE.PLAYING) {
       // The caption module loads lazily once playback starts; unload it again.
       this.#unloadCaptionModules()

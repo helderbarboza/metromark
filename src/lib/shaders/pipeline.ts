@@ -33,6 +33,12 @@ const CONTEXT_ATTRIBUTES: WebGLContextAttributes = {
   powerPreference: 'low-power',
 }
 
+export interface GlContext {
+  gl: WebGLRenderingContext
+  /** True for a WebGL2 context, which is what GLSL ES 3.00 shaders require. */
+  webgl2: boolean
+}
+
 /**
  * Shader sources default to GLSL ES 1.00, which a WebGL2 context still accepts
  * (a source with no `#version` directive defaults to 100); definitions with
@@ -40,25 +46,15 @@ const CONTEXT_ATTRIBUTES: WebGLContextAttributes = {
  * Ask for WebGL2 first and fall back to WebGL1 where it is unavailable.
  * Nothing below uses WebGL2-only entry points, so both paths share the same code.
  */
-const PREFER_WEBGL2 = true
-
-export interface GlContext {
-  gl: WebGLRenderingContext
-  /** True for a WebGL2 context, which is what GLSL ES 3.00 shaders require. */
-  webgl2: boolean
-}
-
 export function getContext(element: HTMLCanvasElement): GlContext | null {
-  if (PREFER_WEBGL2) {
-    const webgl2 = element.getContext('webgl2', CONTEXT_ATTRIBUTES)
-    // WebGL2 is a superset for everything used here, and its type is assignable
-    // to `WebGLRenderingContext`, so both contexts share a single code path.
-    // Do not gate this on `instanceof WebGLRenderingContext`: the WebGL2 context
-    // is a sibling interface, not a subclass, so that check always fails and the
-    // canvas is already bound, leaving the WebGL1 fallback with a null context.
-    if (webgl2)
-      return { gl: webgl2, webgl2: true }
-  }
+  const webgl2 = element.getContext('webgl2', CONTEXT_ATTRIBUTES)
+  // WebGL2 is a superset for everything used here, and its type is assignable
+  // to `WebGLRenderingContext`, so both contexts share a single code path.
+  // Do not gate this on `instanceof WebGLRenderingContext`: the WebGL2 context
+  // is a sibling interface, not a subclass, so that check always fails and the
+  // canvas is already bound, leaving the WebGL1 fallback with a null context.
+  if (webgl2)
+    return { gl: webgl2, webgl2: true }
   const gl = element.getContext('webgl', CONTEXT_ATTRIBUTES)
   return gl
     ? { gl, webgl2: false }
@@ -313,7 +309,7 @@ interface PassRuntime {
 /** A single-pass definition is a one-pass pipeline; keeps one code path. */
 function resolvePasses(definition: ShaderDefinition): ShaderPass[] {
   if (definition.passes && definition.passes.length > 0)
-    return definition.passes.map(pass => ({ ...pass }))
+    return [...definition.passes]
   return [
     {
       id: 'image',
@@ -799,8 +795,7 @@ export function createPipeline(options: PipelineOptions): ShaderPipeline {
       }
     }
 
-    const resize = () => {
-      const next = currentRenderSize()
+    const relayout = (next: { width: number, height: number }) => {
       if (next.width === element.width && next.height === element.height)
         return
       element.width = next.width
@@ -824,25 +819,11 @@ export function createPipeline(options: PipelineOptions): ShaderPipeline {
       renderFrame(paused ? 0 : renderedTime)
     }
 
+    const resize = () => relayout(currentRenderSize())
+
     const setScale = (scale: number) => {
       runtimeScale = scale
-      const next = currentRenderSize()
-      if (next.width === element.width && next.height === element.height)
-        return
-      element.width = next.width
-      element.height = next.height
-      for (const [id, buffer] of buffers) {
-        if (!buffer.screenSized)
-          continue
-        const passDefinition = passDefinitions.find(candidate => candidate.id === id)
-        if (passDefinition)
-          allocateBuffer(id, passDefinition, next, true)
-      }
-      for (const pass of passes) {
-        if (!pass.buffer || pass.buffer.screenSized)
-          pass.dirty = true
-      }
-      renderFrame(paused ? 0 : renderedTime)
+      relayout(currentRenderSize())
     }
 
     const imagesSettled = () => {

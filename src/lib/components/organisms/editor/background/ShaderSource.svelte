@@ -6,7 +6,7 @@
   import ShaderThumb from '$lib/components/molecules/ShaderThumb.svelte'
   import { Switch } from '$lib/components/ui/switch'
   import { BACKGROUND_DEFAULTS } from '$lib/config'
-  import { NONE_SHADER_ID, shaders } from '$lib/shaders'
+  import { NONE_SHADER_ID, shaderList } from '$lib/shaders'
 
   interface Props {
     background: ShaderBackgroundSettings
@@ -26,7 +26,7 @@
     onchange,
   }: Props = $props()
 
-  const SHADERS = Object.values(shaders)
+  const SHADERS = shaderList
   const nonePressed = $derived(background.shaderId === NONE_SHADER_ID)
 </script>
 
