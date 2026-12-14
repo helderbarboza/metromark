@@ -20,11 +20,33 @@ export const PlaybackRateSchema = v.picklist(PLAYBACK_RATE_VALUES)
 export const PlaylistOrderSchema = v.picklist(PLAYLIST_ORDER_VALUES)
 export const ShaderQualitySchema = v.picklist(SHADER_QUALITY_VALUES)
 
+/** Fields shared by the color variant and every media variant. */
+const sharedAutoColorFields = {
+  /** Use the theme background instead of a custom base color */
+  auto: v.optional(v.boolean()),
+  /** Base color under the background layer */
+  color: v.optional(v.string()),
+}
+
+/** Fields shared by every media background variant. */
+const sharedBackgroundFields = {
+  /** Layer opacity over the base color */
+  opacity: v.optional(v.number()),
+  /** Subtle horizontal offset while the board scrolls; forced off by reduced motion */
+  parallax: v.optional(v.boolean()),
+  /** Layer scale as a multiple of the canvas size, from 1 to 4; bigger means wider layer and more travel */
+  parallaxZoom: v.optional(v.number()),
+  ...sharedAutoColorFields,
+}
+
+/** Fit applies to image and YouTube backgrounds, not to shader or color. */
+const sharedFitField = {
+  fit: v.optional(BackgroundFitSchema),
+}
+
 const ColorBackgroundSchema = v.object({
   type: v.literal('color'),
-  /** Use the theme background instead of a custom color */
-  auto: v.optional(v.boolean()),
-  color: v.optional(v.string()),
+  ...sharedAutoColorFields,
 })
 
 const ShaderBackgroundSchema = v.object({
@@ -34,64 +56,37 @@ const ShaderBackgroundSchema = v.object({
   speed: v.optional(v.number()),
   /** Maximum shader frames per second */
   targetFps: v.optional(v.number()),
-  /** Shader layer opacity over the base color */
-  opacity: v.optional(v.number()),
   /** Whether the pointer drives the shader's iMouse uniform */
   mouseInteraction: v.optional(v.boolean()),
-  /** Subtle horizontal offset while the board scrolls; forced off by reduced motion */
-  parallax: v.optional(v.boolean()),
-  /** Layer scale as a multiple of the canvas size, from 1 to 4; bigger means wider layer and more travel */
-  parallaxZoom: v.optional(v.number()),
+  ...sharedBackgroundFields,
   /** Render resolution as a fraction of the canvas backing store */
   renderScale: v.optional(v.number()),
   /** Prefer smooth motion or sharp detail when the renderer is under load */
   quality: v.optional(ShaderQualitySchema),
   /** Freeze the animation frame; the last frame stays on the canvas */
   paused: v.optional(v.boolean()),
-  /** Use the theme background instead of a custom base color */
-  auto: v.optional(v.boolean()),
-  /** Base color under the shader layer */
-  color: v.optional(v.string()),
 })
 
 const YoutubeBackgroundSchema = v.object({
   type: v.literal('youtube'),
   /** YouTube address the user entered; the embed URL is derived at render time */
   url: v.string(),
-  /** How the video fills the page; the embed keeps its 16:9 aspect */
-  fit: v.optional(BackgroundFitSchema),
-  /** Layer opacity over the base color */
-  opacity: v.optional(v.number()),
-  /** Subtle horizontal offset while the board scrolls; forced off by reduced motion */
-  parallax: v.optional(v.boolean()),
-  /** Layer scale as a multiple of the canvas size, from 1 to 4; bigger means wider layer and more travel */
-  parallaxZoom: v.optional(v.number()),
+  ...sharedFitField,
+  ...sharedBackgroundFields,
   /** Playback speed; YouTube only honors 0.25, 0.5, 1, 1.5 and 2 */
   playbackRate: v.optional(PlaybackRateSchema),
   /** Hold the video on the current frame instead of playing it */
   paused: v.optional(v.boolean()),
   /** How the playlist picks a video when a new tab opens; 'shuffle' picks at random, 'sequential' plays the next one in playlist order and wraps at the end */
   playlistOrder: v.optional(PlaylistOrderSchema),
-  /** Use the theme background instead of a custom base color */
-  auto: v.optional(v.boolean()),
-  /** Base color under the YouTube layer */
-  color: v.optional(v.string()),
 })
 
 const ImageBackgroundSchema = v.object({
   type: v.literal('image'),
   /** Remote http(s) URL, or a base64 data:image/… URI produced by an upload */
   url: v.string(),
-  fit: v.optional(BackgroundFitSchema),
-  opacity: v.optional(v.number()),
-  /** Subtle horizontal offset while the board scrolls; forced off by reduced motion */
-  parallax: v.optional(v.boolean()),
-  /** Layer scale as a multiple of the canvas size, from 1 to 4; bigger means wider layer and more travel */
-  parallaxZoom: v.optional(v.number()),
-  /** Use the theme background instead of a custom base color */
-  auto: v.optional(v.boolean()),
-  /** Base color under the image layer */
-  color: v.optional(v.string()),
+  ...sharedFitField,
+  ...sharedBackgroundFields,
 })
 
 /** User-facing settings schema with per-key defaults and docs */
