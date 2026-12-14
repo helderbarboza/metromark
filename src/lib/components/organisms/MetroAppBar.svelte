@@ -7,6 +7,7 @@
   import * as DropdownMenu from '$lib/components/ui/dropdown-menu'
   import { TILE_SIZES } from '$lib/layout'
   import { focusFirstMenuItem } from '$lib/menu-focus'
+  import { cn } from '$lib/utils.js'
 
   interface Props {
     title: string
@@ -45,6 +46,13 @@
     onmove,
     onclear,
   }: Props = $props()
+  const iconButtonClass = 'flex size-(--target-min) items-center justify-center rounded-full'
+    + ' bg-transparent text-(--muted-foreground) hover:bg-(--accent)'
+    + ' hover:text-(--foreground) disabled:opacity-30'
+  const sizeButtonClass = 'min-h-(--target-min) min-w-14 rounded-[3px] bg-transparent'
+    + ' px-[11px] py-2 text-[11px] text-(--muted-foreground) capitalize hover:bg-(--accent)'
+    + ' hover:text-(--foreground) max-[600px]:min-w-12 max-[600px]:px-2'
+
   let bar = $state<HTMLDivElement | null>(null)
   let menuContentEl = $state<HTMLDivElement | null>(null)
   // Selection commands sit on the far left; a keyboard selection
@@ -61,15 +69,20 @@
 
 <div
   bind:this={bar}
-  class='app-bar'
+  class='
+    flex flex-wrap items-center justify-center gap-6 border-t border-(--border)
+    bg-(--card) px-4 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] shadow-(--shadow)
+    max-[600px]:gap-2.5
+  '
   role='toolbar'
   aria-label={$LL.app.actionsFor({ title })}
 >
-  <span class='selected-label'>
-    <span class='selection-dot'></span>{title}
+  <span class='flex max-w-37.5 items-center gap-2.25 truncate text-xs max-[600px]:hidden'>
+    <span class='size-1.5 shrink-0 rounded-full bg-(--primary)'></span>{title}
   </span>
-  <div class='selection-actions'>
+  <div class='flex gap-(--target-gap)'>
     <button
+      class={iconButtonClass}
       data-initial-focus
       disabled={!writable}
       aria-label={kind === 'folder'
@@ -80,6 +93,7 @@
       <Icon name='edit' size={15} />
     </button>
     <button
+      class={iconButtonClass}
       disabled={!writable}
       aria-label={kind === 'folder'
         ? $LL.appBar.moveSelectedFolder()
@@ -90,7 +104,7 @@
     </button>
     {#if ondelete}
       <button
-        class='delete'
+        class={cn(iconButtonClass, 'hover:text-(--destructive)')}
         disabled={!writable}
         aria-label={$LL.appBar.deleteSelectedBookmark()}
         onclick={ondelete}
@@ -99,10 +113,10 @@
       </button>
     {/if}
   </div>
-  <div class='size-options'>
+  <div class='flex gap-0.75 border-l border-(--border) pl-3'>
     {#each sizes as preset (preset)}
       <button
-        class:active={size === preset}
+        class={cn(sizeButtonClass, size === preset && 'bg-(--accent) text-(--foreground)')}
         aria-pressed={size === preset}
         aria-label={$LL.appBar.resizeSelectedTile({
           size: $LL.tileSizes[preset](),
@@ -113,10 +127,10 @@
       </button>
     {/each}
   </div>
-  <div class='bar-actions'>
+  <div class='flex gap-(--target-gap) border-l border-(--border) pl-3'>
     {#if menuItems.length > 0}
       <DropdownMenu.Root>
-        <DropdownMenu.Trigger aria-label={$LL.app.moreActionsFor({ title })}>
+        <DropdownMenu.Trigger class={iconButtonClass} aria-label={$LL.app.moreActionsFor({ title })}>
           <Icon name='more' size={16} />
         </DropdownMenu.Trigger>
         <DropdownMenu.Content
@@ -137,122 +151,8 @@
         </DropdownMenu.Content>
       </DropdownMenu.Root>
     {/if}
-    <button aria-label={$LL.menus.clearSelection()} onclick={onclear}>
+    <button class={iconButtonClass} aria-label={$LL.menus.clearSelection()} onclick={onclear}>
       <Icon name='close' size={16} />
     </button>
   </div>
 </div>
-
-<style>
-  /* Edge-docked command bar: full-bleed bottom edge, icon commands at the
-     48x48 px minimum size with 2 mm padding between targets. */
-  .app-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 24px;
-    border: none;
-    border-top: 1px solid var(--border);
-    background: var(--card);
-    padding: 8px 16px max(8px, env(safe-area-inset-bottom));
-    box-shadow: var(--shadow);
-  }
-  .selected-label {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    font-size: 12px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 150px;
-  }
-  .selection-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--primary);
-    flex-shrink: 0;
-  }
-  .selection-actions {
-    display: flex;
-    gap: var(--target-gap);
-  }
-  .selection-actions button {
-    width: var(--target-min);
-    height: var(--target-min);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    color: var(--muted-foreground);
-    border-radius: 50%;
-  }
-  .selection-actions button:hover {
-    background: var(--accent);
-    color: var(--foreground);
-  }
-  .selection-actions button.delete:hover {
-    color: var(--destructive);
-  }
-  .selection-actions button:disabled {
-    opacity: 0.3;
-  }
-  .size-options {
-    display: flex;
-    gap: 3px;
-    border-left: 1px solid var(--border);
-    padding-left: 12px;
-  }
-  .size-options button {
-    min-width: 56px;
-    min-height: var(--target-min);
-    padding: 8px 11px;
-    border-radius: 3px;
-    font-size: 11px;
-    text-transform: capitalize;
-    background: transparent;
-    color: var(--muted-foreground);
-  }
-  .size-options button:hover,
-  .size-options button.active {
-    background: var(--accent);
-    color: var(--foreground);
-  }
-  .bar-actions {
-    display: flex;
-    gap: var(--target-gap);
-    border-left: 1px solid var(--border);
-    padding-left: 12px;
-  }
-  .bar-actions button {
-    width: var(--target-min);
-    height: var(--target-min);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    color: var(--muted-foreground);
-    border-radius: 50%;
-  }
-  .bar-actions button:hover {
-    background: var(--accent);
-    color: var(--foreground);
-  }
-  .bar-actions button:disabled {
-    opacity: 0.3;
-  }
-  @media (max-width: 600px) {
-    .selected-label {
-      display: none;
-    }
-    .app-bar {
-      gap: 10px;
-    }
-    .size-options button {
-      min-width: 48px;
-      padding: 8px;
-    }
-  }
-</style>
