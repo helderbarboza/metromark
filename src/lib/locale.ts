@@ -2,13 +2,12 @@ import type { Locales } from '$i18n/i18n-types'
 import { setLocale as setSvelteLocale } from '$i18n/i18n-svelte'
 import { i18nObject, isLocale } from '$i18n/i18n-util'
 import { loadAllLocales } from '$i18n/i18n-util.sync'
+import { APP_LOCALES, LANGUAGE_SETTING_VALUES } from '$lib/config'
 
-/** Locales shipped in this build, in display order (base locale first). */
-export const APP_LOCALES = ['en', 'de', 'fr', 'es', 'pt'] as const satisfies readonly Locales[]
+export { APP_LOCALES }
 export type AppLocale = Locales
 /** The `language` setting: an explicit locale, or `auto` to infer from the environment. */
 export type LanguageSetting = 'auto' | AppLocale
-const LANGUAGE_SETTING_VALUES: readonly string[] = ['auto', ...APP_LOCALES]
 
 export const LANGUAGE_NATIVE_NAMES: Record<AppLocale, string> = {
   en: 'English',
@@ -21,8 +20,9 @@ export const LANGUAGE_NATIVE_NAMES: Record<AppLocale, string> = {
 const STORAGE_KEY = 'metromark-language'
 
 export function isLanguageSetting(value: unknown): value is LanguageSetting {
+  const values: readonly string[] = LANGUAGE_SETTING_VALUES
   return typeof value === 'string'
-    && LANGUAGE_SETTING_VALUES.includes(value)
+    && values.includes(value)
 }
 
 /** Candidate BCP 47 tags from the environment, most preferred first. */

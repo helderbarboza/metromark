@@ -1,9 +1,12 @@
+import type { Locales } from '$i18n/i18n-types'
 import * as v from 'valibot'
 
 /** Allowed values behind the settings picklists. The schemas below and the command checks share them. */
 export const DENSITY_VALUES = ['comfortable', 'compact'] as const
 export const GRID_VIEW_VALUES = ['classic', 'dock'] as const
-const LANGUAGE_SETTING_VALUES = ['auto', 'en', 'de', 'fr', 'es', 'pt'] as const
+/** Locales shipped in this build, in display order (base locale first). */
+export const APP_LOCALES = ['en', 'de', 'fr', 'es', 'pt'] as const satisfies readonly Locales[]
+export const LANGUAGE_SETTING_VALUES = ['auto', ...APP_LOCALES] as const
 export const BACKGROUND_MODE_VALUES = ['tile', 'fullScreen'] as const
 export const BACKGROUND_FIT_VALUES = ['cover', 'contain', 'fill'] as const
 export const PLAYBACK_RATE_VALUES = [0.25, 0.5, 1, 1.5, 2] as const
@@ -12,7 +15,7 @@ export const SHADER_QUALITY_VALUES = ['motion', 'detail'] as const
 
 export const DensitySchema = v.picklist(DENSITY_VALUES)
 export const GridViewSchema = v.picklist(GRID_VIEW_VALUES)
-// Keep in sync with the locales under src/i18n (base locale first). 'auto' infers the UI language from the browser.
+// 'auto' infers the UI language from the browser.
 export const LanguageSettingSchema = v.picklist(LANGUAGE_SETTING_VALUES)
 export const BackgroundModeSchema = v.picklist(BACKGROUND_MODE_VALUES)
 export const BackgroundFitSchema = v.picklist(BACKGROUND_FIT_VALUES)
