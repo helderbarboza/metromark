@@ -76,19 +76,9 @@
   const playlistId = $derived(target?.kind === 'playlist'
     ? target.playlistId
     : null)
-  let playing = $state(false)
   let started = $state(false)
-  $effect(() => {
-    if (playing)
-      untrack(() => { started = true })
-  })
-  const resolvedFit = $derived(fit ?? BACKGROUND_DEFAULTS.youtube.fit)
-  const resolvedOpacity = $derived(opacity ?? BACKGROUND_DEFAULTS.youtube.opacity)
-  const resolvedRate = $derived(playbackRate ?? BACKGROUND_DEFAULTS.youtube.playbackRate)
-  const resolvedPaused = $derived(paused ?? BACKGROUND_DEFAULTS.youtube.paused)
   // Reduced motion already holds the video on its poster; treat both as paused.
-  const effectivePaused = $derived(resolvedPaused || reducedMotion)
-  const resolvedOrder = $derived(playlistOrder ?? BACKGROUND_DEFAULTS.youtube.playlistOrder)
+  const effectivePaused = $derived(paused || reducedMotion)
   // Box sizes for the embed: `cover` is the smallest 16:9 box that covers the
   // viewport, `contain` the largest that fits inside it. The video fills a
   // 16:9 iframe exactly, so these need no measurement. `fill` is the raw
@@ -100,17 +90,19 @@
     contain: { width: `min(100cqw, ${ASPECT_W})`, height: `min(100dvh, ${ASPECT_H})` },
     fill: { width: '100cqw', height: '100dvh' },
   } as const
-  const resolvedZoom = $derived(parallaxZoom ?? BACKGROUND_DEFAULTS.youtube.parallaxZoom)
   const parallaxActive = $derived(parallax === true && !reducedMotion && target !== null)
-  const zoom = $derived(parallaxActive ? resolvedZoom : 1)
+  const zoom = $derived(parallaxActive ? parallaxZoom : 1)
   /**
    * Offset as a percentage of the layer's own width: `translateX` percentages
    * resolve against the layer itself. (0.5 - p) keeps the direction picked for
    * the inverted mapping: rest is shifted positive, full scroll negative.
    */
-  const shift = $derived((0.5 - scrollProgress) * ((zoom - 1) / zoom) * 100)
+  function parallaxShift(progress: number, scale: number): number {
+    return (0.5 - progress) * ((scale - 1) / scale) * 100
+  }
+  const shift = $derived(parallaxShift(scrollProgress, zoom))
   const boxSize = $derived.by(() => {
-    const base = BASE_BOX[resolvedFit ?? 'cover']
+    const base = BASE_BOX[fit]
     return {
       width: zoom === 1
         ? base.width
@@ -155,19 +147,21 @@
       loopMode: 'native',
       // Read reducedMotion here so a preference change rebuilds the embed.
       // Read paused untracked so a runtime toggle stays a player command.
-      autoplay: !reducedMotion && !untrack(() => resolvedPaused),
+      autoplay: !reducedMotion && !untrack(() => paused),
       // Read untracked: changing how the playlist picks its start applies on
       // the next new tab, and must not rebuild the iframe under the user.
-      playlistOrder: untrack(() => resolvedOrder),
+      playlistOrder: untrack(() => playlistOrder),
       playlistCursor,
       // Read untracked: changing the rate must not rebuild the iframe.
-      playbackRate: untrack(() => resolvedRate),
+      playbackRate: untrack(() => playbackRate),
       onEvent: (snapshot) => {
-        playing = snapshot.state === 'playing'
-        // A player loaded without autoplay reports cued or paused, not playing.
-        // Show its frame as soon as the widget knows the video is ready.
-        if (snapshot.state === 'cued' || snapshot.state === 'paused')
+        // Show the frame as soon as the widget knows the video is ready. A
+        // player loaded without autoplay reports cued or paused, not playing.
+        if (snapshot.state === 'playing'
+          || snapshot.state === 'cued'
+          || snapshot.state === 'paused') {
           started = true
+        }
         // Widget-reported error, or all three handshake attempts went silent
         // (the params-only fallback): either way the video is not visibly playing.
         // An intentional pause must not raise a false error.
@@ -191,7 +185,7 @@
   // Playback speed is a command on the live player, not something the embed
   // can take as a URL parameter; rebuilding the iframe to change it would stutter.
   $effect(() => {
-    bridge?.setPlaybackRate(resolvedRate)
+    bridge?.setPlaybackRate(playbackRate)
   })
 
   // Pause is a command too. The mount-time value comes from the embed's
@@ -207,9 +201,6 @@
 
 <div
   aria-hidden='true'
-  data-mounted='true'
-  data-playing='true'
-  data-crop='true'
   class='
     group/bg @container pointer-events-none absolute inset-0 -z-1 overflow-hidden
     bg-background
@@ -223,14 +214,12 @@
       style:width={boxSize.width}
       style:height={boxSize.height}
       style:transform={boxTransform}
-      style:opacity={started ? resolvedOpacity : 0}
+      style:opacity={started ? opacity : 0}
     >
       <iframe
         bind:this={frame}
         title=""
         tabindex='-1'
-        scrolling='no'
-        frameborder='0'
         class='absolute inset-0 size-full zoom-1 border-0'
         allow='autoplay; encrypted-media; picture-in-picture'
         referrerpolicy='strict-origin-when-cross-origin'
