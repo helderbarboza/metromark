@@ -325,10 +325,6 @@ type RootTranslation = {
 		 */
 		close: string
 		/**
-		 * C​l​o​s​e​ ​d​i​a​l​o​g
-		 */
-		closeDialog: string
-		/**
 		 * C​a​n​c​e​l
 		 */
 		cancel: string
@@ -559,10 +555,6 @@ type RootTranslation = {
 		 * @param {unknown} query
 		 */
 		noFavoritesDetail: RequiredParams<'query'>
-		/**
-		 * C​l​e​a​r​ ​s​e​a​r​c​h
-		 */
-		clearingSearchHint: string
 	}
 	footer: {
 		/**
@@ -686,10 +678,6 @@ type RootTranslation = {
 		 */
 		dark: string
 		/**
-		 * S​y​s​t​e​m
-		 */
-		system: string
-		/**
 		 * T​h​e​m​e​s
 		 */
 		themes: string
@@ -718,30 +706,6 @@ type RootTranslation = {
 		 * @param {unknown} language
 		 */
 		systemLanguage: RequiredParams<'language'>
-		/**
-		 * S​y​s​t​e​m
-		 */
-		languageAuto: string
-		/**
-		 * E​n​g​l​i​s​h
-		 */
-		languageEnglish: string
-		/**
-		 * D​e​u​t​s​c​h
-		 */
-		languageGerman: string
-		/**
-		 * F​r​a​n​ç​a​i​s
-		 */
-		languageFrench: string
-		/**
-		 * E​s​p​a​ñ​o​l
-		 */
-		languageSpanish: string
-		/**
-		 * P​o​r​t​u​g​u​ê​s
-		 */
-		languagePortuguese: string
 		/**
 		 * G​r​i​d​ ​v​i​e​w
 		 */
@@ -894,10 +858,6 @@ type RootTranslation = {
 		 * T​h​e​ ​c​o​l​o​r​ ​u​s​e​d​ ​a​s​ ​t​h​e​ ​b​a​c​k​g​r​o​u​n​d
 		 */
 		customColorHelp: string
-		/**
-		 * S​h​a​d​e​r​ ​p​e​r​f​o​r​m​a​n​c​e
-		 */
-		shaderPerformance: string
 		/**
 		 * S​h​a​d​e​r​ ​o​p​t​i​o​n​s
 		 */
@@ -1212,10 +1172,6 @@ type RootTranslation = {
 		 */
 		manage: string
 		/**
-		 * B​e​n​c​h​m​a​r​k​ ​i​n​ ​p​r​o​g​r​e​s​s​.​ ​S​h​a​d​e​r​ ​o​p​t​i​o​n​s​ ​a​r​e​ ​l​o​c​k​e​d​ ​u​n​t​i​l​ ​i​t​ ​f​i​n​i​s​h​e​s​.
-		 */
-		benchmarkInProgress: string
-		/**
 		 * T​u​r​n​ ​o​n​ ​p​a​r​a​l​l​a​x​ ​t​o​ ​a​d​j​u​s​t​ ​z​o​o​m​.
 		 */
 		turnOnParallax: string
@@ -1346,22 +1302,6 @@ type RootTranslation = {
 		 * T​h​i​s​ ​a​d​d​r​e​s​s​ ​c​a​n​n​o​t​ ​b​e​ ​o​p​e​n​e​d​ ​s​a​f​e​l​y​.
 		 */
 		unsafeScheme: string
-		/**
-		 * E​n​t​e​r​ ​a​n​ ​i​m​a​g​e​ ​a​d​d​r​e​s​s​.
-		 */
-		iconAddressNotValid: string
-		/**
-		 * U​s​e​ ​a​ ​c​o​m​p​l​e​t​e​ ​a​d​d​r​e​s​s​,​ ​s​u​c​h​ ​a​s​ ​h​t​t​p​s​:​/​/​e​x​a​m​p​l​e​.​c​o​m​/​i​c​o​n​.​p​n​g​.
-		 */
-		iconAddressInvalid: string
-		/**
-		 * I​c​o​n​ ​a​d​d​r​e​s​s​e​s​ ​m​u​s​t​ ​s​t​a​r​t​ ​w​i​t​h​ ​h​t​t​p​(​s​)​.
-		 */
-		iconHttpOnly: string
-		/**
-		 * F​a​v​i​c​o​n​s​ ​c​a​n​ ​o​n​l​y​ ​b​e​ ​r​e​a​d​ ​f​o​r​ ​h​t​t​p​(​s​)​ ​p​a​g​e​s​.
-		 */
-		faviconHttpOnly: string
 	}
 	undoLabels: {
 		/**
@@ -1948,10 +1888,6 @@ export type TranslationFunctions = {
 		 */
 		close: () => LocalizedString
 		/**
-		 * Close dialog
-		 */
-		closeDialog: () => LocalizedString
-		/**
 		 * Cancel
 		 */
 		cancel: () => LocalizedString
@@ -2175,10 +2111,6 @@ export type TranslationFunctions = {
 		 * Nothing matches “{query}”. Try a title, website, or folder.
 		 */
 		noFavoritesDetail: (arg: { query: unknown }) => LocalizedString
-		/**
-		 * Clear search
-		 */
-		clearingSearchHint: () => LocalizedString
 	}
 	footer: {
 		/**
@@ -2300,10 +2232,6 @@ export type TranslationFunctions = {
 		 */
 		dark: () => LocalizedString
 		/**
-		 * System
-		 */
-		system: () => LocalizedString
-		/**
 		 * Themes
 		 */
 		themes: () => LocalizedString
@@ -2331,30 +2259,6 @@ export type TranslationFunctions = {
 		 * System ({language})
 		 */
 		systemLanguage: (arg: { language: unknown }) => LocalizedString
-		/**
-		 * System
-		 */
-		languageAuto: () => LocalizedString
-		/**
-		 * English
-		 */
-		languageEnglish: () => LocalizedString
-		/**
-		 * Deutsch
-		 */
-		languageGerman: () => LocalizedString
-		/**
-		 * Français
-		 */
-		languageFrench: () => LocalizedString
-		/**
-		 * Español
-		 */
-		languageSpanish: () => LocalizedString
-		/**
-		 * Português
-		 */
-		languagePortuguese: () => LocalizedString
 		/**
 		 * Grid view
 		 */
@@ -2507,10 +2411,6 @@ export type TranslationFunctions = {
 		 * The color used as the background
 		 */
 		customColorHelp: () => LocalizedString
-		/**
-		 * Shader performance
-		 */
-		shaderPerformance: () => LocalizedString
 		/**
 		 * Shader options
 		 */
@@ -2820,10 +2720,6 @@ export type TranslationFunctions = {
 		 */
 		manage: () => LocalizedString
 		/**
-		 * Benchmark in progress. Shader options are locked until it finishes.
-		 */
-		benchmarkInProgress: () => LocalizedString
-		/**
 		 * Turn on parallax to adjust zoom.
 		 */
 		turnOnParallax: () => LocalizedString
@@ -2947,22 +2843,6 @@ export type TranslationFunctions = {
 		 * This address cannot be opened safely.
 		 */
 		unsafeScheme: () => LocalizedString
-		/**
-		 * Enter an image address.
-		 */
-		iconAddressNotValid: () => LocalizedString
-		/**
-		 * Use a complete address, such as https://example.com/icon.png.
-		 */
-		iconAddressInvalid: () => LocalizedString
-		/**
-		 * Icon addresses must start with http(s).
-		 */
-		iconHttpOnly: () => LocalizedString
-		/**
-		 * Favicons can only be read for http(s) pages.
-		 */
-		faviconHttpOnly: () => LocalizedString
 	}
 	undoLabels: {
 		/**
