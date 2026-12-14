@@ -31,10 +31,7 @@
   const readSnapshot = requireSnapshot()
   const snapshot = $derived(readSnapshot())
 
-  const { state: command, send } = createDialogCommand(
-    command => oncommand(command),
-    () => onclose(),
-  )
+  const { state: command, send } = createDialogCommand(() => oncommand, () => onclose)
 
   let size = $state<TileSize>(APPEARANCE_DEFAULTS.size)
   let colorIndex = $state(0)

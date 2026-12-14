@@ -41,10 +41,7 @@
     onresetpreview,
   }: Props = $props()
 
-  const { state: command, send, run } = createDialogCommand(
-    command => oncommand(command),
-    () => onclose(),
-  )
+  const { state: command, send, run } = createDialogCommand(() => oncommand, () => onclose)
 
   const densities = ['comfortable', 'compact'] as const
   const gridViews = GRID_VIEW_IDS

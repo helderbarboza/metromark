@@ -20,10 +20,7 @@
     onclose: () => void
   } = $props()
 
-  const { state: command, send } = createDialogCommand(
-    command => oncommand(command),
-    () => onclose(),
-  )
+  const { state: command, send } = createDialogCommand(() => oncommand, () => onclose)
 
   const introParts = $derived.by(() => $LL.dialogs.deleteIntro({
     target: mode === 'preview'
@@ -31,9 +28,6 @@
       : $LL.dialogs.browserBookmarksTarget(),
   }).split('<>'))
 
-  async function remove() {
-    return send({ type: 'node.remove', id: node.id })
-  }
 </script>
 
 <p class='mb-6.5 text-xs/relaxed text-(--muted-foreground)'>
@@ -64,7 +58,7 @@
   <Button
     variant='destructive'
     disabled={command.busy}
-    onclick={remove}
+    onclick={() => send({ type: 'node.remove', id: node.id })}
   >
     <Icon name='delete' size={15} />
     {command.busy

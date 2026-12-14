@@ -2,8 +2,8 @@ import type { Command } from '$lib/types'
 import { getT } from '$lib/locale'
 
 export function createDialogCommand(
-  oncommand: (command: Command) => Promise<boolean>,
-  onclose: () => void,
+  getCommand: () => (command: Command) => Promise<boolean>,
+  getClose: () => () => void,
 ) {
   const state = $state({ busy: false, error: '' })
 
@@ -31,9 +31,9 @@ export function createDialogCommand(
     state.busy = true
     state.error = ''
     try {
-      const ok = await oncommand(command)
+      const ok = await getCommand()(command)
       if (ok && close) {
-        onclose()
+        getClose()()
       }
       else if (!ok) {
         state.error = getT().dialogs.operationCouldNotComplete()
