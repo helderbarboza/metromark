@@ -4,27 +4,27 @@ import { BookmarkCoordinator } from '$lib/coordinator'
 import { demoData, demoTree } from '$lib/demo'
 import { inspectLaunchUrl } from '$lib/launch-url'
 import { getT } from '$lib/locale'
+import {
+  PREVIEW_DATA_KEY,
+  PREVIEW_MODE_KEY,
+  PREVIEW_PROFILE_KEY,
+  PREVIEW_THEME_KEY,
+  PREVIEW_THEME_SELECTIONS_KEY,
+  PREVIEW_TREE_KEY,
+} from '$lib/preview-storage-keys'
 
-const TREE_KEY = 'metromark.preview.bookmarks.v1'
-const DATA_KEY = 'metromark.preview.presentation.v1'
-const MODE_KEY = 'mode-watcher-mode'
-const THEME_KEY = 'mode-watcher-theme'
-const THEME_SELECTIONS_KEY = 'app-theme-selections'
-const PROFILE_KEY = 'metromark.preview.profile'
-function isValidJson<T>(_value: unknown, _fallback: T): _value is T {
-  return true
-}
-
+/**
+ * Parse JSON written by the preview itself (trusted local storage). Malformed
+ * JSON falls back; shape validation is out of scope for seeded demo data.
+ */
 function readJson<T>(key: string, fallback: () => T): T {
   try {
     const value = localStorage.getItem(key)
     if (value == null || value === '') {
       return fallback()
     }
-    const parsed: unknown = JSON.parse(value)
-    return isValidJson(parsed, fallback())
-      ? parsed
-      : fallback()
+    // eslint-disable-next-line ts/consistent-type-assertions -- preview storage is written only by this app
+    return JSON.parse(value) as T
   }
   catch {
     return fallback()
@@ -32,15 +32,15 @@ function readJson<T>(key: string, fallback: () => T): T {
 }
 export function createPreviewClient(settings: Settings, persistent = true): Client {
   const bookmarks = new MemoryBookmarks(persistent
-    ? readJson<BookmarkNode[]>(TREE_KEY, demoTree)
+    ? readJson<BookmarkNode[]>(PREVIEW_TREE_KEY, demoTree)
     : demoTree(), persistent
-    ? tree => localStorage.setItem(TREE_KEY, JSON.stringify(tree))
+    ? tree => localStorage.setItem(PREVIEW_TREE_KEY, JSON.stringify(tree))
     : undefined)
   const memory = new MemoryPersistence(demoData())
   const persistence = persistent
     ? {
-        async read() { return readJson<AppData>(DATA_KEY, demoData) },
-        async write(data: AppData) { localStorage.setItem(DATA_KEY, JSON.stringify(data)) },
+        async read() { return readJson<AppData>(PREVIEW_DATA_KEY, demoData) },
+        async write(data: AppData) { localStorage.setItem(PREVIEW_DATA_KEY, JSON.stringify(data)) },
       }
     : memory
   let coordinator = new BookmarkCoordinator(bookmarks, persistence, settings, 'preview')
@@ -51,16 +51,19 @@ export function createPreviewClient(settings: Settings, persistent = true): Clie
   let unsubscribe = coordinator.subscribe(() => {
     void coordinator.snapshot().then(notify)
   })
+  function recreateCoordinator(): void {
+    coordinator.dispose()
+    unsubscribe()
+    coordinator = new BookmarkCoordinator(bookmarks, persistence, settings, 'preview')
+    unsubscribe = coordinator.subscribe(() => {
+      void coordinator.snapshot().then(notify)
+    })
+  }
   const onStorage = (event: StorageEvent) => {
-    if (event.key === TREE_KEY)
-      bookmarks.replace(readJson(TREE_KEY, demoTree))
-    if (event.key === DATA_KEY) {
-      coordinator.dispose()
-      unsubscribe()
-      coordinator = new BookmarkCoordinator(bookmarks, persistence, settings, 'preview')
-      unsubscribe = coordinator.subscribe(() => {
-        void coordinator.snapshot().then(notify)
-      })
+    if (event.key === PREVIEW_TREE_KEY)
+      bookmarks.replace(readJson(PREVIEW_TREE_KEY, demoTree))
+    if (event.key === PREVIEW_DATA_KEY) {
+      recreateCoordinator()
       void coordinator.snapshot().then(notify)
     }
   }
@@ -86,22 +89,17 @@ export function createPreviewClient(settings: Settings, persistent = true): Clie
     },
     async resetPreview() {
       if (persistent) {
-        localStorage.removeItem(TREE_KEY)
-        localStorage.removeItem(DATA_KEY)
-        localStorage.removeItem(MODE_KEY)
-        localStorage.removeItem(THEME_KEY)
-        localStorage.removeItem(THEME_SELECTIONS_KEY)
-        localStorage.removeItem(PROFILE_KEY)
+        localStorage.removeItem(PREVIEW_TREE_KEY)
+        localStorage.removeItem(PREVIEW_DATA_KEY)
+        localStorage.removeItem(PREVIEW_MODE_KEY)
+        localStorage.removeItem(PREVIEW_THEME_KEY)
+        localStorage.removeItem(PREVIEW_THEME_SELECTIONS_KEY)
+        localStorage.removeItem(PREVIEW_PROFILE_KEY)
       }
-      coordinator.dispose()
-      unsubscribe()
       bookmarks.replace(demoTree())
       if (!persistent)
         memory.data = demoData()
-      coordinator = new BookmarkCoordinator(bookmarks, persistence, settings, 'preview')
-      unsubscribe = coordinator.subscribe(() => {
-        void coordinator.snapshot().then(notify)
-      })
+      recreateCoordinator()
       const snapshot = await coordinator.snapshot()
       notify(snapshot)
       return snapshot
