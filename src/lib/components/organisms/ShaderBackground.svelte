@@ -312,8 +312,10 @@
         // away when the pipeline is not otherwise producing frames.
         if (appliedMouseEnabled !== mouseState.enabled) {
           appliedMouseEnabled = mouseState.enabled
-          if (limits.fps < 0)
+          if (limits.fps < 0) {
             pipeline.renderFrame(elapsed)
+            staticRendered = true
+          }
         }
         if (limits.fps < 0) {
           if (!staticRendered) {
@@ -322,7 +324,6 @@
           }
           return
         }
-        staticRendered = false
         const fpsCap = limits.fps
         if (fpsCap > 0) {
           // Allow a small margin so a 60 FPS cap does not halve the frame rate.
