@@ -1,6 +1,28 @@
 import type { Command } from '$lib/types'
 import { getT } from '$lib/locale'
 
+/** Split an intro string around its `<>` marker; dialogs bold the middle part. */
+export function splitIntro(intro: string): string[] {
+  return intro.split('<>')
+}
+
+/**
+ * The appearance a create dialog picked explicitly: a custom color wins over
+ * the swatch index, and nothing is sent when no color was picked (the caller
+ * may suggest one instead).
+ */
+export function pickedColor(
+  colorPicked: boolean,
+  colorIndex: number,
+  customColor: string,
+): { colorIndex?: number, color?: string } {
+  if (!colorPicked)
+    return {}
+  if (customColor)
+    return { color: customColor }
+  return { colorIndex }
+}
+
 export function createDialogCommand(
   getCommand: () => (command: Command) => Promise<boolean>,
   getClose: () => () => void,

@@ -59,6 +59,7 @@ Stories stay in `src/lib/stories/`. Story `title` matches the level directory, f
 | `molecules/SettingsCard.svelte` | Settings card container. |
 | `molecules/CollapsibleSection.svelte` | Collapsible settings section. |
 | `molecules/DialogError.svelte` | Dialog error message. |
+| `molecules/DialogFormFooter.svelte` | Dialog cancel and submit footer. |
 | `molecules/TileSizeGrid.svelte` | Tile size picker. |
 | `molecules/ColorSwatches.svelte` | Color swatch picker. |
 | `molecules/BaseColorMode.svelte` | Custom base color control. |

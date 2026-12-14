@@ -5,11 +5,13 @@
   import Icon from '$lib/components/atoms/Icon.svelte'
   import ColorSwatches from '$lib/components/molecules/ColorSwatches.svelte'
   import DialogError from '$lib/components/molecules/DialogError.svelte'
+  import DialogFormFooter from '$lib/components/molecules/DialogFormFooter.svelte'
   import FolderSelect from '$lib/components/molecules/FolderSelect.svelte'
-  import { createDialogCommand } from '$lib/components/organisms/editor/dialog-command.svelte'
+  import {
+    createDialogCommand,
+    pickedColor,
+  } from '$lib/components/organisms/editor/dialog-command.svelte'
   import { writableGroups } from '$lib/components/organisms/editor/dialog-spec'
-  import { Button } from '$lib/components/ui/button'
-  import * as Dialog from '$lib/components/ui/dialog'
   import * as Field from '$lib/components/ui/field'
   import { Input } from '$lib/components/ui/input'
   import { suggestAccentIndex } from '$lib/favicon-cache'
@@ -75,14 +77,8 @@
         url,
       })
     }
-    const color: { colorIndex?: number, color?: string } = {}
-    if (colorPicked) {
-      if (customColor)
-        color.color = customColor
-      else
-        color.colorIndex = colorIndex
-    }
-    else {
+    let color = pickedColor(colorPicked, colorIndex, customColor)
+    if (!colorPicked) {
       command.busy = true
       let suggested: number | undefined
       try {
@@ -97,7 +93,7 @@
       if (disposed)
         return
       if (suggested !== undefined)
-        color.colorIndex = suggested
+        color = { colorIndex: suggested }
     }
     return send({
       type: 'bookmark.create',
@@ -165,18 +161,9 @@
     </div>
   {/if}
   <DialogError error={command.error} />
-  <Dialog.Footer>
-    <Button type='button' onclick={onclose}>{$LL.dialogs.cancel()}</Button>
-    <Button
-      variant='default'
-      type='submit'
-      disabled={command.busy || (!node && !parentId)}
-    >
-      {command.busy
-        ? $LL.dialogs.saving()
-        : !node
-        ? $LL.dialogs.addBookmark()
-        : $LL.dialogs.saveChanges()}
-    </Button>
-  </Dialog.Footer>
+  <DialogFormFooter busy={command.busy} disabled={!node && !parentId} oncancel={onclose}>
+    {!node
+      ? $LL.dialogs.addBookmark()
+      : $LL.dialogs.saveChanges()}
+  </DialogFormFooter>
 </form>

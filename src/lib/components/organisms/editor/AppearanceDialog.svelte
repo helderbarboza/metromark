@@ -4,9 +4,11 @@
   import LL from '$i18n/i18n-svelte'
   import ColorSwatches from '$lib/components/molecules/ColorSwatches.svelte'
   import DialogError from '$lib/components/molecules/DialogError.svelte'
-  import { createDialogCommand } from '$lib/components/organisms/editor/dialog-command.svelte'
-  import { Button } from '$lib/components/ui/button'
-  import * as Dialog from '$lib/components/ui/dialog'
+  import DialogFormFooter from '$lib/components/molecules/DialogFormFooter.svelte'
+  import {
+    createDialogCommand,
+    splitIntro,
+  } from '$lib/components/organisms/editor/dialog-command.svelte'
   import * as Select from '$lib/components/ui/select'
   import { APPEARANCE_DEFAULTS } from '$lib/config'
   import { TILE_SIZES, tileSizesForView } from '$lib/layout'
@@ -47,11 +49,11 @@
     : false)
   const sizeOptions = $derived(tileSizesForView(snapshot.settings.gridView))
   const introParts = $derived.by(() =>
-    $LL.dialogs.appearanceIntro({
+    splitIntro($LL.dialogs.appearanceIntro({
       target: folder
         ? $LL.dialogs.folderTarget()
         : $LL.dialogs.bookmarkTarget(),
-    }).split('<>'),
+    })),
   )
 
   const themeColors = $derived.by(() => {
@@ -125,12 +127,7 @@
     <ColorSwatches colors={themeColors} bind:colorIndex bind:customColor />
   {/if}
   <DialogError error={command.error} />
-  <Dialog.Footer>
-    <Button type='button' onclick={onclose}>{$LL.dialogs.cancel()}</Button>
-    <Button variant='default' type='submit' disabled={command.busy}>
-      {command.busy
-        ? $LL.dialogs.saving()
-        : $LL.dialogs.saveChanges()}
-    </Button>
-  </Dialog.Footer>
+  <DialogFormFooter busy={command.busy} oncancel={onclose}>
+    {$LL.dialogs.saveChanges()}
+  </DialogFormFooter>
 </form>

@@ -3,7 +3,10 @@
   import LL from '$i18n/i18n-svelte'
   import Icon from '$lib/components/atoms/Icon.svelte'
   import DialogError from '$lib/components/molecules/DialogError.svelte'
-  import { createDialogCommand } from '$lib/components/organisms/editor/dialog-command.svelte'
+  import {
+    createDialogCommand,
+    splitIntro,
+  } from '$lib/components/organisms/editor/dialog-command.svelte'
   import { Button } from '$lib/components/ui/button'
   import * as Dialog from '$lib/components/ui/dialog'
   import { countBookmarks, flatten, isFolder } from '$lib/tree'
@@ -22,11 +25,11 @@
 
   const { state: command, send } = createDialogCommand(() => oncommand, () => onclose)
 
-  const introParts = $derived.by(() => $LL.dialogs.deleteIntro({
+  const introParts = $derived.by(() => splitIntro($LL.dialogs.deleteIntro({
     target: mode === 'preview'
       ? $LL.dialogs.demoWorkspaceTarget()
       : $LL.dialogs.browserBookmarksTarget(),
-  }).split('<>'))
+  })))
 
 </script>
 

@@ -3,11 +3,13 @@
   import type { BookmarkNode, Command } from '$lib/types'
   import LL from '$i18n/i18n-svelte'
   import DialogError from '$lib/components/molecules/DialogError.svelte'
+  import DialogFormFooter from '$lib/components/molecules/DialogFormFooter.svelte'
   import FolderSelect from '$lib/components/molecules/FolderSelect.svelte'
-  import { createDialogCommand } from '$lib/components/organisms/editor/dialog-command.svelte'
+  import {
+    createDialogCommand,
+    splitIntro,
+  } from '$lib/components/organisms/editor/dialog-command.svelte'
   import { destinationGroups, writableGroups } from '$lib/components/organisms/editor/dialog-spec'
-  import { Button } from '$lib/components/ui/button'
-  import * as Dialog from '$lib/components/ui/dialog'
   import { requireSnapshot } from '$lib/snapshot-context'
   import { onMount } from 'svelte'
 
@@ -59,7 +61,7 @@
     {#if isRestore}
       {$LL.dialogs.restoreIntro()}
     {:else}
-      {@const [moveBefore, moveAfter] = $LL.dialogs.moveIntro().split('<>')}
+      {@const [moveBefore, moveAfter] = splitIntro($LL.dialogs.moveIntro())}
       {moveBefore}<strong class='text-(--foreground)'>{node?.title}</strong>{moveAfter}
     {/if}
   </p>
@@ -70,18 +72,9 @@
     initialFocus={true}
   />
   <DialogError error={command.error} />
-  <Dialog.Footer>
-    <Button type='button' onclick={onclose}>{$LL.dialogs.cancel()}</Button>
-    <Button
-      variant='default'
-      type='submit'
-      disabled={command.busy || !parentId}
-    >
-      {command.busy
-        ? $LL.dialogs.saving()
-        : isRestore
-        ? $LL.dialogs.restoreHere()
-        : $LL.dialogs.moveHere()}
-    </Button>
-  </Dialog.Footer>
+  <DialogFormFooter busy={command.busy} disabled={!parentId} oncancel={onclose}>
+    {isRestore
+      ? $LL.dialogs.restoreHere()
+      : $LL.dialogs.moveHere()}
+  </DialogFormFooter>
 </form>

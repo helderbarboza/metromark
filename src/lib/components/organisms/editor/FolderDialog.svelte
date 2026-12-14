@@ -4,11 +4,13 @@
   import LL from '$i18n/i18n-svelte'
   import ColorSwatches from '$lib/components/molecules/ColorSwatches.svelte'
   import DialogError from '$lib/components/molecules/DialogError.svelte'
+  import DialogFormFooter from '$lib/components/molecules/DialogFormFooter.svelte'
   import FolderSelect from '$lib/components/molecules/FolderSelect.svelte'
-  import { createDialogCommand } from '$lib/components/organisms/editor/dialog-command.svelte'
+  import {
+    createDialogCommand,
+    pickedColor,
+  } from '$lib/components/organisms/editor/dialog-command.svelte'
   import { writableGroups } from '$lib/components/organisms/editor/dialog-spec'
-  import { Button } from '$lib/components/ui/button'
-  import * as Dialog from '$lib/components/ui/dialog'
   import * as Field from '$lib/components/ui/field'
   import { Input } from '$lib/components/ui/input'
   import { requireSnapshot } from '$lib/snapshot-context'
@@ -60,13 +62,7 @@
         return send({ type: 'node.update', id: node.id, title: name })
       return
     }
-    const color: { colorIndex?: number, color?: string } = {}
-    if (colorPicked) {
-      if (customColor)
-        color.color = customColor
-      else
-        color.colorIndex = colorIndex
-    }
+    const color = pickedColor(colorPicked, colorIndex, customColor)
     return send({
       type: 'folder.create',
       parentId,
@@ -108,18 +104,9 @@
     />
   {/if}
   <DialogError error={command.error} />
-  <Dialog.Footer>
-    <Button type='button' onclick={onclose}>{$LL.dialogs.cancel()}</Button>
-    <Button
-      variant='default'
-      type='submit'
-      disabled={command.busy || (!isRename && !parentId)}
-    >
-      {command.busy
-        ? $LL.dialogs.saving()
-        : isRename
-        ? $LL.dialogs.saveChanges()
-        : $LL.dialogs.createGroup()}
-    </Button>
-  </Dialog.Footer>
+  <DialogFormFooter busy={command.busy} disabled={!isRename && !parentId} oncancel={onclose}>
+    {isRename
+      ? $LL.dialogs.saveChanges()
+      : $LL.dialogs.createGroup()}
+  </DialogFormFooter>
 </form>
