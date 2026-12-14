@@ -247,6 +247,7 @@ test('cross-tab updates, search, persistent Paper theme and small-window access'
     position: { x: 25, y: 20 },
   })
   await page.getByRole('menuitem', { name: 'Appearance & settings', exact: true }).click()
+  await page.getByRole('tab', { name: 'Appearance', exact: true }).click()
   await page.getByRole('radio', { name: 'Dark', exact: true }).click()
   await page.getByRole('button', { name: 'Themes', exact: true }).press('Enter')
   await page.getByRole('button', { name: 'Catppuccin Mocha', exact: true }).click()
@@ -370,6 +371,7 @@ test('theme accent foreground contrast adapts to mode and theme', async ({ page 
     position: { x: 25, y: 20 },
   })
   await page.getByRole('menuitem', { name: 'Appearance & settings', exact: true }).click()
+  await page.getByRole('tab', { name: 'Appearance', exact: true }).click()
   await page.getByRole('radio', { name: 'Dark', exact: true }).click()
   await page.keyboard.press('Escape')
 
@@ -383,6 +385,7 @@ test('theme accent foreground contrast adapts to mode and theme', async ({ page 
     position: { x: 25, y: 20 },
   })
   await page.getByRole('menuitem', { name: 'Appearance & settings', exact: true }).click()
+  await page.getByRole('tab', { name: 'Appearance', exact: true }).click()
   await page.getByRole('radio', { name: 'Light', exact: true }).click()
   await page.keyboard.press('Escape')
 
@@ -396,6 +399,7 @@ test('theme accent foreground contrast adapts to mode and theme', async ({ page 
     position: { x: 25, y: 20 },
   })
   await page.getByRole('menuitem', { name: 'Appearance & settings', exact: true }).click()
+  await page.getByRole('tab', { name: 'Appearance', exact: true }).click()
   await page.getByRole('button', { name: 'Themes', exact: true }).press('Enter')
   await page.getByRole('button', { name: 'One Light', exact: true }).click()
   await page.keyboard.press('Escape')
@@ -716,7 +720,7 @@ test('image tile background clips the live background to tile shapes', async ({ 
   await expect(link(page, 'Steam')).toBeVisible()
 
   const layer = page.getByTestId('page-background')
-  await expect(layer).toHaveCSS('filter', 'brightness(0.76)')
+  await expect(layer).toHaveCSS('filter', 'none')
   await expect.poll(async () => layer.evaluate(element =>
     getComputedStyle(element).clipPath.startsWith('path('))).toBe(true)
   await expect(layer.locator('img[aria-hidden="true"]')).toHaveCount(1)
@@ -755,7 +759,7 @@ test('shader tile background clips the live canvas to tile shapes', async ({ pag
 
   const layer = page.getByTestId('page-background')
   const canvas = layer.locator('canvas')
-  await expect(layer).toHaveCSS('filter', 'brightness(0.76)')
+  await expect(layer).toHaveCSS('filter', 'none')
   await expect(canvas).toHaveCount(1)
   await expect.poll(async () => layer.evaluate(element =>
     getComputedStyle(element).clipPath.startsWith('path('))).toBe(true)
@@ -922,6 +926,7 @@ test('background tab shares display values and links to Advanced performance', a
   await dialog.getByRole('button', { name: 'Manage', exact: true }).click()
   await expect(dialog.getByRole('tab', { name: 'Advanced', exact: true }))
     .toHaveAttribute('aria-selected', 'true')
+  await dialog.getByRole('button', { name: 'Shader options', exact: true }).click()
   await expect(dialog.getByText('Performance priority', { exact: true })).toBeVisible()
   await expect(dialog.getByRole('button', { name: 'Run benchmark', exact: true })).toBeHidden()
 })
