@@ -47,7 +47,7 @@ Testing quirks:
 - `npm run test:stories` runs Storybook 10 in browser mode (chromium, `--no-sandbox`). It starts Storybook itself and needs Playwright browsers installed (`npx playwright install chromium`).
 - `npm run test:e2e` auto-starts the vite preview on port 5173 (or reuses a running one) and targets `http://127.0.0.1:5173`.
 - Vitest runs serially (`maxWorkers: 1`, `fileParallelism: false`).
-- There is no CI. Run `npm run check`, `npm run lint` and `npm test` yourself and report only the checks that actually passed.
+- CI (`.github/workflows/ci.yml`) runs on push and pull_request: `npm run check`, `npm run lint`, `npm run knip`, `npm test`, `npm run test:stories`, and `npm run build`. It does not run `npm run test:e2e`. Run the full gate yourself locally and report only the checks that actually passed.
 
 ## Architecture
 
