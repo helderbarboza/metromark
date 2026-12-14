@@ -36,7 +36,7 @@
   } from '$lib/menus'
   import { loadRootFilter, resetRootFilter, saveRootFilter } from '$lib/root-filter'
   import { SettingsDebouncer } from '$lib/settings-debounce'
-  import { SmoothScroller } from '$lib/smooth-scroll.svelte'
+  import { scrollGroupIntoView, SmoothScroller } from '$lib/smooth-scroll.svelte'
   import { setSnapshot } from '$lib/snapshot-context'
   import { resetThemePreferences } from '$lib/theme-picker'
   import {
@@ -396,10 +396,7 @@
       if (!element || !scroller)
         return
       smoothScroll.cancelSmoothScroll()
-      scroller.scrollTo({
-        left: Math.max(0, element.offsetLeft - 68),
-        behavior: snapshot?.settings.reducedMotion ? 'instant' : 'smooth',
-      })
+      scrollGroupIntoView(scroller, element, snapshot?.settings.reducedMotion ?? false)
       flashGroup = id
       clearTimeout(flashTimer)
       flashTimer = setTimeout(() => (flashGroup = null), 1000)

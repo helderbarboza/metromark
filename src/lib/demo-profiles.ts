@@ -4,14 +4,14 @@
 // screenshots render the same on any machine without remote assets.
 // Hex values are not used here; themes and shaders are referenced by id.
 import type { Settings } from '$lib/config'
+import type { DemoProfileId } from '$lib/demo-profile-ids'
 import type { ThemeName } from '$lib/themes'
 import type { AppData, BookmarkNode, Layout, TileSize } from '$lib/types'
 import { APPEARANCE_DEFAULTS, SETTINGS_DEFAULTS } from '$lib/config'
 import { emptyData } from '$lib/coordinator'
+import { folder, item, link } from '$lib/demo-nodes'
+import { DEMO_PROFILE_IDS } from '$lib/demo-profile-ids'
 
-const link = (id: string, title: string, url: string): BookmarkNode => ({ id, title, url })
-const folder = (id: string, title: string, children: BookmarkNode[], folderType?: string): BookmarkNode => ({ id, title, children, folderType })
-const item = (i: string, x: number, y: number, w: number, h: number) => ({ i, x, y, w, h })
 function shader(shaderId: string): Settings['background'] {
   return {
     type: 'shader',
@@ -25,9 +25,6 @@ function shader(shaderId: string): Settings['background'] {
     auto: true,
   }
 }
-
-const DEMO_PROFILE_IDS = ['gamer', 'traveler', 'home-cook'] as const
-export type DemoProfileId = (typeof DEMO_PROFILE_IDS)[number]
 
 export interface DemoProfile {
   id: DemoProfileId

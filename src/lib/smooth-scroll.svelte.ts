@@ -6,6 +6,16 @@
  * that a user wheel scroll dismisses an open context menu while incidental
  * programmatic scrolls do not.
  */
+/** Scroll a group element into view, leaving a 68px margin on the left. */
+export function scrollGroupIntoView(scroller: HTMLElement, element: HTMLElement, reducedMotion: boolean): void {
+  scroller.scrollTo({
+    left: Math.max(0, element.offsetLeft - 68),
+    behavior: reducedMotion
+      ? 'instant'
+      : 'smooth',
+  })
+}
+
 export class SmoothScroller {
   canScroll = $state(false)
   scrollProgress = $state(0)
@@ -169,13 +179,7 @@ export class SmoothScroller {
       = scroller?.querySelectorAll<HTMLElement>('[data-testid="metro-group"]')[index]
     if (element !== undefined && scroller !== null)
       this.cancelSmoothScroll()
-    if (element !== undefined && scroller !== null) {
-      scroller.scrollTo({
-        left: Math.max(0, element.offsetLeft - 68),
-        behavior: this.#isReducedMotion()
-? 'instant'
-: 'smooth',
-      })
-    }
+    if (element !== undefined && scroller !== null)
+      scrollGroupIntoView(scroller, element, this.#isReducedMotion())
   }
 }

@@ -1,9 +1,8 @@
 import type { AppData, BookmarkNode, Layout } from '$lib/types'
 import { SETTINGS_DEFAULTS } from '$lib/config'
 import { emptyData } from '$lib/coordinator'
+import { folder, item, link } from '$lib/demo-nodes'
 
-const link = (id: string, title: string, url: string): BookmarkNode => ({ id, title, url })
-const folder = (id: string, title: string, children: BookmarkNode[], folderType?: string): BookmarkNode => ({ id, title, children, folderType })
 export function demoTree(): BookmarkNode[] {
   return [
     folder('root', '', [
@@ -47,7 +46,6 @@ export function demoTree(): BookmarkNode[] {
     ]),
   ]
 }
-const item = (i: string, x: number, y: number, w: number, h: number) => ({ i, x, y, w, h })
 export function demoData(): AppData {
   const layouts: Record<string, Layout> = {
     bar: [
