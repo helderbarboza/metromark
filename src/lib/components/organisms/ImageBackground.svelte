@@ -67,6 +67,11 @@
     }
   })
 
+  function reportError(): void {
+    failed = true
+    onerror?.()
+  }
+
   // Resolve IndexedDB-backed media to an object URL; revoke it on change/unmount.
   $effect(() => {
     const current = srcKey
@@ -81,8 +86,7 @@
         if (revoked)
           return
         if (!blob) {
-          failed = true
-          onerror?.()
+          reportError()
           return
         }
         objectUrl = URL.createObjectURL(blob)
@@ -91,8 +95,7 @@
       .catch(() => {
         if (revoked)
           return
-        failed = true
-        onerror?.()
+        reportError()
       })
     return () => {
       revoked = true
@@ -107,27 +110,21 @@
     ? mediaUrl
     : (src || null))
 
-  // object-fit values match the schema one-to-one; `fill` stretches.
-  const objectFit = $derived(fit)
   const parallaxActive = $derived(parallax && !reducedMotion && src !== '' && !failed)
-  /**
-   * Unitless layer scale, exposed to the layer as `--parallax-zoom`. The layer
-   * is sized in percent of the container, so the parallax stays proportional
-   * at any size and needs no measurement.
-   */
-  const zoom = $derived(parallaxZoom)
   /**
    * Offset as a percentage of the layer's own width: `translateX` percentages
    * resolve against the layer itself. (0.5 - p) keeps the direction picked for
-   * the inverted mapping: rest is shifted positive, full scroll negative.
+   * the inverted mapping: rest is shifted positive, full scroll negative. The
+   * layer is sized in percent of the container via `--parallax-zoom`, so the
+   * parallax stays proportional at any size and needs no measurement.
    */
-  const shift = $derived((0.5 - scrollProgress) * ((zoom - 1) / zoom) * 100)
+  const shift = $derived((0.5 - scrollProgress) * ((parallaxZoom - 1) / parallaxZoom) * 100)
 </script>
 
 <div
   class='pointer-events-none absolute inset-0 -z-1'
   style:background={color}
-  style:--parallax-zoom={zoom}
+  style:--parallax-zoom={parallaxZoom}
   aria-hidden='true'
 >
   {#if displaySrc && !failed}
@@ -148,15 +145,12 @@
           `
           : 'inset-x-0 size-full',
       ]}
-      style:object-fit={objectFit}
+      style:object-fit={fit}
       style:opacity={opacity}
       style:transform={parallaxActive
         ? `translate3d(${shift}%, 0, 0)`
         : undefined}
-      onerror={() => {
-        failed = true
-        onerror?.()
-      }}
+      onerror={reportError}
     />
   {/if}
 </div>
