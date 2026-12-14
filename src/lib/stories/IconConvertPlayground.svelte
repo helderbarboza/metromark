@@ -1,26 +1,17 @@
 <script lang='ts'>
-  import type { IconShape } from '$lib/icon-convert'
   import { cssColorToArgb, processIconImage } from '$lib/icon-convert'
 
   interface Props {
     previewSize?: number
     tint?: string
-    filled?: boolean
-    bg?: string
-    iconShape?: IconShape
     preserveTransparency?: boolean
-    clipGlyphToShape?: boolean
     src?: string
   }
 
   const {
     previewSize = 64,
     tint = '#ff0000',
-    filled = true,
-    bg = '#ffffff',
-    iconShape = -1,
     preserveTransparency = false,
-    clipGlyphToShape = false,
     src = '/icons/128.png',
   }: Props = $props()
 
@@ -39,12 +30,7 @@
     try {
       const result = await processIconImage(img, {
         tintArgb: cssColorToArgb(tint),
-        bgArgb: cssColorToArgb(bg),
-        filled,
-        iconShapeId: iconShape,
-        clipGlyphToShape,
         preserveTransparency,
-        output: 'dataURL',
       })
       if (current !== runId)
         return
@@ -78,11 +64,7 @@
   $effect(() => {
     const signature = [
       tint,
-      filled,
-      bg,
-      iconShape,
       preserveTransparency,
-      clipGlyphToShape,
       src,
     ].join('|')
 

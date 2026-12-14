@@ -1,4 +1,7 @@
-export type IconShape = 0 | 1 | 2 | -1
+// Silhouette icon conversion: an arbitrary icon image becomes a flat tinted
+// silhouette PNG data URL (used by the favicon cache). Production is
+// silhouette-only — there are no filled-tile, shape-clipping, or canvas/blob
+// outputs.
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -6,7 +9,6 @@ export type IconShape = 0 | 1 | 2 | -1
 
 /** Alpha below this counts as transparent for range detection. */
 export const ALPHA_CUTOFF = 64
-export const FILLED_GLYPH_SCALE = 0.55
 export const LUM_CUTOUT_PERCENTILE = 0.7
 
 // ---------------------------------------------------------------------------
@@ -21,25 +23,15 @@ export type IconImageSource
     | HTMLCanvasElement
     | ImageBitmap
 
-type IconOutputKind = 'canvas' | 'dataURL' | 'blob'
-
 export interface ProcessIconOptions {
   /** 0xAARRGGBB tint color. */
   tintArgb: number
-  /** 0xAARRGGBB background color (needed if filled=true). */
-  bgArgb?: number
-  /** -1 = no clip, 2 = square/no clip, 0 = circle, 1 = rounded rect. */
-  iconShapeId?: IconShape
-  /** Silhouette (false) vs filled tile (true). */
-  filled?: boolean
-  clipGlyphToShape?: boolean
   /**
    * Transparency handling for near-transparent source pixels (alpha < 64).
    * false (default): force them to opaque tint (flat tile look).
    * true: keep them transparent so the glyph crops to its real shape.
    */
   preserveTransparency?: boolean
-  output?: IconOutputKind
 }
 
 type DrawableImage
@@ -54,30 +46,14 @@ type DrawableImage
  * - string (URL or data URL)
  * - an already-loaded `<img>`, `<canvas>`, or ImageBitmap
  */
-export async function processIconImage(
-  imageSource: IconImageSource,
-  options: ProcessIconOptions & { output?: 'canvas' },
-): Promise<HTMLCanvasElement>
-export async function processIconImage(
-  imageSource: IconImageSource,
-  options: ProcessIconOptions & { output: 'dataURL' },
-): Promise<string>
-export async function processIconImage(
-  imageSource: IconImageSource,
-  options: ProcessIconOptions & { output: 'blob' },
-): Promise<Blob | null>
+/** Convert an icon image to a tinted silhouette PNG data URL. */
 export async function processIconImage(
   imageSource: IconImageSource,
   options: ProcessIconOptions,
-): Promise<HTMLCanvasElement | string | Blob | null> {
+): Promise<string> {
   const {
     tintArgb,
-    bgArgb = 0xFF000000,
-    iconShapeId = -1,
-    filled = false,
-    clipGlyphToShape = false,
     preserveTransparency = false,
-    output = 'canvas',
   } = options
 
   // 1. Normalize input into a drawable element
@@ -90,29 +66,9 @@ export async function processIconImage(
   const srcCanvas = createCanvas(width, height)
   get2dContext(srcCanvas).drawImage(drawable, 0, 0, width, height)
 
-  // 4. Run the pipeline
-  const resultCanvas = renderType3LuminanceSilhouette(
-    srcCanvas,
-    tintArgb,
-    bgArgb,
-    iconShapeId,
-    filled,
-    clipGlyphToShape,
-    preserveTransparency,
-  )
-
-  // 5. Return in whatever shape the caller needs
-  switch (output) {
-    case 'dataURL':
-      return resultCanvas.toDataURL('image/png')
-    case 'blob':
-      return new Promise<Blob | null>(resolve =>
-        resultCanvas.toBlob(resolve, 'image/png'),
-      )
-    case 'canvas':
-    default:
-      return resultCanvas
-  }
+  // 4. Run the silhouette pipeline and return it as a PNG data URL.
+  const resultCanvas = renderLuminanceSilhouette(srcCanvas, tintArgb, preserveTransparency)
+  return resultCanvas.toDataURL('image/png')
 }
 
 /** Normalizes any supported input into a drawable (Image/Canvas/ImageBitmap). */
@@ -181,31 +137,6 @@ function getDrawableSize(drawable: DrawableImage): { width: number, height: numb
     return { width: drawable.width, height: drawable.height }
   }
   throw new Error('Unsupported drawable type for size extraction.')
-}
-
-// ---------------------------------------------------------------------------
-// renderType3LuminanceSilhouette — internal entry point for the type-3 pipeline
-// ---------------------------------------------------------------------------
-function renderType3LuminanceSilhouette(
-  src: HTMLCanvasElement,
-  tintArgb: number,
-  bgArgb: number,
-  iconShapeId: IconShape,
-  filled: boolean,
-  clipGlyphToShape = false,
-  preserveTransparency = false,
-): HTMLCanvasElement {
-  if (filled) {
-    const rawSil = renderLuminanceSilhouette(src, tintArgb, preserveTransparency)
-    const sil = clipGlyphToShape
-      ? clipCanvasToIconShape(rawSil, iconShapeId)
-      : rawSil
-    return invertToFilledTile(sil, tintArgb, bgArgb, iconShapeId)
-  }
-  else {
-    const sil = renderLuminanceSilhouette(src, tintArgb, preserveTransparency)
-    return clipCanvasToIconShape(sil, iconShapeId)
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -290,78 +221,6 @@ function renderLuminanceSilhouette(
   return out
 }
 
-function clipCanvasToIconShape(
-  canvas: HTMLCanvasElement,
-  iconShapeId: IconShape,
-): HTMLCanvasElement {
-  // -1 and 2 mean "no clip".
-  if (iconShapeId === -1 || iconShapeId === 2)
-    return canvas
-  const width = canvas.width
-  const height = canvas.height
-  const out = createCanvas(width, height)
-  const ctx = get2dContext(out)
-  ctx.save()
-  tracePathForShape(ctx, iconShapeId, width, height)
-  ctx.clip()
-  ctx.drawImage(canvas, 0, 0)
-  ctx.restore()
-  return out
-}
-
-// ---------------------------------------------------------------------------
-// invertToFilledTile
-//   Fills the whole tile with the tint color, then stamps the (inverted,
-//   bg-colored) glyph silhouette into the center, finally clips to shape.
-//   Output preserves the source dimensions.
-// ---------------------------------------------------------------------------
-function invertToFilledTile(
-  silhouetteCanvas: HTMLCanvasElement,
-  tintArgb: number,
-  bgArgb: number,
-  iconShapeId: IconShape,
-): HTMLCanvasElement {
-  const width = silhouetteCanvas.width
-  const height = silhouetteCanvas.height
-
-  // Scale glyph proportionally to fit within glyphSize box based on shorter side
-  const glyphSize = Math.max(1, Math.floor(Math.min(width, height) * FILLED_GLYPH_SCALE))
-  const scale = glyphSize / Math.max(width, height)
-  const glyphWidth = Math.max(1, Math.round(width * scale))
-  const glyphHeight = Math.max(1, Math.round(height * scale))
-
-  const glyph = scaleCanvas(silhouetteCanvas, glyphWidth, glyphHeight)
-
-  const tile = createCanvas(width, height)
-  const ctx = get2dContext(tile)
-
-  // drawColor(tintArgb)
-  ctx.fillStyle = colorToCss(tintArgb)
-  ctx.fillRect(0, 0, width, height)
-
-  const left = (width - glyphWidth) / 2
-  const top = (height - glyphHeight) / 2
-
-  // PorterDuffColorFilter(bgArgb, SRC_IN) applied to the glyph before compositing
-  const recoloredGlyph = applyColorSrcIn(glyph, bgArgb)
-  ctx.drawImage(recoloredGlyph, left, top)
-
-  return clipCanvasToIconShape(tile, iconShapeId)
-}
-
-function scaleCanvas(
-  src: HTMLCanvasElement,
-  w: number,
-  h: number,
-): HTMLCanvasElement {
-  const out = createCanvas(w, h)
-  const ctx = get2dContext(out)
-  ctx.imageSmoothingEnabled = true
-  ctx.imageSmoothingQuality = 'high'
-  ctx.drawImage(src, 0, 0, w, h)
-  return out
-}
-
 // ---------------------------------------------------------------------------
 // Color helpers (Android packs colors as 0xAARRGGBB ints)
 // ---------------------------------------------------------------------------
@@ -434,84 +293,6 @@ export function cssColorToArgb(css: string): number {
   )
 }
 
-// ---------------------------------------------------------------------------
-// Shape clipping keyed by `iconShapeId`: 0 = circle, 1 = squircle-ish
-// rounded rect, 2 = square (no-op via the early return in
-// `clipCanvasToIconShape`), -1 = no clip.
-// ---------------------------------------------------------------------------
-function tracePathForShape(
-  ctx: CanvasRenderingContext2D,
-  shapeId: 0 | 1,
-  width: number,
-  height: number,
-): void {
-  ctx.beginPath()
-  switch (shapeId) {
-    case 0: { // circle
-      const radius = Math.min(width, height) / 2
-      ctx.arc(width / 2, height / 2, radius, 0, Math.PI * 2)
-      break
-    }
-    case 1: {
-      // squircle-ish (rounded rect approximation)
-      const r = Math.min(width, height) * 0.3
-      roundedRectPath(ctx, 0, 0, width, height, r)
-      break
-    }
-  }
-  ctx.closePath()
-}
-
 export function colorToCss(argbInt: number): string {
   return `rgba(${redOf(argbInt)},${greenOf(argbInt)},${blueOf(argbInt)},${alphaOf(argbInt) / 255})`
-}
-
-// ---------------------------------------------------------------------------
-// applyColorSrcIn — emulates Android PorterDuff.Mode.SRC_IN
-//   Replaces every non-transparent pixel's RGB with `colorArgb`'s RGB,
-//   scaling the result alpha by both the mask color's alpha and the
-//   source pixel's own alpha (matches SRC_IN semantics).
-// ---------------------------------------------------------------------------
-function applyColorSrcIn(
-  canvas: HTMLCanvasElement,
-  colorArgb: number,
-): HTMLCanvasElement {
-  const w = canvas.width
-  const h = canvas.height
-  const ctx = get2dContext(canvas)
-  const imgData = ctx.getImageData(0, 0, w, h)
-  const data = imgData.data
-  const r = redOf(colorArgb)
-  const g = greenOf(colorArgb)
-  const b = blueOf(colorArgb)
-  const a = alphaOf(colorArgb)
-
-  for (let i = 0; i < data.length; i += 4) {
-    const srcAlpha = data[i + 3]
-    if (srcAlpha === 0)
-      continue
-    data[i] = r
-    data[i + 1] = g
-    data[i + 2] = b
-    data[i + 3] = Math.round((a / 255) * srcAlpha)
-  }
-
-  const out = createCanvas(w, h)
-  get2dContext(out).putImageData(imgData, 0, 0)
-  return out
-}
-
-function roundedRectPath(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number,
-): void {
-  ctx.moveTo(x + r, y)
-  ctx.arcTo(x + w, y, x + w, y + h, r)
-  ctx.arcTo(x + w, y + h, x, y + h, r)
-  ctx.arcTo(x, y + h, x, y, r)
-  ctx.arcTo(x, y, x + w, y, r)
 }

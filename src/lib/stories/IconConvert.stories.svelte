@@ -13,11 +13,7 @@
     args: {
       previewSize: 64,
       tint: '#ff0000',
-      filled: true,
-      bg: '#ffffff',
-      iconShape: -1,
       preserveTransparency: false,
-      clipGlyphToShape: false,
       src: '/icons/128.png',
     },
     argTypes: {
@@ -30,14 +26,7 @@
         },
       },
       tint: { control: 'color' },
-      filled: { control: 'boolean' },
-      bg: { control: 'color' },
-      iconShape: {
-        control: 'radio',
-        options: [-1, 0, 1, 2],
-      },
       preserveTransparency: { control: 'boolean' },
-      clipGlyphToShape: { control: 'boolean' },
       src: { control: 'text' },
     },
   })
@@ -51,14 +40,6 @@
   }}
 />
 <Story
-  name='Outline variant'
-  args={{ filled: false }}
-/>
-<Story
-  name='Circle clip'
-  args={{ iconShape: 0 }}
-/>
-<Story
-  name='Rounded rect'
-  args={{ iconShape: 1 }}
+  name='Preserve transparency'
+  args={{ preserveTransparency: true }}
 />

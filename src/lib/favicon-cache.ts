@@ -98,10 +98,7 @@ export async function loadConvertedFavicon(
     // Convert at the bitmap's native decoded resolution. No cap, no resize.
     const dataUrl = await processIconImage(img, {
       tintArgb: cssColorToArgb(tint),
-      filled: false,
-      iconShapeId: -1,
       preserveTransparency: true,
-      output: 'dataURL',
     })
     if (cacheKey !== undefined && fingerprint !== undefined) {
       void saveCachedGlyph({

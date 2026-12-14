@@ -4,7 +4,6 @@ import {
   blueOf,
   colorToCss,
   cssColorToArgb,
-  FILLED_GLYPH_SCALE,
   greenOf,
   LUM_CUTOUT_PERCENTILE,
   redOf,
@@ -15,7 +14,6 @@ describe('icon-convert constants', () => {
   it('keeps the luminance cutout contract', () => {
     expect(ALPHA_CUTOFF).toBe(64)
     expect(LUM_CUTOUT_PERCENTILE).toBeCloseTo(0.7, 5)
-    expect(FILLED_GLYPH_SCALE).toBeCloseTo(0.55, 5)
   })
 })
 
