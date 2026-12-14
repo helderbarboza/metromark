@@ -27,112 +27,137 @@ function isManaged(node: BookmarkNode, nodes: Map<string, BookmarkNode>): boolea
   }
   return false
 }
-function isContainer(node: BookmarkNode, tree: BookmarkNode[]): boolean {
-  return Boolean(node.folderType) || tree.some(root => root.id === node.parentId)
+function isRootChild(node: BookmarkNode, rootIds: ReadonlySet<string>): boolean {
+  return Boolean(node.folderType) || rootIds.has(node.parentId ?? '')
 }
-export function canModify(node: BookmarkNode, tree: BookmarkNode[]): boolean {
-  return Boolean(node.parentId) && !isContainer(node, tree) && !isManaged(node, indexTree(tree))
+function canModifyWithNodeIndex(node: BookmarkNode, rootIds: ReadonlySet<string>, nodes: Map<string, BookmarkNode>): boolean {
+  return Boolean(node.parentId) && !isRootChild(node, rootIds) && !isManaged(node, nodes)
 }
-export function canAddTo(node: BookmarkNode, tree: BookmarkNode[]): boolean {
-  return isFolder(node) && Boolean(node.parentId) && !isManaged(node, indexTree(tree))
+export function canModify(node: BookmarkNode, tree: BookmarkNode[], nodes: Map<string, BookmarkNode> = indexTree(tree)): boolean {
+  return canModifyWithNodeIndex(node, new Set(tree.map(root => root.id)), nodes)
 }
+export function canAddTo(node: BookmarkNode, tree: BookmarkNode[], nodes: Map<string, BookmarkNode> = indexTree(tree)): boolean {
+  return isFolder(node) && Boolean(node.parentId) && !isManaged(node, nodes)
+}
+
+interface FolderDraft {
+  node: BookmarkNode
+  path: string[]
+  rootId: string
+  layoutable: BookmarkNode[]
+  layout: ReturnType<typeof reconcileLayout>
+  ordered: BookmarkNode[]
+}
+
 export function projectGroups(snapshot: Snapshot): GroupView[] {
   const nodes = indexTree(snapshot.tree)
+  const rootIds = new Set(snapshot.tree.map(root => root.id))
   const rows = rowsForGridView(snapshot.settings?.gridView)
+
   // Phase 1: lay out every folder group. Layout order is shared with the
   // folder tile preview, so all layouts must exist before tiles are built.
-  interface Draft {
-    node: BookmarkNode
-    path: string[]
-    rootId: string
-    layoutable: BookmarkNode[]
-    layout: ReturnType<typeof reconcileLayout>
-  }
-  const drafts: Draft[] = []
-  const walk = (node: BookmarkNode, path: string[], rootId: string) => {
-    if (!isFolder(node))
-      return
-    const currentPath = [...path, node.title || 'Untitled folder']
-    const layoutable = (node.children ?? []).filter(isLayoutable)
-    drafts.push({
-      node,
-      path: currentPath,
-      rootId,
-      layoutable,
-      layout: reconcileLayout(layoutable, snapshot.layouts[node.id], snapshot.appearance, rows),
-    })
-    for (const child of node.children ?? []) {
-      if (isFolder(child))
-        walk(child, currentPath, rootId)
+  function collectFolderDrafts(): FolderDraft[] {
+    const drafts: FolderDraft[] = []
+    const walk = (node: BookmarkNode, path: string[], rootId: string): void => {
+      if (!isFolder(node))
+        return
+      const currentPath = [...path, node.title || 'Untitled folder']
+      const layoutable = (node.children ?? []).filter(isLayoutable)
+      const layout = reconcileLayout(layoutable, snapshot.layouts[node.id], snapshot.appearance, rows)
+      drafts.push({
+        node,
+        path: currentPath,
+        rootId,
+        layoutable,
+        layout,
+        ordered: orderByLayout(layoutable, layout),
+      })
+      for (const child of node.children ?? []) {
+        if (isFolder(child))
+          walk(child, currentPath, rootId)
+      }
     }
-  }
-  for (const root of snapshot.tree) {
-    for (const container of root.children ?? []) {
-      if (isFolder(container))
-        walk(container, [], container.id)
+    for (const root of snapshot.tree) {
+      for (const container of root.children ?? []) {
+        if (isFolder(container))
+          walk(container, [], container.id)
+      }
     }
+    return drafts
   }
+
+  const drafts = collectFolderDrafts()
   const draftsById = new Map(drafts.map(draft => [draft.node.id, draft]))
+
   // Phase 2: build groups. Folder children become folder tiles whose preview
   // reads from the folder's own draft layout.
-  const result: GroupView[] = []
-  const buildTiles = (draft: Draft): Record<string, GroupView['tiles'][string]> => Object.fromEntries(draft.layoutable.map((child): [string, GroupView['tiles'][string]] => {
-    const item = draft.layout.find(entry => entry.i === child.id)
-    if (isFolder(child)) {
-      const tile = tileForFolder(child, snapshot.appearance[child.id])
+  function buildFolderTiles(draft: FolderDraft): Record<string, GroupView['tiles'][string]> {
+    const layoutById = new Map(draft.layout.map(entry => [entry.i, entry]))
+    return Object.fromEntries(draft.layoutable.map((child): [string, GroupView['tiles'][string]] => {
+      const item = layoutById.get(child.id)
+      if (isFolder(child)) {
+        const tile = tileForFolder(child, snapshot.appearance[child.id])
+        tile.writable = !isManaged(child, nodes)
+        tile.size = item
+          ? sizeOf(item)
+          : tile.size
+        const childDraft = draftsById.get(child.id)
+        const ordered = childDraft
+          ? childDraft.ordered
+          : []
+        tile.preview = ordered.slice(0, FOLDER_PREVIEW[tile.size]).map(node => toPreviewCell(node, snapshot.appearance))
+        return [child.id, tile]
+      }
+      const tile = tileFor(child, snapshot.appearance[child.id])
       tile.writable = !isManaged(child, nodes)
       tile.size = item
         ? sizeOf(item)
         : tile.size
-      const childDraft = draftsById.get(child.id)
-      const ordered = childDraft
-        ? orderByLayout(childDraft.layoutable, childDraft.layout)
-        : []
-      tile.preview = ordered.slice(0, FOLDER_PREVIEW[tile.size]).map(node => toPreviewCell(node, snapshot.appearance))
       return [child.id, tile]
-    }
-    const tile = tileFor(child, snapshot.appearance[child.id])
-    tile.writable = !isManaged(child, nodes)
-    tile.size = item
-      ? sizeOf(item)
-      : tile.size
-    return [child.id, tile]
-  }))
-  for (const draft of drafts) {
+    }))
+  }
+
+  function buildGroup(draft: FolderDraft): GroupView {
     const { node, path, rootId, layout } = draft
-    result.push({
+    return {
       id: node.id,
       title: node.title || 'Untitled folder',
       path,
       rootId,
-      isSystem: isContainer(node, snapshot.tree),
-      mutable: canModify(node, snapshot.tree),
+      isSystem: isRootChild(node, rootIds),
+      mutable: canModifyWithNodeIndex(node, rootIds, nodes),
       writable: !isManaged(node, nodes),
       layout,
-      tiles: buildTiles(draft),
-    })
-  }
-  for (const root of snapshot.tree) {
-    const links = (root.children ?? []).filter(isBookmark)
-    if (links.length) {
-      result.unshift(
-        {
-          id: root.id,
-          title: '',
-          path: [],
-          rootId: root.id,
-          isSystem: true,
-          mutable: false,
-          writable: false,
-          layout: reconcileLayout(links, snapshot.layouts[root.id], snapshot.appearance, rows),
-          tiles: Object.fromEntries(links.map((node) => {
-            const tile = tileFor(node, snapshot.appearance[node.id], snapshot.tree)
-            tile.size = effectiveTileSize(tile.size, rows)
-            return [node.id, tile]
-          })),
-        },
-      )
+      tiles: buildFolderTiles(draft),
     }
+  }
+
+  function buildRootBookmarkGroup(root: BookmarkNode): GroupView | null {
+    const links = (root.children ?? []).filter(isBookmark)
+    if (!links.length)
+      return null
+    return {
+      id: root.id,
+      title: '',
+      path: [],
+      rootId: root.id,
+      isSystem: true,
+      mutable: false,
+      writable: false,
+      layout: reconcileLayout(links, snapshot.layouts[root.id], snapshot.appearance, rows),
+      tiles: Object.fromEntries(links.map((node) => {
+        const tile = tileFor(node, snapshot.appearance[node.id], snapshot.tree)
+        tile.size = effectiveTileSize(tile.size, rows)
+        return [node.id, tile]
+      })),
+    }
+  }
+
+  const result: GroupView[] = drafts.map(buildGroup)
+  for (const root of snapshot.tree) {
+    const group = buildRootBookmarkGroup(root)
+    if (group)
+      result.unshift(group)
   }
   return result
 }
