@@ -13,8 +13,10 @@
   // for uploads). `fill` stretches the frame and lets the player letterbox
   // inside it. Parallax mirrors the image background as well: the wrapper is
   // scaled by `parallaxZoom` and shifts with the horizontal scroll. A playlist
-  // address embeds the whole playlist and plays it in random order, once per
-  // mount, via the widget protocol (see YoutubeBackgroundBridge).
+  // address embeds the whole playlist via the widget protocol (see
+  // YoutubeBackgroundBridge). The starting video follows `playlistOrder`:
+  // shuffle picks at random once per mount, while sequential resumes at the
+  // persisted cursor.
 
   import type { YoutubeBackgroundSettings } from '$lib/config'
   import { BACKGROUND_DEFAULTS } from '$lib/config'
@@ -149,7 +151,7 @@
     const current = new YoutubeBackgroundBridge(el, {
       ...source,
       // Looping is implicit: there is no user-facing setting for it.
-      // Playlists loop as a whole and play in a random order.
+      // Playlists loop as a whole; the starting video follows `playlistOrder`.
       loopMode: 'native',
       // Read reducedMotion here so a preference change rebuilds the embed.
       // Read paused untracked so a runtime toggle stays a player command.

@@ -85,7 +85,7 @@ Stories stay in `src/lib/stories/`. Story `title` matches the level directory, f
 | `organisms/editor/BackgroundSettings.svelte` | Background settings container. Owns context and the selection cache. |
 | `organisms/editor/PerformanceSettings.svelte` | Shader performance section in Advanced. |
 | `organisms/editor/background/*` | Presentational Background sections: placement, type, sources, display, playback and shader status. |
-| `organisms/editor/SettingsDrawer.svelte` | Settings drawer. |
+| `organisms/SettingsDrawer.svelte` | Settings drawer. |
 | `organisms/editor/ThemeGallery.svelte` | Theme picker gallery. |
 | `organisms/editor/*Dialog.svelte` | Appearance, Bookmark, Copy, Delete, Destination and Folder dialogs, and the settings dialog. |
 

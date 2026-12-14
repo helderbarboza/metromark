@@ -28,7 +28,7 @@
     scrollProgress?: number
     /** Enable the scroll parallax. Forced off by reduced motion. */
     parallax?: boolean
-    /** Layer scale as a percentage of the canvas size; bigger means wider layer and more travel */
+    /** Layer scale as a multiple of canvas size; bigger means wider layer and more travel */
     parallaxZoom?: ImageBackgroundSettings['parallaxZoom']
     reducedMotion?: boolean
     /** Called when the image fails to load. The layer hides itself. */

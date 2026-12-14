@@ -34,10 +34,11 @@ const CONTEXT_ATTRIBUTES: WebGLContextAttributes = {
 }
 
 /**
- * Every shader source here is GLSL ES 1.00, which a WebGL2 context still accepts
- * (a source with no `#version` directive defaults to 100), so ask for WebGL2
- * first and fall back to WebGL1 where it is unavailable. Nothing below uses
- * WebGL2-only entry points, so both paths share the same code.
+ * Shader sources default to GLSL ES 1.00, which a WebGL2 context still accepts
+ * (a source with no `#version` directive defaults to 100); definitions with
+ * `glslVersion` 300 get `#version 300 es` in `prepareSource` and need WebGL2.
+ * Ask for WebGL2 first and fall back to WebGL1 where it is unavailable.
+ * Nothing below uses WebGL2-only entry points, so both paths share the same code.
  */
 const PREFER_WEBGL2 = true
 

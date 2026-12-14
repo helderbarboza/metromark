@@ -168,8 +168,8 @@ throw new Error(getT().errors.noLongerExists())
 
 ## Security and privacy
 
-- Request only `bookmarks` and `storage` permissions, plus Chrome-only `favicon`. No scope change without approval.
-- No telemetry, accounts, remote favicon services, external font requests, or host permissions.
+- Request only `bookmarks`, `storage`, and `declarativeNetRequestWithHostAccess` permissions, plus Chrome-only `favicon` and the `https://www.youtube-nocookie.com/*` host permission. The declarativeNetRequest permission and the host permission let the background worker set the Referer header on the YouTube embed request (see `wxt.config.ts` and `src/entrypoints/background.ts`). No scope change without approval.
+- No telemetry, accounts, remote favicon services, or external font requests.
 - Treat bookmark titles and URLs as untrusted data. Never interpolate them into raw HTML, SVG, or executable code.
 - Raw SVG rendering is limited to the trusted bundled registry. Keep ESLint exemptions narrowly scoped.
 - Preserve unsupported/unsafe URLs in the native tree, but validate before launch. Do not launch executable, data, or blob URLs.

@@ -27,7 +27,7 @@ export interface Rect {
 export interface LayoutOptions {
   box: Box
   cols: number
-  /** Number of icon rows. The title bar (non-small sizes) sits directly below them. */
+  /** Number of icon rows. The title bar (non-small sizes) occupies the remaining space below them. */
   iconRows: number
   /** Gap between cells in px. Matches the previous `gap-px`. */
   gap?: number
@@ -85,7 +85,7 @@ export function layoutPlacements(placements: Placement[], opts: LayoutOptions): 
   return rects
 }
 
-/** The title bar fills the space below the icon rows. */
+/** The title bar fills the remaining box height below the icon rows, across the full box width. */
 export function titleRect(opts: LayoutOptions): Rect {
   const { box, cols, iconRows, gap = DEFAULT_GAP } = opts
   const pitch = unitSize(box.width, cols, gap) + gap

@@ -96,7 +96,7 @@ const ImageBackgroundSchema = v.object({
 
 /** User-facing settings schema with per-key defaults and docs */
 const SettingsSchema = v.object({
-  /** Tile density: 'comfortable' (68px) or 'compact' (54px) */
+  /** Tile density: 'comfortable' or 'compact' */
   density: DensitySchema,
   /** Grid view: 'classic' (8 rows) or 'dock' (2 rows anchored to the bottom) */
   gridView: GridViewSchema,

@@ -1,7 +1,6 @@
-// Helpers for the icon-conversion POC. Three icon input sources feed the same
-// converter: the browser's local favicon cache, a user-uploaded image file, or
-// a custom remote icon URL. Everything here is DOM-free so it stays unit
-// testable; canvas pixel access happens in the component.
+// Helpers for favicon-cache URLs: eligibility checks, size clamping, and
+// Manifest V3 extension favicon-cache URL building. Everything here is
+// DOM-free so it stays unit testable.
 
 declare global {
   interface Window {
