@@ -356,6 +356,114 @@ export class BookmarkCoordinator {
     return this.otherDefs()[0]?.rows ?? this.activeRows()
   }
 
+  /** Saved tile dimensions for the given rows, falling back to the default size. */
+  private tileDimensions(id: string, rows: number): [number, number] {
+    return SIZES[effectiveTileSize(this.data.appearance[id]?.size ?? APPEARANCE_DEFAULTS.size, rows)]
+  }
+
+  /** Drop the given tiles from every group of every view's layout map. */
+  private removeFromAllViews(ids: ReadonlySet<string>): void {
+    for (const def of this.viewDefs()) {
+      const map = { ...this.data[def.layoutsKey] }
+      for (const [groupId, layout] of Object.entries(map))
+        map[groupId] = layout.filter(item => !ids.has(item.i))
+      this.data[def.layoutsKey] = map
+    }
+  }
+
+  /** Reconcile one group's layout in every view after its tiles changed size. */
+  private reconcileGroupInAllViews(parentId: string, children: BookmarkNode[]): void {
+    for (const def of this.viewDefs()) {
+      this.data[def.layoutsKey][parentId] = reconcileLayout(
+        children,
+        this.data[def.layoutsKey][parentId],
+        this.data.appearance,
+        def.rows,
+      )
+    }
+  }
+
+  /**
+   * Mirror a Move-to-folder relocation into the inactive view. The moved tile
+   * drops out of the old group and lands at the next free slot in the new one;
+   * other groups keep their entries and self-heal on projection.
+   */
+  private mirrorMovedTileInInactiveView(nodeId: string, sourceId: string, destinationId: string): void {
+    const other = this.inactiveKey()
+    const otherRows = this.inactiveRows()
+    const otherMap = this.data[other]
+    const otherSource = (otherMap[sourceId] ?? []).filter(item => item.i !== nodeId)
+    const otherDest = (otherMap[destinationId] ?? []).filter(item => item.i !== nodeId)
+    const [w, h] = this.tileDimensions(nodeId, otherRows)
+    this.data[other] = {
+      ...otherMap,
+      [sourceId]: otherSource,
+      [destinationId]: [
+        ...otherDest,
+        freePosition(otherDest, { i: nodeId, x: 0, y: 0, w, h }, otherRows),
+      ],
+    }
+  }
+
+  /**
+   * Mirror a drag relocation into the inactive view: remove the tile from
+   * every group there, then drop it at the destination's next free slot. Its
+   * active-view coordinates cannot be reused in the other view.
+   */
+  private mirrorDraggedTileInInactiveView(nodeId: string, destinationId: string): void {
+    const other = this.inactiveKey()
+    const otherRows = this.inactiveRows()
+    const otherMap = { ...this.data[other] }
+    for (const [groupId, layout] of Object.entries(otherMap))
+      otherMap[groupId] = layout.filter(item => item.i !== nodeId)
+    const [w, h] = this.tileDimensions(nodeId, otherRows)
+    const dest = otherMap[destinationId] ?? []
+    otherMap[destinationId] = [
+      ...dest,
+      freePosition(dest, { i: nodeId, x: 0, y: 0, w, h }, otherRows),
+    ]
+    this.data[other] = otherMap
+  }
+
+  /** Remap restored folder ids in both view maps. Legacy records without a Dock map restore as empty. */
+  private remapRestoredIds(
+    map: Record<string, string>,
+    layouts: Record<string, Layout>,
+    dockLayouts: Record<string, Layout> | undefined,
+  ): void {
+    for (const def of this.viewDefs()) {
+      const backupMap = def.layoutsKey === 'layouts'
+        ? layouts
+        : dockLayouts
+      for (const [oldId, layout] of Object.entries(backupMap ?? {})) {
+        if (map[oldId]) {
+          this.data[def.layoutsKey][map[oldId]] = layout.filter(item => map[item.i]).map(item => ({ ...item, i: map[item.i] }))
+        }
+      }
+    }
+  }
+
+  /**
+   * Put a restored tile back at its backed-up position in every view where
+   * the position fits that view's rows. A stale-view position that does not
+   * fit leaves the map unchanged; reconcileLayout re-places it on next read.
+   */
+  private restorePositionAcrossViews(position: Layout[number], newId: string, target: string): void {
+    for (const def of this.viewDefs()) {
+      const key = def.layoutsKey
+      const rest = (this.data[key][target] ?? []).filter(item => item.i !== newId)
+      this.data[key] = fitsRows(position, def.rows)
+        ? {
+            ...this.data[key],
+            [target]: [
+              ...rest,
+              { ...position, i: newId },
+            ],
+          }
+        : { ...this.data[key], [target]: rest }
+    }
+  }
+
   private currentSnapshot(): Snapshot {
     const ids = indexTree(this.tree)
     return structuredClone({
@@ -574,22 +682,7 @@ export class BookmarkCoordinator {
               freePosition(target.layout, position, this.activeRows()),
             ],
           }
-          // The other view self-heals on projection: the moved tile drops out
-          // of the old group and lands at the next free slot in the new one.
-          const other = this.inactiveKey()
-          const otherRows = this.inactiveRows()
-          const otherMap = this.data[other]
-          const otherSource = (otherMap[source.id] ?? []).filter(item => item.i !== node.id)
-          const otherDest = (otherMap[target.id] ?? []).filter(item => item.i !== node.id)
-          const [w, h] = SIZES[effectiveTileSize(this.data.appearance[node.id]?.size ?? APPEARANCE_DEFAULTS.size, otherRows)]
-          this.data[other] = {
-            ...otherMap,
-            [source.id]: otherSource,
-            [target.id]: [
-              ...otherDest,
-              freePosition(otherDest, { i: node.id, x: 0, y: 0, w, h }, otherRows),
-            ],
-          }
+          this.mirrorMovedTileInInactiveView(node.id, source.id, target.id)
         }
         this.commitUndo(undo)
         return {
@@ -628,13 +721,7 @@ export class BookmarkCoordinator {
           for (const def of this.viewDefs())
             delete this.data[def.layoutsKey][id]
         }
-        for (const def of this.viewDefs()) {
-          const map = { ...this.data[def.layoutsKey] }
-          for (const [groupId, layout] of Object.entries(map)) {
-            map[groupId] = layout.filter(item => !ids.has(item.i))
-          }
-          this.data[def.layoutsKey] = map
-        }
+        this.removeFromAllViews(ids)
         this.commitUndo(undo)
         return { message: label, undoId: undo.id }
       }
@@ -659,14 +746,7 @@ export class BookmarkCoordinator {
         }
         if (parentId !== undefined) {
           const children = (this.node(parentId).children ?? []).filter(isLayoutable)
-          for (const def of this.viewDefs()) {
-            this.data[def.layoutsKey][parentId] = reconcileLayout(
-              children,
-              this.data[def.layoutsKey][parentId],
-              this.data.appearance,
-              def.rows,
-            )
-          }
+          this.reconcileGroupInAllViews(parentId, children)
         }
         return undefined
       }
@@ -719,21 +799,8 @@ export class BookmarkCoordinator {
         }
         Object.assign(this.data[this.activeKey()], layouts)
         if (moves.length === 1) {
-          // Mirror the relocation into the other view; its coordinates can't be
-          // reused, so drop the tile at the destination's next free slot.
           const { node, destination } = moves[0]
-          const other = this.inactiveKey()
-          const otherRows = this.inactiveRows()
-          const otherMap = { ...this.data[other] }
-          for (const [groupId, layout] of Object.entries(otherMap))
-            otherMap[groupId] = layout.filter(item => item.i !== node.id)
-          const [w, h] = SIZES[effectiveTileSize(this.data.appearance[node.id]?.size ?? APPEARANCE_DEFAULTS.size, otherRows)]
-          const dest = otherMap[destination] ?? []
-          otherMap[destination] = [
-            ...dest,
-            freePosition(dest, { i: node.id, x: 0, y: 0, w, h }, otherRows),
-          ]
-          this.data[other] = otherMap
+          this.mirrorDraggedTileInInactiveView(node.id, destination)
         }
         return undo
           ? {
@@ -843,38 +910,11 @@ export class BookmarkCoordinator {
         if (map[oldId])
           this.data.appearance[map[oldId]] = appearance
       }
-      // Remap restored folder ids in both view maps. Legacy records without a
-      // Dock map restore as empty; that view re-places tiles on next read.
-      for (const def of this.viewDefs()) {
-        const backupMap = def.layoutsKey === 'layouts'
-          ? payload.backup.layouts
-          : payload.backup.dockLayouts
-        for (const [oldId, layout] of Object.entries(backupMap ?? {})) {
-          if (map[oldId]) {
-            this.data[def.layoutsKey][map[oldId]] = layout.filter(item => map[item.i]).map(item => ({ ...item, i: map[item.i] }))
-          }
-        }
-      }
+      this.remapRestoredIds(map, payload.backup.layouts, payload.backup.dockLayouts)
       if (payload.backup.position) {
         const newId = map[payload.backup.node.id]
-        if (newId) {
-          for (const def of this.viewDefs()) {
-            const key = def.layoutsKey
-            const rows = def.rows
-            const rest = (this.data[key][target] ?? []).filter(item => item.i !== newId)
-            // A stale-view position may not fit this map; drop it and let
-            // reconcileLayout re-place the tile on the next read.
-            this.data[key] = fitsRows(payload.backup.position, rows)
-              ? {
-                  ...this.data[key],
-                  [target]: [
-                    ...rest,
-                    { ...payload.backup.position, i: newId },
-                  ],
-                }
-              : { ...this.data[key], [target]: rest }
-          }
-        }
+        if (newId)
+          this.restorePositionAcrossViews(payload.backup.position, newId, target)
       }
     }
     else if (payload.kind === 'move') {
@@ -887,13 +927,7 @@ export class BookmarkCoordinator {
         parentId: payload.oldParent,
         index: Math.min(payload.oldIndex, length),
       })
-      for (const def of this.viewDefs()) {
-        const key = def.layoutsKey
-        const filtered = { ...this.data[key] }
-        for (const [groupId, layout] of Object.entries(filtered))
-          filtered[groupId] = layout.filter(item => item.i !== node.id)
-        this.data[key] = filtered
-      }
+      this.removeFromAllViews(new Set([node.id]))
       if (payload.position) {
         for (const def of this.viewDefs()) {
           const key = def.layoutsKey
