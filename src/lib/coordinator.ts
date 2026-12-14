@@ -64,6 +64,18 @@ function checkedColor(value: string): string {
   return value
 }
 
+type ColorAppearance = Pick<Appearance, 'colorIndex' | 'color'>
+
+/** Validate the color fields of an appearance patch. Omitted fields stay omitted. */
+function checkedAppearance(patch: ColorAppearance): ColorAppearance {
+  const appearance: ColorAppearance = {}
+  if (patch.colorIndex !== undefined)
+    appearance.colorIndex = checkedColorIndex(patch.colorIndex)
+  if (patch.color !== undefined)
+    appearance.color = checkedColor(patch.color)
+  return appearance
+}
+
 /** A single writer for bookmark commands and extension metadata. No UI or DOM dependency. */
 export class BookmarkCoordinator {
   private data: AppData
@@ -327,11 +339,7 @@ export class BookmarkCoordinator {
     switch (command.type) {
       case 'bookmark.create': {
         this.destination(command.parentId)
-        const appearance: Appearance = {}
-        if (command.colorIndex !== undefined)
-          appearance.colorIndex = checkedColorIndex(command.colorIndex)
-        if (command.color !== undefined)
-          appearance.color = checkedColor(command.color)
+        const appearance = checkedAppearance(command)
         const created = await this.bookmarks.create({
           parentId: command.parentId,
           title: this.title(command.title),
@@ -350,11 +358,7 @@ export class BookmarkCoordinator {
       }
       case 'folder.create': {
         this.destination(command.parentId)
-        const appearance: Appearance = {}
-        if (command.colorIndex !== undefined)
-          appearance.colorIndex = checkedColorIndex(command.colorIndex)
-        if (command.color !== undefined)
-          appearance.color = checkedColor(command.color)
+        const appearance = checkedAppearance(command)
         const created = await this.bookmarks.create({
           parentId: command.parentId,
           title: this.title(command.title),
@@ -504,12 +508,7 @@ export class BookmarkCoordinator {
             throw new Error(getT().errors.invalidTileSize())
           patch.size = command.patch.size
         }
-        if (command.patch.colorIndex !== undefined) {
-          patch.colorIndex = checkedColorIndex(command.patch.colorIndex)
-        }
-        if (command.patch.color !== undefined) {
-          patch.color = checkedColor(command.patch.color)
-        }
+        Object.assign(patch, checkedAppearance(command.patch))
         const parentId = node.parentId
         const existing = { ...this.data.appearance[node.id] }
         this.data.appearance[node.id] = {

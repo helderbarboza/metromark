@@ -1020,4 +1020,68 @@ describe('color validation', () => {
       },
     })).rejects.toThrow('six-digit hex')
   })
+
+  it('stores colorIndex 0 and an empty custom color on bookmark creation', async () => {
+    const { coordinator } = fixture()
+    const result = await coordinator.execute({
+      type: 'bookmark.create',
+      parentId: 'bar',
+      title: 'Example',
+      url: 'https://example.com',
+      colorIndex: 0,
+      color: '',
+    })
+    const created = flatten(result.snapshot.tree).find(node => node.url === 'https://example.com')!
+    expect(result.snapshot.appearance[created.id]).toEqual({ colorIndex: 0, color: '' })
+  })
+
+  it('rejects a negative color index and a short color before creating the bookmark', async () => {
+    const { coordinator, bookmarks } = fixture()
+    const create = vi.spyOn(bookmarks, 'create')
+    await expect(coordinator.execute({
+      type: 'bookmark.create',
+      parentId: 'bar',
+      title: 'Example',
+      url: 'https://example.com',
+      colorIndex: -1,
+    })).rejects.toThrow('Color index')
+    await expect(coordinator.execute({
+      type: 'bookmark.create',
+      parentId: 'bar',
+      title: 'Example',
+      url: 'https://example.com',
+      color: '#fff',
+    })).rejects.toThrow('six-digit hex')
+    expect(create).not.toHaveBeenCalled()
+  })
+
+  it('stores colorIndex 0 on folder creation and rejects a short color', async () => {
+    const { coordinator, bookmarks } = fixture()
+    const result = await coordinator.execute({
+      type: 'folder.create',
+      parentId: 'bar',
+      title: 'New folder',
+      colorIndex: 0,
+    })
+    const created = flatten(result.snapshot.tree).find(node => node.title === 'New folder')!
+    expect(result.snapshot.appearance[created.id]).toEqual({ colorIndex: 0 })
+    const create = vi.spyOn(bookmarks, 'create')
+    await expect(coordinator.execute({
+      type: 'folder.create',
+      parentId: 'bar',
+      title: 'Bad folder',
+      color: '#fff',
+    })).rejects.toThrow('six-digit hex')
+    expect(create).not.toHaveBeenCalled()
+  })
+
+  it('stores colorIndex 0 on tile appearance', async () => {
+    const { coordinator } = fixture()
+    const result = await coordinator.execute({
+      type: 'tile.appearance',
+      id: 'steam',
+      patch: { colorIndex: 0 },
+    })
+    expect(result.snapshot.appearance.steam.colorIndex).toBe(0)
+  })
 })
