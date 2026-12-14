@@ -6,28 +6,14 @@
 
 import type { GlyphRecord } from '$lib/favicon-policy'
 import { evictOldest, MAX_ENTRIES } from '$lib/favicon-policy'
+import { openKeyValueDb, transactionDone } from '$lib/idb'
 
 const DB_NAME = 'metromark-favicons-v1'
 const STORE_NAME = 'glyphs'
+const BLOCKED_MESSAGE = 'IndexedDB is blocked by another tab.'
 
 async function openDb(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 1)
-    request.onupgradeneeded = () => {
-      request.result.createObjectStore(STORE_NAME, { keyPath: 'key' })
-    }
-    request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error ?? new Error('IndexedDB is unavailable.'))
-    request.onblocked = () => reject(new Error('IndexedDB is blocked by another tab.'))
-  })
-}
-
-async function transactionDone(tx: IDBTransaction, fallback: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    tx.oncomplete = () => resolve()
-    tx.onerror = () => reject(tx.error ?? new Error(fallback))
-    tx.onabort = () => reject(tx.error ?? new Error(fallback))
-  })
+  return openKeyValueDb(DB_NAME, STORE_NAME, BLOCKED_MESSAGE)
 }
 
 function isGlyphRecord(value: unknown): value is GlyphRecord {

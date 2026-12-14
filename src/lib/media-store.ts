@@ -4,10 +4,12 @@
 // reference instead of megabytes of base64.
 
 import { isMediaKey } from '$lib/background-image'
+import { openKeyValueDb, transactionDone } from '$lib/idb'
 
 const DB_NAME = 'metromark-media-v1'
 const STORE_NAME = 'backgrounds'
 const DB_VERSION = 1
+const BLOCKED_MESSAGE = 'IndexedDB is blocked by another tab. Reload and try again.'
 
 interface MediaRecord {
   key: string
@@ -16,23 +18,7 @@ interface MediaRecord {
 }
 
 async function openDb(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION)
-    request.onupgradeneeded = () => {
-      request.result.createObjectStore(STORE_NAME, { keyPath: 'key' })
-    }
-    request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error ?? new Error('IndexedDB is unavailable.'))
-    request.onblocked = () => reject(new Error('IndexedDB is blocked by another tab. Reload and try again.'))
-  })
-}
-
-async function transactionDone(tx: IDBTransaction, fallback: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    tx.oncomplete = () => resolve()
-    tx.onerror = () => reject(tx.error ?? new Error(fallback))
-    tx.onabort = () => reject(tx.error ?? new Error(fallback))
-  })
+  return openKeyValueDb(DB_NAME, STORE_NAME, BLOCKED_MESSAGE, DB_VERSION)
 }
 
 /** Store a blob and return its `idb:<uuid>` key. Throws when the write fails (quota, blocked). */

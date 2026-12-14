@@ -57,13 +57,18 @@ function loadSelections(): ThemeSelections {
 
 let selections = loadSelections()
 
+/** Sync one theme to mode-watcher's storage key. Caller handles failures. */
+function persistWatcherTheme(theme: ThemeChoice): void {
+  localStorage.setItem('mode-watcher-theme', theme)
+}
+
 function saveSelections(): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(selections))
     // Sync current mode's theme to mode-watcher's storage for consistency
     const currentMode = mode.current
     if (currentMode)
-      localStorage.setItem('mode-watcher-theme', selections[currentMode])
+      persistWatcherTheme(selections[currentMode])
   }
   catch {
     // Theme selection still works for this session if storage is unavailable.
@@ -104,7 +109,7 @@ export function applyThemeForMode(resolvedMode: ThemeMode | undefined = mode.cur
     setTheme(selections[resolvedMode])
     // Ensure mode-watcher's storage stays in sync
     try {
-      localStorage.setItem('mode-watcher-theme', selections[resolvedMode])
+      persistWatcherTheme(selections[resolvedMode])
     }
     catch {
       // Ignore storage errors
