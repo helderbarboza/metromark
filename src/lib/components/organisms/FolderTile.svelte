@@ -93,7 +93,8 @@
       if (!entry)
         return
       const { width, height } = entry.contentRect
-      box = { width, height }
+      if (box.width !== width || box.height !== height)
+        box = { width, height }
     })
     observer.observe(el)
     return () => observer.disconnect()
@@ -138,8 +139,10 @@
     })
   })
 
+  const cellKeys = $derived(cells.map(c => c.key))
+
   /** Identity of a layout: size plus the ordered cell keys. */
-  const structureKey = $derived(`${size}|${cells.map(c => c.key).join(',')}`)
+  const structureKey = $derived(`${size}|${cellKeys.join(',')}`)
 
   /**
    * The committed structure and the box it was laid out for. A new structure is committed
@@ -160,7 +163,7 @@
     shown = {
       key: structureKey,
       cells,
-      keys: cells.map(c => c.key),
+      keys: cellKeys,
       cols,
       iconRows,
       hasTitle,

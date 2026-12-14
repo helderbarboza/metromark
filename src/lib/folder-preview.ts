@@ -19,11 +19,12 @@ export const FOLDER_ROWS: Record<TileSize, number> = {
   wide: 3,
   large: 6,
 }
+/** Preview cells: icon columns times icon rows (all rows but the title row, except small). */
 export const FOLDER_PREVIEW: Record<TileSize, number> = {
-  small: 4,
-  medium: 6,
-  wide: 12,
-  large: 30,
+  small: FOLDER_COLUMNS.small * FOLDER_ROWS.small,
+  medium: FOLDER_COLUMNS.medium * (FOLDER_ROWS.medium - 1),
+  wide: FOLDER_COLUMNS.wide * (FOLDER_ROWS.wide - 1),
+  large: FOLDER_COLUMNS.large * (FOLDER_ROWS.large - 1),
 }
 
 /** Children that get laid out in a group: bookmarks and folders, never separators. */
