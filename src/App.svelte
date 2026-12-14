@@ -188,16 +188,11 @@
         console.warn('[media] Unable to sweep orphaned background media.', error)
       })
     }
-    if (
-      selectedId
-      && !flatten(value.tree).some(node => node.id === selectedId)
-    ) {
+    const ids = new Set(flatten(value.tree).map(node => node.id))
+    if (selectedId && !ids.has(selectedId)) {
       selectedId = null
     }
-    if (
-      rootFilter !== 'all'
-      && !flatten(value.tree).some(node => node.id === rootFilter)
-    ) {
+    if (rootFilter !== 'all' && !ids.has(rootFilter)) {
       rootFilter = 'all'
     }
   }
