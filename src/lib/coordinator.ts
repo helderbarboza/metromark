@@ -385,10 +385,18 @@ export class BookmarkCoordinator {
 
   private recoverPrepared(): boolean {
     const nodes = indexTree(this.tree)
-    const previous = JSON.stringify(this.data.undos)
-    this.data.undos = this.data.undos.filter(undo => undo.expiresAt > Date.now()).filter((undo) => {
-      if (undo.phase !== 'prepared')
-        return true
+    const now = Date.now()
+    let changed = false
+    const kept: UndoRecord[] = []
+    for (const undo of this.data.undos) {
+      if (undo.expiresAt <= now) {
+        changed = true
+        continue
+      }
+      if (undo.phase !== 'prepared') {
+        kept.push(undo)
+        continue
+      }
       const payload = undo.payload
       let committed = false
       if (payload.kind === 'delete')
@@ -399,11 +407,14 @@ export class BookmarkCoordinator {
         const node = nodes.get(payload.nodeId)
         committed = node?.title === payload.after.title && node?.url === payload.after.url
       }
-      if (committed)
+      changed = true
+      if (committed) {
         undo.phase = 'committed'
-      return committed
-    })
-    return previous !== JSON.stringify(this.data.undos)
+        kept.push(undo)
+      }
+    }
+    this.data.undos = kept
+    return changed
   }
 
   private async prepareUndo(label: string, payload: UndoRecord['payload']) {
