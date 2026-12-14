@@ -36,8 +36,9 @@
     {#if kind === 'settings'}
       <div
         class='
-          fixed inset-y-3 right-3 flex w-[min(410px,calc(100vw-24px))] flex-col overflow-auto border
-          border-(--border) bg-(--card) p-7.5 text-(--foreground) shadow-(--shadow)
+          fixed inset-y-3 right-3 flex w-[min(410px,calc(100vw-24px))] flex-col
+          overflow-auto border border-(--border) bg-(--card) p-7.5 text-(--foreground)
+          shadow-(--shadow)
         '
       >
         <SettingsDialog

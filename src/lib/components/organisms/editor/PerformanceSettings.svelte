@@ -3,7 +3,6 @@
   import type { Settings } from '$lib/config'
   import LL from '$i18n/i18n-svelte'
   import CollapsibleSection from '$lib/components/molecules/CollapsibleSection.svelte'
-  import SettingsCard from '$lib/components/molecules/SettingsCard.svelte'
   import SettingsRow from '$lib/components/molecules/SettingsRow.svelte'
   import SettingsSlider from '$lib/components/molecules/SettingsSlider.svelte'
   import * as ToggleGroup from '$lib/components/ui/toggle-group'

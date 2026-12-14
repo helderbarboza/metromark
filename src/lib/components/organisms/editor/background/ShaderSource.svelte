@@ -7,7 +7,6 @@
   import { Switch } from '$lib/components/ui/switch'
   import { BACKGROUND_DEFAULTS } from '$lib/config'
   import { NONE_SHADER_ID, shaders } from '$lib/shaders'
-  import ShaderBenchmarkPanel from './ShaderBenchmarkPanel.svelte'
 
   interface Props {
     background: ShaderBackgroundSettings

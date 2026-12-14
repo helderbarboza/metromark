@@ -3,8 +3,6 @@
 
   import LL from '$i18n/i18n-svelte'
   import Icon from '$lib/components/atoms/Icon.svelte'
-  import CollapsibleSection from '$lib/components/molecules/CollapsibleSection.svelte'
-  import SettingsCard from '$lib/components/molecules/SettingsCard.svelte'
   import { Button } from '$lib/components/ui/button'
   import { shaders } from '$lib/shaders'
   import { BENCHMARK_LEVELS } from '$lib/shaders/benchmark'

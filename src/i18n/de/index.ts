@@ -237,6 +237,7 @@ const de: Translation = {
     customColor: 'Eigene Farbe',
     customColorHelp: 'Die Farbe, die als Hintergrund verwendet wird',
     shaderPerformance: 'Shader-Leistung',
+    shaderOptions: 'Shader-Optionen',
     runBenchmark: 'Benchmark ausführen',
     rerunBenchmark: 'Benchmark erneut ausführen',
     benchmarkDescription: 'Deine GPU rendert den Hintergrund bei jedem neuen Tab erneut, und die Shader-Kosten unterscheiden sich stark zwischen den Shadern. Dieser Test rendert jeden Shader in einem Offscreen-Bereich mit einer festen Größe auf diesem PC und misst die Frame-Zeit, damit du einen wählen kannst, der deinen neuen Tab schnell hält. Ergebnisse werden im Arbeitsspeicher gehalten und verschwinden beim Neuladen.',

@@ -237,6 +237,7 @@ const fr: Translation = {
     customColor: 'Couleur personnalisée',
     customColorHelp: 'La couleur utilisée comme fond',
     shaderPerformance: 'Performances du shader',
+    shaderOptions: 'Options du shader',
     runBenchmark: 'Lancer le benchmark',
     rerunBenchmark: 'Relancer le benchmark',
     benchmarkDescription: 'Ton GPU restitue le fond à chaque nouvel onglet, et le coût des shaders varie beaucoup d’un shader à l’autre. Ce test restitue chaque shader hors écran à une taille fixe sur ce PC et mesure le temps par image, afin que tu puisses en choisir un qui garde ton nouvel onglet rapide. Les résultats sont conservés en mémoire et disparaissent au rechargement.',

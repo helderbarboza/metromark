@@ -237,6 +237,7 @@ const pt: Translation = {
     customColor: 'Cor personalizada',
     customColorHelp: 'A cor usada como fundo',
     shaderPerformance: 'Desempenho do shader',
+    shaderOptions: 'Opções do shader',
     runBenchmark: 'Executar benchmark',
     rerunBenchmark: 'Executar benchmark novamente',
     benchmarkDescription: 'A sua GPU renderiza o fundo novamente a cada nova aba, e o custo de cada shader varia muito. Este teste renderiza cada shader fora da tela, num tamanho fixo, neste computador, e mede o tempo de quadro, para que você possa escolher um que mantenha a sua nova aba rápida. Os resultados ficam na memória e desaparecem ao recarregar.',

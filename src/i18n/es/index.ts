@@ -237,6 +237,7 @@ const es: Translation = {
     customColor: 'Color personalizado',
     customColorHelp: 'El color usado como fondo',
     shaderPerformance: 'Rendimiento del shader',
+    shaderOptions: 'Opciones del shader',
     runBenchmark: 'Ejecutar benchmark',
     rerunBenchmark: 'Volver a ejecutar benchmark',
     benchmarkDescription: 'Tu GPU vuelve a renderizar el fondo en cada pestaña nueva, y el costo de los shaders varía mucho entre shaders. Esta prueba renderiza cada shader fuera de pantalla en un tamaño fijo en este equipo y mide el tiempo de fotograma, para que puedas elegir uno que mantenga tu pestaña nueva rápida. Los resultados se guardan en memoria y desaparecen al recargar.',
