@@ -202,6 +202,25 @@
    * `onAction` supplies the click handler for notices that carry their own
    * `actionLabel`; undo notices resolve against the live snapshot instead.
    */
+  /** Background failure notice whose action resets the background to the plain color. */
+  function resetBackgroundWithNotice(message: string) {
+    showNotice(
+      {
+        message,
+        actionLabel: $LL.app.turnOff(),
+      },
+      undefined,
+      () => {
+        void execute({
+          type: 'settings.update',
+          patch: {
+            background: { ...BACKGROUND_DEFAULTS.color },
+          },
+        })
+      },
+    )
+  }
+
   function showNotice(value: Notice, expiration?: number, onAction?: () => void) {
     const tone = value.tone ?? 'success'
     const duration
@@ -686,51 +705,9 @@
           scrollProgress={smoothScroll.scrollProgress}
           tileBackground={tileBackground}
           {scroller}
-          onstruggle={() => showNotice(
-            {
-              message: $LL.app.animatedBackgroundPaused(),
-              actionLabel: $LL.app.turnOff(),
-            },
-            undefined,
-            () => {
-              void execute({
-                type: 'settings.update',
-                patch: {
-                  background: { ...BACKGROUND_DEFAULTS.color },
-                },
-              })
-            },
-          )}
-          onyoutubeerror={() => showNotice(
-            {
-              message: $LL.app.backgroundYoutubeFailed(),
-              actionLabel: $LL.app.turnOff(),
-            },
-            undefined,
-            () => {
-              void execute({
-                type: 'settings.update',
-                patch: {
-                  background: { ...BACKGROUND_DEFAULTS.color },
-                },
-              })
-            },
-          )}
-          onerror={() => showNotice(
-            {
-              message: $LL.app.backgroundImageFailed(),
-              actionLabel: $LL.app.turnOff(),
-            },
-            undefined,
-            () => {
-              void execute({
-                type: 'settings.update',
-                patch: {
-                  background: { ...BACKGROUND_DEFAULTS.color },
-                },
-              })
-            },
-          )}
+          onstruggle={() => resetBackgroundWithNotice($LL.app.animatedBackgroundPaused())}
+          onyoutubeerror={() => resetBackgroundWithNotice($LL.app.backgroundYoutubeFailed())}
+          onerror={() => resetBackgroundWithNotice($LL.app.backgroundImageFailed())}
         />
       {/if}
 

@@ -3,6 +3,7 @@
   import type { TileSize } from '$lib/types'
   import LL from '$i18n/i18n-svelte'
   import Icon from '$lib/components/atoms/Icon.svelte'
+  import DropdownMenuHeading from '$lib/components/molecules/DropdownMenuHeading.svelte'
   import MenuItems from '$lib/components/molecules/MenuItems.svelte'
   import * as DropdownMenu from '$lib/components/ui/dropdown-menu'
   import { TILE_SIZES } from '$lib/layout'
@@ -141,12 +142,7 @@
           align='end'
           onOpenAutoFocus={event => focusFirstMenuItem(event, menuContentEl)}
         >
-          <DropdownMenu.Label class='flex flex-col gap-1.5 border-b px-2.5 pt-2.5 pb-3 select-none'>
-            <strong class='truncate text-xs font-semibold'>{title}</strong>
-            {#if subtitle}
-              <span class='truncate text-xs text-(--muted-foreground)'>{subtitle}</span>
-            {/if}
-          </DropdownMenu.Label>
+          <DropdownMenuHeading {title} {subtitle} />
           <MenuItems items={menuItems} variant='dropdown' />
         </DropdownMenu.Content>
       </DropdownMenu.Root>

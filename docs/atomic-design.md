@@ -54,6 +54,8 @@ Stories stay in `src/lib/stories/`. Story `title` matches the level directory, f
 | `molecules/BoardStatus.svelte` | Status line for the board. |
 | `molecules/WorkspaceFooter.svelte` | Status footer for the workspace. |
 | `molecules/MenuItems.svelte` | Menu item list renderer. |
+| `molecules/ContextMenuHeading.svelte` | Context-menu title and subtitle heading. |
+| `molecules/DropdownMenuHeading.svelte` | Dropdown-menu title and subtitle heading. |
 | `molecules/SettingsRow.svelte` | Settings line with label and control. |
 | `molecules/SettingsSlider.svelte` | Settings line with a throttled slider and value label. |
 | `molecules/SettingsCard.svelte` | Settings card container. |

@@ -1,6 +1,8 @@
 <script lang='ts'>
   import type { MenuItem } from '$lib/menus'
   import type { TileSize } from '$lib/types'
+  import ContextMenuHeading from '$lib/components/molecules/ContextMenuHeading.svelte'
+  import DropdownMenuHeading from '$lib/components/molecules/DropdownMenuHeading.svelte'
   import MenuItems from '$lib/components/molecules/MenuItems.svelte'
   import TileSizeGrid from '$lib/components/molecules/TileSizeGrid.svelte'
   import * as ContextMenu from '$lib/components/ui/context-menu'
@@ -49,14 +51,7 @@
       onOpenAutoFocus={event => focusFirstMenuItem(event, contentEl)}
     >
       {#if headingTitle}
-        <ContextMenu.Label class='flex flex-col gap-1.5 border-b px-2.5 pt-2.5 pb-3 select-none'>
-          <strong class='truncate text-xs font-semibold'>
-            {headingTitle}
-          </strong>
-          {#if headingSubtitle}
-            <span class='truncate text-xs text-(--muted-foreground)'>{headingSubtitle}</span>
-          {/if}
-        </ContextMenu.Label>
+        <ContextMenuHeading title={headingTitle} subtitle={headingSubtitle} />
       {/if}
       <MenuItems {items} variant='context' />
       {#if tileSize && onresize}
@@ -82,14 +77,7 @@
       onOpenAutoFocus={event => focusFirstMenuItem(event, contentEl)}
     >
       {#if headingTitle}
-        <DropdownMenu.Label class='flex flex-col gap-1.5 border-b px-2.5 pt-2.5 pb-3 select-none'>
-          <strong class='truncate text-xs font-semibold'>
-            {headingTitle}
-          </strong>
-          {#if headingSubtitle}
-            <span class='truncate text-xs text-(--muted-foreground)'>{headingSubtitle}</span>
-          {/if}
-        </DropdownMenu.Label>
+        <DropdownMenuHeading title={headingTitle} subtitle={headingSubtitle} />
       {/if}
       <MenuItems {items} variant='dropdown' />
     </DropdownMenu.Content>

@@ -3,6 +3,7 @@
   import type { Snippet } from 'svelte'
   import LL from '$i18n/i18n-svelte'
   import Icon from '$lib/components/atoms/Icon.svelte'
+  import ContextMenuHeading from '$lib/components/molecules/ContextMenuHeading.svelte'
   import BookmarkTile from '$lib/components/organisms/BookmarkTile.svelte'
   import FolderTile from '$lib/components/organisms/FolderTile.svelte'
   import GridTile from '$lib/components/organisms/GridTile.svelte'
@@ -312,10 +313,10 @@
         class='w-65'
         onOpenAutoFocus={event => focusFirstMenuItem(event, menuContentEl)}
       >
-        <ContextMenu.Label class='flex flex-col gap-1.5 border-b px-2.5 pt-2.5 pb-3 select-none'>
-          <strong class='truncate text-xs font-semibold'>{group.title || $LL.app.unnamedGroup()}</strong>
-          <span class='truncate text-xs text-(--muted-foreground)'>{group.path.join(' / ')}</span>
-        </ContextMenu.Label>
+        <ContextMenuHeading
+          title={group.title || $LL.app.unnamedGroup()}
+          subtitle={group.path.join(' / ')}
+        />
         {@render menu(group)}
       </ContextMenu.Content>
     </ContextMenu.Root>

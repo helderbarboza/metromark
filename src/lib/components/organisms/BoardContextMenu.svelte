@@ -6,6 +6,7 @@
   import type { Snippet } from 'svelte'
   import LL from '$i18n/i18n-svelte'
   import BoardStatus from '$lib/components/molecules/BoardStatus.svelte'
+  import ContextMenuHeading from '$lib/components/molecules/ContextMenuHeading.svelte'
   import MenuItems from '$lib/components/molecules/MenuItems.svelte'
   import TileSizeGrid from '$lib/components/molecules/TileSizeGrid.svelte'
   import MetroGroup from '$lib/components/organisms/MetroGroup.svelte'
@@ -226,12 +227,7 @@
     onOpenAutoFocus={event => focusFirstMenuItem(event, contentEl)}
     onCloseAutoFocus={onCloseAutoFocus}
   >
-    <ContextMenu.Label class='flex flex-col gap-1.5 border-b px-2.5 pt-2.5 pb-3 select-none'>
-      <strong class='truncate text-xs font-semibold'>{menuHeading.title}</strong>
-      {#if menuHeading.subtitle}
-        <span class='truncate text-xs text-(--muted-foreground)'>{menuHeading.subtitle}</span>
-      {/if}
-    </ContextMenu.Label>
+    <ContextMenuHeading title={menuHeading.title} subtitle={menuHeading.subtitle} />
     <MenuItems items={menuItems} variant='context' />
     {#if contextTile}
       <TileSizeGrid

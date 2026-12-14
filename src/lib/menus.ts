@@ -1,7 +1,7 @@
 import type { DialogSpec } from '$lib/components/organisms/editor/dialog-spec'
 import type { Settings } from '$lib/config'
 import type { IconName } from '$lib/icons'
-import type { BookmarkNode, Command, FolderTileView, GroupView, TileView } from '$lib/types'
+import type { BookmarkNode, BookmarkTileView, Command, FolderTileView, GroupView, TileView } from '$lib/types'
 import { BACKGROUND_DEFAULTS } from '$lib/config'
 import { getT } from '$lib/locale'
 
@@ -48,22 +48,66 @@ export interface BoardMenuInput {
   callbacks: MenuCallbacks
 }
 
+function openInNewTabItem(tile: BookmarkTileView, callbacks: MenuCallbacks): MenuItem {
+  return {
+    label: t().openInNewTab(),
+    icon: 'openTab',
+    action: () => { void callbacks.open(tile.url, 'tab') },
+  }
+}
+
+function openInNewWindowItem(tile: BookmarkTileView, callbacks: MenuCallbacks): MenuItem {
+  return {
+    label: t().openInNewWindow(),
+    icon: 'openWindow',
+    action: () => { void callbacks.open(tile.url, 'window') },
+  }
+}
+
+function copyWebsiteAddressItem(tile: BookmarkTileView, callbacks: MenuCallbacks): MenuItem {
+  return {
+    label: t().copyWebsiteAddress(),
+    icon: 'copy',
+    action: () => { void callbacks.copy(tile.id) },
+  }
+}
+
+function moveToFolderItem(id: string, label: string, disabled: boolean, callbacks: MenuCallbacks): MenuItem {
+  return {
+    label,
+    icon: 'folderArrowRight',
+    disabled,
+    action: () => callbacks.edit({ kind: 'move', id }),
+  }
+}
+
+function renameFolderItem(id: string, disabled: boolean, callbacks: MenuCallbacks): MenuItem {
+  return {
+    label: t().renameFolder(),
+    icon: 'edit',
+    separator: true,
+    disabled,
+    action: () => callbacks.edit({ kind: 'rename', id }),
+  }
+}
+
+function customizeTileItem(id: string, callbacks: MenuCallbacks, separator = false): MenuItem {
+  return {
+    label: t().customizeTile(),
+    icon: 'customize',
+    separator,
+    action: () => callbacks.edit({ kind: 'appearance', id }),
+  }
+}
+
 export function buildTileMenuItems(tile: TileView | undefined, callbacks: MenuCallbacks): MenuItem[] {
   if (!tile)
     return []
   if (tile.kind === 'folder')
     return buildFolderTileMenuItems(tile, callbacks)
   return [
-    {
-      label: t().openInNewTab(),
-      icon: 'openTab',
-      action: () => { void callbacks.open(tile.url, 'tab') },
-    },
-    {
-      label: t().openInNewWindow(),
-      icon: 'openWindow',
-      action: () => { void callbacks.open(tile.url, 'window') },
-    },
+    openInNewTabItem(tile, callbacks),
+    openInNewWindowItem(tile, callbacks),
     {
       label: t().editBookmark(),
       icon: 'edit',
@@ -71,22 +115,9 @@ export function buildTileMenuItems(tile: TileView | undefined, callbacks: MenuCa
       disabled: !tile.writable,
       action: () => callbacks.edit({ kind: 'bookmark', id: tile.id }),
     },
-    {
-      label: t().moveToFolder(),
-      icon: 'folderArrowRight',
-      disabled: !tile.writable,
-      action: () => callbacks.edit({ kind: 'move', id: tile.id }),
-    },
-    {
-      label: t().customizeTile(),
-      icon: 'customize',
-      action: () => callbacks.edit({ kind: 'appearance', id: tile.id }),
-    },
-    {
-      label: t().copyWebsiteAddress(),
-      icon: 'copy',
-      action: () => { void callbacks.copy(tile.id) },
-    },
+    moveToFolderItem(tile.id, t().moveToFolder(), !tile.writable, callbacks),
+    customizeTileItem(tile.id, callbacks),
+    copyWebsiteAddressItem(tile, callbacks),
     {
       label: t().deleteBookmark(),
       icon: 'delete',
@@ -115,19 +146,8 @@ export function buildGroupMenuItems(input: GroupMenuInput): MenuItem[] {
       disabled: !group?.writable,
       action: () => callbacks.edit({ kind: 'folder', parentId: node.id }),
     },
-    {
-      label: t().renameFolder(),
-      icon: 'edit',
-      separator: true,
-      disabled: !group?.mutable,
-      action: () => callbacks.edit({ kind: 'rename', id: node.id }),
-    },
-    {
-      label: t().moveFolder(),
-      icon: 'folderArrowRight',
-      disabled: !group?.mutable,
-      action: () => callbacks.edit({ kind: 'move', id: node.id }),
-    },
+    renameFolderItem(node.id, !group?.mutable, callbacks),
+    moveToFolderItem(node.id, t().moveFolder(), !group?.mutable, callbacks),
     {
       label: t().deleteFolder(),
       icon: 'delete',
@@ -222,25 +242,9 @@ function buildFolderTileMenuItems(tile: FolderTileView | undefined, callbacks: M
   if (!tile)
     return []
   return [
-    {
-      label: t().moveToFolder(),
-      icon: 'folderArrowRight',
-      disabled: !tile.writable,
-      action: () => callbacks.edit({ kind: 'move', id: tile.id }),
-    },
-    {
-      label: t().renameFolder(),
-      icon: 'edit',
-      separator: true,
-      disabled: !tile.writable,
-      action: () => callbacks.edit({ kind: 'rename', id: tile.id }),
-    },
-    {
-      label: t().customizeTile(),
-      icon: 'customize',
-      separator: true,
-      action: () => callbacks.edit({ kind: 'appearance', id: tile.id }),
-    },
+    moveToFolderItem(tile.id, t().moveToFolder(), !tile.writable, callbacks),
+    renameFolderItem(tile.id, !tile.writable, callbacks),
+    customizeTileItem(tile.id, callbacks, true),
   ]
 }
 
@@ -249,34 +253,13 @@ export function buildAppBarMenuItems(tile: TileView | undefined, callbacks: Menu
     return []
   if (tile.kind === 'folder') {
     return [
-      {
-        label: t().customizeTile(),
-        icon: 'customize',
-        action: () => callbacks.edit({ kind: 'appearance', id: tile.id }),
-      },
+      customizeTileItem(tile.id, callbacks),
     ]
   }
   return [
-    {
-      label: t().openInNewTab(),
-      icon: 'openTab',
-      action: () => { void callbacks.open(tile.url, 'tab') },
-    },
-    {
-      label: t().openInNewWindow(),
-      icon: 'openWindow',
-      action: () => { void callbacks.open(tile.url, 'window') },
-    },
-    {
-      label: t().copyWebsiteAddress(),
-      icon: 'copy',
-      action: () => { void callbacks.copy(tile.id) },
-    },
-    {
-      label: t().customizeTile(),
-      icon: 'customize',
-      separator: true,
-      action: () => callbacks.edit({ kind: 'appearance', id: tile.id }),
-    },
+    openInNewTabItem(tile, callbacks),
+    openInNewWindowItem(tile, callbacks),
+    copyWebsiteAddressItem(tile, callbacks),
+    customizeTileItem(tile.id, callbacks, true),
   ]
 }
