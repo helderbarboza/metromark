@@ -1,4 +1,4 @@
-import { provisionalLanguageSetting, resolveLocale } from '$lib/locale'
+import { applyLocale, provisionalLanguageSetting, resolveLocale } from '$lib/locale'
 import { describe, expect, it } from 'vitest'
 
 describe('resolveLocale', () => {
@@ -47,6 +47,15 @@ describe('resolveLocale', () => {
     expect(resolveLocale('klingon', ['de-AT'])).toBe('de')
     expect(resolveLocale('klingon', [])).toBe('en')
     expect(resolveLocale(undefined, ['fr'])).toBe('fr')
+  })
+})
+
+describe('applyLocale', () => {
+  it('returns the resolved locale for explicit settings, repeatedly', () => {
+    expect(applyLocale('de')).toBe('de')
+    expect(applyLocale('de')).toBe('de')
+    expect(applyLocale('fr', { persist: false })).toBe('fr')
+    expect(applyLocale('en', { persist: false })).toBe('en')
   })
 })
 

@@ -82,6 +82,16 @@ export function provisionalLanguageSetting(): LanguageSetting {
 }
 
 let activeLocale: AppLocale | null = null
+/** The normalized setting last written to localStorage; null until a write succeeds. */
+let lastPersistedSetting: string | null = null
+let localesLoaded = false
+
+function loadLocalesOnce(): void {
+  if (!localesLoaded) {
+    loadAllLocales()
+    localesLoaded = true
+  }
+}
 
 interface ApplyOptions {
   /** Persist the setting for pre-snapshot rendering; defaults to true. */
@@ -95,19 +105,21 @@ interface ApplyOptions {
  */
 export function applyLocale(setting: LanguageSetting | string | undefined, options: ApplyOptions = {}): AppLocale {
   const resolved = resolveLocale(setting)
-  loadAllLocales()
+  const settingValue = isLanguageSetting(setting)
+    ? setting
+    : 'auto'
+  loadLocalesOnce()
   if (activeLocale !== resolved) {
     activeLocale = resolved
     setSvelteLocale(resolved)
   }
-  if (typeof document !== 'undefined')
+  if (typeof document !== 'undefined' && document.documentElement.lang !== resolved)
     document.documentElement.lang = resolved
-  if (options.persist !== false) {
+  if (options.persist !== false && lastPersistedSetting !== settingValue) {
     try {
       if (typeof localStorage !== 'undefined') {
-        localStorage.setItem(STORAGE_KEY, isLanguageSetting(setting)
-          ? setting
-          : 'auto')
+        localStorage.setItem(STORAGE_KEY, settingValue)
+        lastPersistedSetting = settingValue
       }
     }
     catch {
@@ -120,7 +132,7 @@ export function applyLocale(setting: LanguageSetting | string | undefined, optio
 /** Translation functions for non-Svelte modules; re-read at every call. */
 export function getT() {
   if (activeLocale === null) {
-    loadAllLocales()
+    loadLocalesOnce()
     activeLocale = 'en'
   }
   return i18nObject(activeLocale)
