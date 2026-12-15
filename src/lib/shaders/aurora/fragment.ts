@@ -32,7 +32,7 @@ float pingPong(float t) {
 
 vec3 vivid(vec3 c) {
   float luma = dot(c, vec3(0.2126, 0.7152, 0.0722));
-  return clamp(mix(vec3(luma), c, 1.3), 0.0, 1.0);
+  return clamp(mix(vec3(luma), c, 4.0), 0.0, 5.0);
 }
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
