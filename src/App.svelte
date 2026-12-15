@@ -10,15 +10,18 @@
   } from '$lib/types'
   import LL, { locale } from '$i18n/i18n-svelte'
   import { isMediaKey } from '$lib/background-image'
+  import ContextMenuHeading from '$lib/components/molecules/ContextMenuHeading.svelte'
   import MenuItems from '$lib/components/molecules/MenuItems.svelte'
+  import TileSizeGrid from '$lib/components/molecules/TileSizeGrid.svelte'
   import WorkspaceFooter from '$lib/components/molecules/WorkspaceFooter.svelte'
-  import BoardContextMenu from '$lib/components/organisms/BoardContextMenu.svelte'
+  import Board from '$lib/components/organisms/Board.svelte'
   import Editor from '$lib/components/organisms/Editor.svelte'
   import MetroAppBar from '$lib/components/organisms/MetroAppBar.svelte'
   import PageBackground from '$lib/components/organisms/PageBackground.svelte'
   import RootsSelect from '$lib/components/organisms/RootsSelect.svelte'
   import SettingsDrawer from '$lib/components/organisms/SettingsDrawer.svelte'
   import ThemeSync from '$lib/components/ThemeSync.svelte'
+  import * as ContextMenu from '$lib/components/ui/context-menu'
   import { Toaster } from '$lib/components/ui/sonner'
   import * as Tooltip from '$lib/components/ui/tooltip'
   import { BACKGROUND_DEFAULTS, SETTINGS_DEFAULTS } from '$lib/config'
@@ -28,6 +31,7 @@
   import { LayoutStager } from '$lib/layout-stager.svelte'
   import { applyLocale, provisionalLanguageSetting } from '$lib/locale'
   import { sweepBackgroundMedia } from '$lib/media-store'
+  import { focusFirstMenuItem } from '$lib/menu-focus'
   import {
     buildAppBarMenuItems,
     buildBoardMenuItems,
@@ -80,6 +84,7 @@
   } | null>(null)
   let menuOpen = $state(false)
   let menuOrigin: HTMLElement | null = null
+  let menuContentEl = $state<HTMLDivElement | null>(null)
   const smoothScroll = new SmoothScroller({
     getScroller: () => scroller,
     isReducedMotion: () => snapshot?.settings.reducedMotion ?? SETTINGS_DEFAULTS.reducedMotion,
@@ -449,10 +454,25 @@
     event.preventDefault()
   }
   function forwardContextMenu(props: Record<string, unknown>, event: MouseEvent) {
-    if (event.target instanceof Element
-      && event.target.closest('[data-testid="group-header"]')) {
+    const target = event.target
+    if (target instanceof Element
+      && target.closest('[data-testid="group-header"]')) {
       event.preventDefault()
       return
+    }
+    if (target instanceof Element
+      && !target.closest('[data-grid-id], [data-tile-id]')) {
+      if (target.closest('input, textarea, [contenteditable="true"]'))
+        return
+      if (target.closest('[role="dialog"], [role="toolbar"]')) {
+        event.preventDefault()
+        return
+      }
+      if (target.closest('header, footer')
+        && target.closest('button, a, select, label, [role="combobox"], [role="button"]')) {
+        event.preventDefault()
+        return
+      }
     }
     handleContextMenu(event)
     const triggerContextMenu = props.oncontextmenu
@@ -489,6 +509,7 @@
       menuOrigin = grid
       return
     }
+    clearSelection()
     menuTarget = {
       target: 'board',
       id: defaultFolder(),
@@ -648,134 +669,155 @@
 <ThemeSync />
 <Tooltip.Provider>
   <div id='shell' class='flex h-full overflow-hidden'>
-    <div
-      class='
-        relative flex h-dvh min-w-0 flex-1 flex-col overflow-hidden text-(--foreground)
-      '
-      class:reduced={snapshot?.settings.reducedMotion}
-    >
-      {#if snapshot}
-        <PageBackground
-          background={snapshot.settings.background}
-          {reducedMotion}
-          scrollProgress={smoothScroll.scrollProgress}
-          tileBackground={tileBackground}
-          {scroller}
-          onstruggle={() => resetBackgroundWithNotice($LL.app.animatedBackgroundPaused())}
-          onyoutubeerror={() => resetBackgroundWithNotice($LL.app.backgroundYoutubeFailed())}
-          onerror={() => resetBackgroundWithNotice($LL.app.backgroundImageFailed())}
-        />
-      {/if}
+    <ContextMenu.Root bind:open={menuOpen}>
+      <ContextMenu.Trigger>
+        {#snippet child({ props })}
+          <div
+            {...props}
+            class='
+              relative flex h-dvh min-w-0 flex-1 flex-col overflow-hidden
+              text-(--foreground)
+            '
+            class:reduced={snapshot?.settings.reducedMotion}
+            oncontextmenu={event => forwardContextMenu(props, event)}
+          >
+            {#if snapshot}
+              <PageBackground
+                background={snapshot.settings.background}
+                {reducedMotion}
+                scrollProgress={smoothScroll.scrollProgress}
+                tileBackground={tileBackground}
+                {scroller}
+                onstruggle={() => resetBackgroundWithNotice($LL.app.animatedBackgroundPaused())}
+                onyoutubeerror={() => resetBackgroundWithNotice($LL.app.backgroundYoutubeFailed())}
+                onerror={() => resetBackgroundWithNotice($LL.app.backgroundImageFailed())}
+              />
+            {/if}
 
-      <header class='shrink-0 px-40 pt-8 max-lg:px-9 max-md:px-6 max-md:pt-6'>
-        <div class='flex items-center justify-between gap-5 pb-3.5 max-sm:pb-2.5'>
-          <RootsSelect
-            {roots}
-            {rootFilter}
-            onSelect={selectRoot}
-          />
-        </div>
-      </header>
+            <header class='shrink-0 px-40 pt-8 max-lg:px-9 max-md:px-6 max-md:pt-6'>
+              <div class='flex items-center justify-between gap-5 pb-3.5 max-sm:pb-2.5'>
+                <RootsSelect
+                  {roots}
+                  {rootFilter}
+                  onSelect={selectRoot}
+                />
+              </div>
+            </header>
 
-      {#snippet groupMenu(group: GroupView)}
-        <MenuItems
-          variant='context'
-          items={buildGroupMenuItems({
-            node: nodes.get(group.id),
-            group,
-            callbacks: menuCallbacks,
-          })}
-        />
-      {/snippet}
+            {#snippet groupMenu(group: GroupView)}
+              <MenuItems
+                variant='context'
+                items={buildGroupMenuItems({
+                  node: nodes.get(group.id),
+                  group,
+                  callbacks: menuCallbacks,
+                })}
+              />
+            {/snippet}
 
-      <BoardContextMenu
-        bind:open={menuOpen}
-        bind:scroller
-        {loadError}
-        {normalizedQuery}
-        {visibleGroups}
-        {cell}
-        tiles={allTiles}
-        {layoutStager}
-        {smoothScroll}
-        {flashGroup}
-        preview={client.mode === 'preview'}
-        {query}
-        onClearSearch={() => (query = '')}
-        onDragStart={boardDragStart}
-        onDragStop={dragStop}
-        onSelect={selectByGesture}
-        onblocked={() => showNotice({
-          message: $LL.urlErrors.unsafeScheme(),
-          tone: 'error',
-        })}
-        onActivateFolder={activateFolder}
-        onResizeTile={resizeTile}
-        {groupMenu}
-        onAdd={parentId => edit({ kind: 'bookmark', parentId })}
-        onBoardPointerDown={boardPointerDown}
-        onForwardContextMenu={forwardContextMenu}
-        {menuTarget}
-        {contextTile}
-        {menuItems}
-        {menuHeading}
+            <Board
+              bind:scroller
+              {loadError}
+              {normalizedQuery}
+              {visibleGroups}
+              {cell}
+              tiles={allTiles}
+              {layoutStager}
+              {smoothScroll}
+              {flashGroup}
+              preview={client.mode === 'preview'}
+              {query}
+              onClearSearch={() => (query = '')}
+              onDragStart={boardDragStart}
+              onDragStop={dragStop}
+              onSelect={selectByGesture}
+              onblocked={() => showNotice({
+                message: $LL.urlErrors.unsafeScheme(),
+                tone: 'error',
+              })}
+              onActivateFolder={activateFolder}
+              onResizeTile={resizeTile}
+              {groupMenu}
+              onAdd={parentId => edit({ kind: 'bookmark', parentId })}
+              onBoardPointerDown={boardPointerDown}
+            />
+
+            <WorkspaceFooter
+              bind:query
+              bind:searchInput
+              {visibleGroups}
+              activeGroup={smoothScroll.activeGroup}
+              canScroll={smoothScroll.canScroll}
+              scrollProgress={smoothScroll.scrollProgress}
+              preview={client.mode === 'preview' && !hideDemoBadge}
+              busy={busy || settingsPending}
+              onSearch={handleSearch}
+              onJump={smoothScroll.jump}
+              onScroll={smoothScroll.scroll}
+            />
+            {#if selectedTile && !dragging}
+              <div
+                class='fixed inset-x-0 bottom-0 z-50'
+                transition:fly={{
+                  y: 64,
+                  duration: reducedMotion ? 0 : 200,
+                }}
+              >
+                <MetroAppBar
+                  title={selectedTile.title}
+                  subtitle={tileSubtitle(selectedTile)}
+                  size={selectedTile.size}
+                  writable={selectedTile.writable}
+                  kind={selectedTile.kind}
+                  sizes={sizes}
+                  {focusRequest}
+                  menuItems={appBarMenuItems}
+                  onresize={size => resizeTile(selectedTile.id, size)}
+                  onedit={selectedTile.kind === 'folder'
+                    ? () => edit({ kind: 'rename', id: selectedTile.id })
+                    : () => edit({ kind: 'bookmark', id: selectedTile.id })}
+                  onmove={() => edit({ kind: 'move', id: selectedTile.id })}
+                  ondelete={selectedTile.kind === 'folder'
+                    ? undefined
+                    : () => {
+                      void execute({ type: 'node.remove', id: selectedTile.id })
+                    }}
+                  onclear={clearSelection}
+                />
+              </div>
+            {/if}
+            {#if dialog && snapshot && dialog.kind !== 'settings'}
+              {#key JSON.stringify(dialog)}
+                <Editor
+                  spec={dialog}
+                  oncommand={execute}
+                  onclose={() => (dialog = null)}
+                />
+              {/key}
+            {/if}
+          </div>
+        {/snippet}
+      </ContextMenu.Trigger>
+      <ContextMenu.Content
+        bind:ref={menuContentEl}
+        class='w-65'
+        aria-label={menuTarget?.target === 'tile'
+          ? $LL.app.actionsFor({ title: contextTile?.title ?? $LL.app.tile() })
+          : $LL.app.boardActions()}
+        onOpenAutoFocus={event => focusFirstMenuItem(event, menuContentEl)}
         onCloseAutoFocus={handleMenuCloseAutoFocus}
-      />
-
-      <WorkspaceFooter
-        bind:query
-        bind:searchInput
-        {visibleGroups}
-        activeGroup={smoothScroll.activeGroup}
-        canScroll={smoothScroll.canScroll}
-        scrollProgress={smoothScroll.scrollProgress}
-        preview={client.mode === 'preview' && !hideDemoBadge}
-        busy={busy || settingsPending}
-        onSearch={handleSearch}
-        onJump={smoothScroll.jump}
-        onScroll={smoothScroll.scroll}
-      />
-      {#if selectedTile && !dragging}
-        <div
-          class='fixed inset-x-0 bottom-0 z-50'
-          transition:fly={{
-            y: 64,
-            duration: reducedMotion ? 0 : 200,
-          }}
-        >
-          <MetroAppBar
-            title={selectedTile.title}
-            subtitle={tileSubtitle(selectedTile)}
-            size={selectedTile.size}
-            writable={selectedTile.writable}
-            kind={selectedTile.kind}
+      >
+        <ContextMenuHeading title={menuHeading.title} subtitle={menuHeading.subtitle} />
+        <MenuItems items={menuItems} variant='context' />
+        {#if contextTile}
+          <TileSizeGrid
+            size={contextTile.size}
             sizes={sizes}
-            {focusRequest}
-            menuItems={appBarMenuItems}
-            onresize={size => resizeTile(selectedTile.id, size)}
-            onedit={selectedTile.kind === 'folder'
-              ? () => edit({ kind: 'rename', id: selectedTile.id })
-              : () => edit({ kind: 'bookmark', id: selectedTile.id })}
-            onmove={() => edit({ kind: 'move', id: selectedTile.id })}
-            ondelete={selectedTile.kind === 'folder'
-              ? undefined
-              : () => {
-                void execute({ type: 'node.remove', id: selectedTile.id })
-              }}
-            onclear={clearSelection}
+            onresize={size => resizeTile(contextTile.id, size)}
           />
-        </div>
-      {/if}
-      {#if dialog && snapshot && dialog.kind !== 'settings'}
-        {#key JSON.stringify(dialog)}
-          <Editor
-            spec={dialog}
-            oncommand={execute}
-            onclose={() => (dialog = null)}
-          />
-        {/key}
-      {/if}
-    </div>
+        {/if}
+      </ContextMenu.Content>
+    </ContextMenu.Root>
     <SettingsDrawer
       open={settingsOpen}
       settings={snapshot?.settings}

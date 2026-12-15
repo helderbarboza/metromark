@@ -79,7 +79,7 @@ Stories stay in `src/lib/stories/`. Story `title` matches the level directory, f
 | `organisms/MetroGroup.svelte` | One folder with its tiles. |
 | `organisms/MetroAppBar.svelte` | Selection app bar. |
 | `organisms/RootsSelect.svelte` | Root filter select. |
-| `organisms/BoardContextMenu.svelte` | Board context menu. |
+| `organisms/Board.svelte` | Bookmark board scroller. The shell context menu lives in `App.svelte`. |
 | `organisms/PageBackground.svelte` | Composes the configured background. |
 | `organisms/ColorBackground.svelte` | Color background. |
 | `organisms/ImageBackground.svelte` | Image background. |

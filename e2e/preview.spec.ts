@@ -44,6 +44,46 @@ test('flat ancestry, separate roots, launcher tiles, and background context-menu
   await expect(page.getByRole('menu')).toHaveCount(0)
 })
 
+test('right-click on empty header and footer opens the board menu; controls keep their own behavior', async ({ page }) => {
+  await start(page)
+  await rightClick(page, 'Steam')
+  await expect(appBar(page)).toBeVisible()
+  await appBar(page).click({
+    button: 'right',
+    position: { x: 12, y: 12 },
+  })
+  await expect(page.getByRole('menu')).toHaveCount(0)
+  await expect(appBar(page)).toBeVisible()
+  const shellHeader = page.locator('#shell > div > header')
+  const headerBox = (await shellHeader.boundingBox())!
+  await page.mouse.click(headerBox.x + headerBox.width - 24, headerBox.y + 16, { button: 'right' })
+  await expect(page.getByRole('menuitem', { name: 'Add new bookmark', exact: true })).toBeFocused()
+  await expect(appBar(page)).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('menu')).toHaveCount(0)
+  const shellFooter = page.locator('#shell > div > footer')
+  const footerBox = (await shellFooter.boundingBox())!
+  await page.mouse.click(footerBox.x + footerBox.width - 24, footerBox.y + 16, { button: 'right' })
+  await expect(page.getByRole('menuitem', { name: 'Add new bookmark', exact: true })).toBeFocused()
+  await page.getByRole('menuitem', { name: 'Add new bookmark', exact: true }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  await dialog.click({
+    button: 'right',
+    position: { x: 20, y: 20 },
+  })
+  await expect(page.getByRole('menu')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await page.getByRole('searchbox', { name: 'Search bookmarks' }).click({ button: 'right' })
+  await expect(page.getByRole('menu')).toHaveCount(0)
+  await page.getByRole('combobox', { name: 'Bookmark root' }).click({ button: 'right' })
+  await expect(page.getByRole('menu')).toHaveCount(0)
+  await page.getByRole('combobox', { name: 'Bookmark root' }).click()
+  await expect(page.getByRole('option', { name: /^All bookmarks/ })).toBeVisible()
+  await page.keyboard.press('Escape')
+})
+
 test('create, edit, customize, resize, move, delete and Undo; dialogs close without exceptions', async ({ page }) => {
   await start(page)
   await page.locator('#board').click({
