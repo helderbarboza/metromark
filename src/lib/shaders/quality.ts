@@ -57,7 +57,7 @@ export function isFrozen(load: number, preference: QualityPreference, scale0: nu
 export function nextLoad(load: number, kind: 'decrease' | 'increase', floor: number): number {
   if (kind === 'decrease')
     return clamp(load * 0.75, floor, 1)
-  return clamp(load * 1.05, floor, 1)
+  return clamp(load * 1.25, floor, 1)
 }
 
 export type MetricLevel = 'normal' | 'warn' | 'danger'

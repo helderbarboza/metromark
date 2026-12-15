@@ -682,6 +682,8 @@ export function createPipeline(options: PipelineOptions): ShaderPipeline {
     const resize = () => relayout(currentRenderSize())
 
     const setScale = (scale: number) => {
+      if (scale === runtimeScale)
+        return
       runtimeScale = scale
       relayout(currentRenderSize())
     }

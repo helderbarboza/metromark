@@ -5,15 +5,13 @@
   import type { ShaderPipeline } from '$lib/shaders/pipeline'
   import type { QualityPreference } from '$lib/shaders/quality'
   import { BACKGROUND_DEFAULTS } from '$lib/config'
+  import {
+    advanceAdaptiveQuality,
+    createAdaptiveQualityState,
+  } from '$lib/shaders/adaptive-quality'
   import { FrameHealth } from '$lib/shaders/health'
   import { publishMetrics } from '$lib/shaders/metrics.svelte'
   import { createPipeline, getContext } from '$lib/shaders/pipeline'
-  import {
-    isFrozen,
-    loadFloor,
-    nextLoad,
-    solveQuality,
-  } from '$lib/shaders/quality'
   import { untrack } from 'svelte'
 
   interface Props {
@@ -149,17 +147,11 @@
         ? limits.fps
         : 60, 60)
       const preference = quality
-      let load = 1
-      let frozen = false
-      let cooldownUntil = 0
-      let healthySince = 0
+      let adaptiveState = createAdaptiveQualityState()
       let lastPublish = 0
       let contextLosses = 0
       resetAdaptive = () => {
-        load = 1
-        frozen = false
-        cooldownUntil = 0
-        healthySince = 0
+        adaptiveState = createAdaptiveQualityState()
         health.reset()
       }
       let animationFrame = 0
@@ -183,43 +175,21 @@
           return
         }
         elapsed += delta * speed
-        health.push(now, !frozen)
-        const verdict = health.verdict()
-        if (!frozen && verdict === 'struggling' && now >= cooldownUntil) {
-          const floor = loadFloor(preference, scale0(), fps0())
-          load = nextLoad(load, 'decrease', floor)
-          const solution = solveQuality(
-            preference,
-            load,
-            scale0(),
-            fps0(),
-            health.displayHz() || 60,
-          )
-          pipeline.setScale(solution.scale)
-          cooldownUntil = now + 10000
-          healthySince = 0
-          if (isFrozen(load, preference, scale0(), fps0())) {
-            frozen = true
-            onstruggle?.()
-          }
-        }
-        if (!frozen && verdict === 'ok' && cooldownUntil > 0 && now >= cooldownUntil) {
-          if (healthySince === 0)
-            healthySince = now
-          if (now - healthySince >= 10000) {
-            const floor = loadFloor(preference, scale0(), fps0())
-            load = nextLoad(load, 'increase', floor)
-            const solution = solveQuality(
-              preference,
-              load,
-              scale0(),
-              fps0(),
-              health.displayHz() || 60,
-            )
-            pipeline.setScale(solution.scale)
-            healthySince = now
-          }
-        }
+        health.push(now, !adaptiveState.frozen)
+        const adaptiveResult = advanceAdaptiveQuality(adaptiveState, {
+          verdict: health.verdict(),
+          now,
+          preference,
+          maximumScale: scale0(),
+          maximumFps: fps0(),
+          displayHz: health.displayHz() || 60,
+          currentScale: pipeline.currentScale(),
+        })
+        adaptiveState = adaptiveResult.state
+        if (adaptiveResult.scaleToApply !== null)
+          pipeline.setScale(adaptiveResult.scaleToApply)
+        if (adaptiveResult.becameFrozen)
+          onstruggle?.()
         if (metrics && now - lastPublish >= 500) {
           lastPublish = now
           const stats = health.stats()
@@ -233,16 +203,16 @@
               : 16.67,
             scale: pipeline.currentScale(),
             quality: preference,
-            level: frozen
+            level: adaptiveState.frozen
               ? 'frozen'
-              : load < 0.99
+              : adaptiveState.load < 0.99
               ? 'reduced'
               : 'full',
             targetFps: fps0(),
           }
           publishMetrics(snapshot)
         }
-        if (frozen) {
+        if (adaptiveState.frozen) {
           if (!staticRendered) {
             pipeline.renderFrame(paused ? 0 : elapsed)
             staticRendered = true

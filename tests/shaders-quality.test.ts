@@ -74,8 +74,8 @@ describe('nextLoad', () => {
     expect(nextLoad(0.75, 'decrease', 0.25)).toBeCloseTo(0.5625, 5)
   })
 
-  it('increases by 5 percent', () => {
-    expect(nextLoad(0.75, 'increase', 0.25)).toBeCloseTo(0.7875, 5)
+  it('increases by 25 percent', () => {
+    expect(nextLoad(0.75, 'increase', 0.25)).toBeCloseTo(0.9375, 5)
   })
 
   it('clamps to the floor and ceiling', () => {
