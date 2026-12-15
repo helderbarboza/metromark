@@ -305,6 +305,30 @@
 />
 
 <Story
+  name='Empty group in dock'
+  args={{
+    group: emptyGroup,
+    layout: [],
+    tiles: {},
+    rows: 2,
+    cell: 56,
+  }}
+  {template}
+  play={async ({ canvas }) => {
+    const grid = canvas.getByTestId('metro-grid')
+    const title = await canvas.findByText('This folder is empty')
+    await expect(title).toBeVisible()
+    const button = await canvas.findByRole('button', { name: 'Add a bookmark' })
+    await expect(button).toBeVisible()
+    const gridBox = grid.getBoundingClientRect()
+    const titleBox = title.getBoundingClientRect()
+    const buttonBox = button.getBoundingClientRect()
+    expect(titleBox.top).toBeGreaterThanOrEqual(gridBox.top)
+    expect(buttonBox.bottom).toBeLessThanOrEqual(gridBox.bottom)
+  }}
+/>
+
+<Story
   name='Locked read-only'
   args={{ group: lockedGroup }}
   {template}

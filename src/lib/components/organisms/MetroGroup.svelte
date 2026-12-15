@@ -14,6 +14,7 @@
   import { inspectLaunchUrl } from '$lib/launch-url'
   import {
     cellsToPx,
+    DOCK_ROWS,
     EMPTY_GROUP_COLS,
     ENGINE_COL_HEADROOM,
     GAP,
@@ -102,6 +103,8 @@
     MIN_ENGINE_COLS,
   ))
   const movable = $derived(draggable && group.writable)
+  const compactEmptyState = $derived(rows <= DOCK_ROWS)
+  const showEmptyDescription = $derived(!compactEmptyState || cellsToPx(rows, cell) >= 100)
 
   const draggableEntries = $derived(layout.flatMap((entry) => {
     const tile = tiles[entry.i]
@@ -381,18 +384,26 @@
     {/if}
     {#if !layout.length}
       <Empty.Root class='h-full'>
-        <Empty.Header>
-          <Empty.Media variant='icon'>
+        <Empty.Header class={compactEmptyState ? 'gap-0.5' : undefined}>
+          <Empty.Media variant='icon' class={compactEmptyState ? 'hidden' : undefined}>
             <Icon name='folder' size={22} />
           </Empty.Media>
-          <Empty.Title>{$LL.app.emptyFolderTitle()}</Empty.Title>
-          <Empty.Description>
-            {$LL.app.emptyFolderDescription()}
-          </Empty.Description>
+          <Empty.Title class={compactEmptyState ? 'text-sm' : undefined}>
+            {$LL.app.emptyFolderTitle()}
+          </Empty.Title>
+          {#if showEmptyDescription}
+            <Empty.Description class={compactEmptyState ? 'line-clamp-2 text-xs' : undefined}>
+              {$LL.app.emptyFolderDescription()}
+            </Empty.Description>
+          {/if}
         </Empty.Header>
         {#if group.writable}
           <Empty.Content>
-            <Button variant='outline' size='sm' onclick={() => onAdd(group.id)}>
+            <Button
+              variant='outline'
+              size={compactEmptyState ? 'xs' : 'sm'}
+              onclick={() => onAdd(group.id)}
+            >
               <Icon name='addBookmark' />{$LL.app.addBookmark()}
             </Button>
           </Empty.Content>
