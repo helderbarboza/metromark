@@ -62,7 +62,6 @@
     max={4}
     step={0.1}
     format={value => `${value.toFixed(1)}x`}
-    extra={resetSpeed}
     onchange={speed => onchange({ speed })}
   />
 {:else}

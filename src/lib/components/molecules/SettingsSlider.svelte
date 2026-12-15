@@ -1,6 +1,4 @@
 <script lang='ts'>
-
-  import type { Snippet } from 'svelte'
   import SettingsRow from '$lib/components/molecules/SettingsRow.svelte'
   import { Slider } from '$lib/components/ui/slider'
 
@@ -14,7 +12,6 @@
     max: number
     step: number | number[]
     format?: (value: number) => string
-    extra?: Snippet
     onchange: (value: number) => void
   }
 
@@ -28,7 +25,6 @@
     max,
     step,
     format = String,
-    extra,
     onchange,
   }: Props = $props()
 
@@ -104,5 +100,4 @@
     onValueChange={change}
     onValueCommit={finish}
   />
-  {@render extra?.()}
 </SettingsRow>
