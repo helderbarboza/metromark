@@ -33,10 +33,7 @@
 <Field.Field
   orientation='horizontal'
   class={cn(
-    `
-      flex min-h-16 items-center justify-between gap-4 rounded-sm border border-(--border)
-      bg-(--card) px-4 py-3
-    `,
+    `flex min-h-16 items-center justify-between gap-4 rounded-sm bg-muted/25 px-4 py-3`,
     className,
   )}
   {...rest}

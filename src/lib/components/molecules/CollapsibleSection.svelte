@@ -4,6 +4,8 @@
   import type { HTMLAttributes } from 'svelte/elements'
   import Icon from '$lib/components/atoms/Icon.svelte'
   import { cn } from '$lib/utils.js'
+  import { cubicOut } from 'svelte/easing'
+  import { slide } from 'svelte/transition'
 
   interface Props extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children'> {
     icon: IconName
@@ -40,7 +42,7 @@
 </script>
 
 <div
-  class={cn('overflow-hidden rounded-sm border border-(--border) bg-(--card)', className)}
+  class={cn('overflow-hidden rounded-sm bg-muted/25', className)}
   {...rest}
 >
   <div class='relative flex min-h-16 items-center gap-3 px-4 py-3'>
@@ -90,7 +92,13 @@
       `, { 'rotate-180': open })}
     />
   </div>
-  <div id={contentId} class='border-t border-(--border) bg-(--card)' hidden={!open}>
-    {@render children()}
-  </div>
+  {#if open}
+    <div
+      transition:slide={{ axis: 'y', easing: cubicOut }}
+      id={contentId}
+      class='border-t border-border'
+    >
+      {@render children()}
+    </div>
+  {/if}
 </div>
