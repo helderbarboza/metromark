@@ -43,8 +43,9 @@ export function createDialogCommand(
     }
   }
 
-  async function send(command: Command, close = true): Promise<void> {
-    state.busy = true
+  async function execute(command: Command, close: boolean, trackBusy: boolean): Promise<void> {
+    if (trackBusy)
+      state.busy = true
     state.error = ''
     try {
       const ok = await getCommand()(command)
@@ -59,9 +60,18 @@ export function createDialogCommand(
       fail(failure)
     }
     finally {
-      state.busy = false
+      if (trackBusy)
+        state.busy = false
     }
   }
 
-  return { state, send, run }
+  async function send(command: Command): Promise<void> {
+    await execute(command, true, true)
+  }
+
+  async function save(command: Command): Promise<void> {
+    await execute(command, false, false)
+  }
+
+  return { state, send, save, run }
 }

@@ -884,3 +884,52 @@ test('background tab shares display values and links to Advanced performance', a
   await expect(dialog.getByText('Performance priority', { exact: true })).toBeVisible()
   await expect(dialog.getByRole('button', { name: 'Run benchmark', exact: true })).toBeHidden()
 })
+
+test('settings slider pointer drag releases on pointerup and does not ghost-drag', async ({ page }) => {
+  await start(page)
+  await page.locator('#board').click({
+    button: 'right',
+    position: { x: 25, y: 20 },
+  })
+  await page.getByRole('menuitem', { name: 'Appearance & settings', exact: true }).click()
+  const dialog = page.getByRole('complementary', { name: 'Settings' })
+  await dialog.getByRole('tab', { name: 'Background', exact: true }).click()
+  const backgroundType = dialog.getByRole('combobox', { name: 'Background type', exact: true })
+  await backgroundType.click()
+  await page.getByRole('option', { name: 'Shader' }).click()
+
+  const opacity = dialog.getByRole('slider', { name: 'Opacity' })
+  await opacity.scrollIntoViewIfNeeded()
+  const geometry = await opacity.evaluate((thumb) => {
+    const root = thumb.parentElement!.getBoundingClientRect()
+    const thumbBox = thumb.getBoundingClientRect()
+    return {
+      rootLeft: root.left,
+      rootWidth: root.width,
+      centerY: thumbBox.top + thumbBox.height / 2,
+      thumbCenterX: thumbBox.left + thumbBox.width / 2,
+    }
+  })
+  await page.mouse.move(geometry.thumbCenterX, geometry.centerY)
+  await page.mouse.down()
+  await page.mouse.move(geometry.rootLeft + geometry.rootWidth * 0.3, geometry.centerY, { steps: 12 })
+  await page.mouse.up()
+
+  const valueNow = async () => Number(await opacity.getAttribute('aria-valuenow'))
+  await expect.poll(valueNow).toBeCloseTo(0.3, 1)
+
+  const savedOpacity = async () => {
+    const background = (await presentation(page)).settings.background
+    return 'opacity' in background
+      ? background.opacity
+      : undefined
+  }
+  await expect.poll(savedOpacity).toBeCloseTo(0.3, 2)
+
+  await page.waitForTimeout(400)
+  await page.mouse.move(geometry.rootLeft + geometry.rootWidth * 0.8, geometry.centerY)
+  expect(await valueNow()).toBeCloseTo(0.3, 1)
+
+  await dialog.getByRole('switch', { name: 'Parallax', exact: true }).click()
+  expect(await opacity.getAttribute('aria-disabled')).toBe('false')
+})

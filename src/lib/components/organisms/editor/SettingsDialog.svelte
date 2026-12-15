@@ -42,7 +42,7 @@
     onresetpreview,
   }: Props = $props()
 
-  const { state: command, send, run } = createDialogCommand(() => oncommand, () => onclose)
+  const { state: command, send, save, run } = createDialogCommand(() => oncommand, () => onclose)
 
   const densities = DENSITY_VALUES
   const gridViews = GRID_VIEW_IDS
@@ -57,7 +57,7 @@
   let confirmPreview = $state(false)
 
   async function setting(patch: Partial<Settings>) {
-    await send({ type: 'settings.update', patch }, false)
+    await save({ type: 'settings.update', patch })
   }
 
   let activeTab = $state('general')
