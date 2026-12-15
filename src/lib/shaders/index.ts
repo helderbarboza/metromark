@@ -1,4 +1,5 @@
 import type { ShaderDefinition } from './types'
+import { aurora } from './aurora'
 import { clouds } from './clouds'
 import { flow } from './flow'
 import { incense } from './incense'
@@ -8,6 +9,7 @@ import { swissAlps } from './swiss_alps'
 
 export type { ShaderDefinition } from './types'
 export const shaders = {
+  aurora,
   clouds,
   flow,
   incense,

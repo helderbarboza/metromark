@@ -32,4 +32,5 @@ export interface ShaderDefinition {
   glslVersion?: 100 | 300
   passes?: readonly ShaderPass[]
   renderScale?: number
+  themeColors?: boolean
 }

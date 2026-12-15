@@ -1,4 +1,5 @@
 import type { PassChannel, ShaderDefinition, ShaderPass, TextureSource } from './types'
+import { getThemeColors, parseHexColor } from '$lib/theme-colors'
 
 const MAX_CHANNELS = 4
 const NOISE_TEXTURE_SIZE_MATCHING_HARDCODED_SHADER_DIVISORS = 256
@@ -235,6 +236,8 @@ interface PassRuntime {
     frame: WebGLUniformLocation | null
     timeOfDay: WebGLUniformLocation | null
     channelResolution: WebGLUniformLocation | null
+    themeBase: WebGLUniformLocation | null
+    themeAccents: WebGLUniformLocation | null
     samplers: Array<WebGLUniformLocation | null>
   }
   buffer: BufferTargets | null
@@ -415,6 +418,12 @@ export function createPipeline(options: PipelineOptions): ShaderPipeline {
           frame: gl.getUniformLocation(program, 'iFrame'),
           timeOfDay: gl.getUniformLocation(program, 'iTimeOfDay'),
           channelResolution: gl.getUniformLocation(program, 'iChannelResolution[0]'),
+          themeBase: definition.themeColors
+            ? gl.getUniformLocation(program, 'uBase00')
+            : null,
+          themeAccents: definition.themeColors
+            ? gl.getUniformLocation(program, 'uAccent[0]')
+            : null,
           samplers,
         },
         buffer,
@@ -569,6 +578,17 @@ export function createPipeline(options: PipelineOptions): ShaderPipeline {
 
     let timeOfDay = localTimeOfDay()
     const channelResolution = new Float32Array(MAX_CHANNELS * 3)
+    const themeBaseColor = new Float32Array(3)
+    const themeAccentColors = new Float32Array(24)
+    let themeColorsDirty = definition.themeColors === true
+    const refreshThemeColors = () => {
+      const colors = getThemeColors()
+      themeBaseColor.set(parseHexColor(colors.base) ?? [0, 0, 0])
+      colors.accents.forEach((hex, index) => {
+        themeAccentColors.set(parseHexColor(hex) ?? [0, 0, 0], index * 3)
+      })
+      themeColorsDirty = false
+    }
     const warnedChannels = new Set<string>()
 
     const drawPass = (pass: PassRuntime, time: number) => {
@@ -615,6 +635,14 @@ export function createPipeline(options: PipelineOptions): ShaderPipeline {
       }
       if (pass.uniform.channelResolution)
         gl.uniform3fv(pass.uniform.channelResolution, channelResolution)
+      if (definition.themeColors) {
+        if (themeColorsDirty)
+          refreshThemeColors()
+        if (pass.uniform.themeBase)
+          gl.uniform3fv(pass.uniform.themeBase, themeBaseColor)
+        if (pass.uniform.themeAccents)
+          gl.uniform3fv(pass.uniform.themeAccents, themeAccentColors)
+      }
 
       if (pass.uniform.resolution)
         gl.uniform3f(pass.uniform.resolution, width, height, 1)
@@ -726,6 +754,19 @@ export function createPipeline(options: PipelineOptions): ShaderPipeline {
     }
 
     const hasMouse = passes.some(pass => pass.uniform.mouse !== null)
+
+    if (definition.themeColors && typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') {
+      const observer = new MutationObserver(() => {
+        themeColorsDirty = true
+        if (!disposed)
+          renderFrame(renderedTime)
+      })
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme', 'class', 'style'],
+      })
+      disposers.push(() => observer.disconnect())
+    }
 
     return {
       renderFrame,

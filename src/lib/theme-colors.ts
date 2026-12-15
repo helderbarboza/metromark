@@ -1,5 +1,6 @@
 import { foreground } from '$lib/color.js'
 
+const FALLBACK_BASE = '#1e1e2e'
 const FALLBACK_PALETTE = [
   '#af572f',
   '#6559b4',
@@ -21,11 +22,22 @@ const ACCENT_KEYS = [
   'base0F',
 ]
 
-export function getThemeAccentColors(): string[] {
-  if (typeof document === 'undefined')
-    return FALLBACK_PALETTE
+export function getThemeColors(): { base: string, accents: string[] } {
+  if (typeof document === 'undefined') {
+    return {
+      base: FALLBACK_BASE,
+      accents: [...FALLBACK_PALETTE],
+    }
+  }
   const styles = getComputedStyle(document.documentElement)
-  return ACCENT_KEYS.map((key, i) => styles.getPropertyValue(`--${key}`).trim() || FALLBACK_PALETTE[i])
+  return {
+    base: styles.getPropertyValue('--base00').trim() || FALLBACK_BASE,
+    accents: ACCENT_KEYS.map((key, i) => styles.getPropertyValue(`--${key}`).trim() || (FALLBACK_PALETTE[i] ?? FALLBACK_BASE)),
+  }
+}
+
+export function getThemeAccentColors(): string[] {
+  return getThemeColors().accents
 }
 
 function isValidHexColor(value: string): boolean {
@@ -38,6 +50,17 @@ function normalizeHexColor(value: string): string {
   return hex.length === 3
     ? `#${hex.split('').map(c => c + c).join('')}`
     : `#${hex}`
+}
+
+export function parseHexColor(value: string): [number, number, number] | null {
+  if (!isValidHexColor(value))
+    return null
+  const hex = normalizeHexColor(value).slice(1)
+  return [
+    Number.parseInt(hex.slice(0, 2), 16) / 255,
+    Number.parseInt(hex.slice(2, 4), 16) / 255,
+    Number.parseInt(hex.slice(4, 6), 16) / 255,
+  ]
 }
 
 export function resolveTileColors(tile: { color?: string, colorIndex: number }): { bg: string, fg: number } {

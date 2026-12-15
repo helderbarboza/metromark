@@ -1,5 +1,5 @@
 import { foreground } from '$lib/color.js'
-import { resolveTileColors } from '$lib/theme-colors.js'
+import { getThemeColors, parseHexColor, resolveTileColors } from '$lib/theme-colors.js'
 import { describe, expect, it } from 'vitest'
 
 describe('foreground', () => {
@@ -33,6 +33,39 @@ describe('foreground', () => {
   it('supports array input', () => {
     expect(foreground([255, 255, 255])).toBe(0)
     expect(foreground([0, 0, 0])).toBe(1)
+  })
+})
+
+describe('parseHexColor', () => {
+  it('parses six-digit hex to unit channels', () => {
+    expect(parseHexColor('#ff8040')).toEqual([1, 128 / 255, 64 / 255])
+  })
+
+  it('expands three-digit hex', () => {
+    expect(parseHexColor('#f80')).toEqual([1, 136 / 255, 0])
+  })
+
+  it('accepts hex without a leading hash', () => {
+    expect(parseHexColor('1e1e2e')).toEqual([30 / 255, 30 / 255, 46 / 255])
+  })
+
+  it('returns null for invalid input', () => {
+    expect(parseHexColor('')).toBeNull()
+    expect(parseHexColor('#12')).toBeNull()
+    expect(parseHexColor('#gggggg')).toBeNull()
+    expect(parseHexColor('red')).toBeNull()
+  })
+})
+
+describe('getThemeColors', () => {
+  it('returns a base and eight accents without a document', () => {
+    const colors = getThemeColors()
+    expect(colors.base).toBe('#1e1e2e')
+    expect(colors.accents).toHaveLength(8)
+    for (const accent of colors.accents) {
+      expect(accent.startsWith('#')).toBe(true)
+      expect(parseHexColor(accent)).not.toBeNull()
+    }
   })
 })
 

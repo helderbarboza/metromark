@@ -12,6 +12,11 @@ describe('shader registry', () => {
       expect(getShader(definition.id)).toBe(definition)
   })
 
+  it('resolves the aurora id', () => {
+    expect(getShader('aurora')).toBe(shaders.aurora)
+    expect(shaders.aurora.themeColors).toBe(true)
+  })
+
   it('resolves the swiss alps id', () => {
     expect(getShader('swiss-alps')).toBe(shaders['swiss-alps'])
   })
