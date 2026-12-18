@@ -2,6 +2,12 @@ import type { GridView } from '$lib/layout'
 import type { GroupView, Snapshot } from '$lib/types'
 import { reconcileLayout, rowsForGridView } from '$lib/layout'
 
+/**
+ * Filters groups by the selected browser-container root and the search query.
+ * A tile matches when the group's path, the tile title, or (for bookmarks) the
+ * URL contains the query. Groups whose matching tiles reconcile to an empty
+ * layout are hidden.
+ */
 export function filterVisibleGroups(
   groups: GroupView[],
   rootFilter: string,

@@ -8,5 +8,11 @@ export interface SettingsContext {
   focusTab: (tab: string) => void
 }
 
+/**
+ * Settings values for the settings dialog's subtree. Set once by the dialog
+ * as a getter closure so consumers reading it inside `$derived` stay reactive.
+ * There is no fallback for a missing provider: `getSettingsContext()` throws,
+ * and every consumer mounts under the dialog.
+ */
 export const [getSettingsContext, setSettingsContext]
   = createContext<() => SettingsContext>()

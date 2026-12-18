@@ -1,5 +1,6 @@
 const KEY = 'metromark.playlist-cursor'
 
+/** The subset of the Storage interface the cursor needs; tests inject a fake. */
 export interface PlaylistCursorStorage {
   getItem: (key: string) => string | null
   setItem: (key: string, value: string) => void
@@ -32,6 +33,12 @@ function readMap(storage: PlaylistCursorStorage | undefined): Record<string, num
   }
 }
 
+/**
+ * Create the cursor store. Defaults to localStorage (it works in the
+ * extension new-tab page and the isolated preview); storage that is missing
+ * or refuses to read turns the sequential mode into "start at 0" without
+ * failing the page.
+ */
 export function createPlaylistCursorStore(
   storage: PlaylistCursorStorage | undefined
     = typeof globalThis.localStorage === 'undefined'

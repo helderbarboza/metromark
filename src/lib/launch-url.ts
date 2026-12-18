@@ -1,3 +1,9 @@
+/**
+ * Launch-time URL policy. Bookmark addresses stay verbatim in the browser tree;
+ * this guard decides whether an address may be opened. It uses a denylist on
+ * purpose: custom protocol handlers and future schemes must keep working.
+ */
+
 export type LaunchUrlCheck
   = | { ok: true, url: string }
     | { ok: false, reason: 'empty' | 'unsafe-scheme' }

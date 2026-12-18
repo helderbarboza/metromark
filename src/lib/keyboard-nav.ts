@@ -15,6 +15,13 @@ export interface KeyboardNavDeps {
   focusSearch: () => void
 }
 
+/**
+ * Board-level keyboard shortcuts for the new tab page.
+ *
+ * Owns the `kbMenu` flag: Shift+F10 and the Menu key produce a contextmenu
+ * whose coordinates still point at the last mouse position, so selectTile
+ * and handleContextMenu need to know the event was keyboard-driven.
+ */
 export class KeyboardNav {
   kbMenu = false
 

@@ -15,6 +15,7 @@ export async function openKeyValueDb(
   })
 }
 
+/** Resolve when a transaction completes; reject with `fallback` when it fails or aborts without an error. */
 export async function transactionDone(tx: IDBTransaction, fallback: string): Promise<void> {
   return new Promise((resolve, reject) => {
     tx.oncomplete = () => resolve()

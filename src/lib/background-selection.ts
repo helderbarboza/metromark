@@ -13,6 +13,7 @@ export type MediaBackground = ImageBackgroundSettings | ShaderBackgroundSettings
 export type AnimatedBackground = ShaderBackgroundSettings | YoutubeBackgroundSettings
 export type BackgroundCache = Partial<Record<BackgroundType, BackgroundSelection>>
 
+/** All optional fields of the media variants, without their discriminating `type`. */
 export type BackgroundPatch = Partial<Omit<ImageBackgroundSettings, 'type'>>
   & Partial<Omit<ShaderBackgroundSettings, 'type'>>
   & Partial<Omit<YoutubeBackgroundSettings, 'type'>>
@@ -80,6 +81,10 @@ function sharedValues(background: BackgroundSelection): SharedValues {
   return values
 }
 
+/**
+ * Build the next variant. Shared display values carry over from `previous`;
+ * type-specific values are restored from the cache when available.
+ */
 export function mergeBackgroundSelection(
   previous: BackgroundSelection,
   nextType: BackgroundType,

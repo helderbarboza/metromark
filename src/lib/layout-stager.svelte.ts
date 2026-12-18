@@ -1,5 +1,11 @@
 import type { Command, Layout } from '$lib/types'
 
+/**
+ * Batches within-folder drag layouts into one cross-group `layout.commit`
+ * command. Source and destination callbacks belong to one gesture, so they
+ * are collapsed by a short timer. Source removal during a drag is not a
+ * deletion.
+ */
 export class LayoutStager {
   draftLayouts = $state.raw<Record<string, Layout>>({})
   #timer: ReturnType<typeof setTimeout> | undefined

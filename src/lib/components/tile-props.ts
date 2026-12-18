@@ -1,5 +1,9 @@
 import type { TileSize } from '$lib/types'
 
+/**
+ * Props shared by TileShell and the concrete tiles (BookmarkTile, FolderTile).
+ * Keep these names stable: GridTile, MetroGroup and the stories pass them.
+ */
 export interface CommonTileProps {
   size: TileSize
   selected?: boolean
@@ -24,6 +28,7 @@ export interface CommonTileProps {
   onpointercancel?: (event: PointerEvent) => void
 }
 
+/** Colors handed to the shell's `content` snippet so children do not re-resolve them. */
 export interface TileContentArgs {
   bg: string
   fg: string

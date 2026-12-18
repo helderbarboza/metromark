@@ -25,6 +25,7 @@ function isGlyphRecord(value: unknown): value is GlyphRecord {
     && Number.isFinite(value.lastChecked)
 }
 
+/** Read a stored glyph. Returns undefined for unknown keys, malformed records, or any failure. */
 export async function loadCachedGlyph(key: string): Promise<GlyphRecord | undefined> {
   try {
     const db = await openDb()
@@ -48,6 +49,7 @@ export async function loadCachedGlyph(key: string): Promise<GlyphRecord | undefi
   }
 }
 
+/** Store a glyph and evict the oldest entries when the cap is exceeded. Failures are logged and ignored. */
 export async function saveCachedGlyph(record: GlyphRecord): Promise<void> {
   try {
     const db = await openDb()

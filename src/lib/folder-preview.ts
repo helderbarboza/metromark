@@ -2,6 +2,11 @@ import type { Appearance, BookmarkNode, Layout, PreviewCell, TileSize } from '$l
 import { isBookmark, isFolder } from '$lib/tree'
 import { website } from '$lib/tree-utils'
 
+/**
+ * Folder tile shape (Windows-style live preview). The title occupies the last
+ * grid row and spans all columns; the remaining rows render the first children
+ * in the folder's own layout order.
+ */
 export const FOLDER_COLUMNS: Record<TileSize, number> = {
   small: 2,
   medium: 3,

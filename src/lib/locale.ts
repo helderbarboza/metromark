@@ -41,6 +41,11 @@ function environmentCandidates(): string[] {
   return candidates
 }
 
+/**
+ * Resolve the effective locale for a `language` setting. `auto` (or an
+ * unrecognized stored value) infers from the environment: exact match first,
+ * then the base language subtag, then English.
+ */
 export function resolveLocale(setting: string | undefined, candidates?: string[]): AppLocale {
   if (isLanguageSetting(setting) && setting !== 'auto')
     return setting
@@ -58,6 +63,7 @@ export function resolveLocale(setting: string | undefined, candidates?: string[]
   return 'en'
 }
 
+/** The last persisted `language` setting, for pre-snapshot rendering. Defaults to `auto`. */
 export function provisionalLanguageSetting(): LanguageSetting {
   try {
     if (typeof localStorage !== 'undefined') {
@@ -111,6 +117,7 @@ export function applyLocale(setting: LanguageSetting | string | undefined, optio
   return resolved
 }
 
+/** Translation functions for non-Svelte modules; re-read at every call. */
 export function getT() {
   if (activeLocale === null) {
     loadLocalesOnce()

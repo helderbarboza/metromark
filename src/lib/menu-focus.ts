@@ -1,3 +1,8 @@
+/**
+ * bits-ui focuses the menu content element when a menu opens via contextmenu,
+ * which skips the first item. Menus in this app open with the first command
+ * focused, so this helper is used as the Content `onOpenAutoFocus` handler.
+ */
 export function focusFirstMenuItem(
   event: Event,
   container: HTMLElement | null | undefined,

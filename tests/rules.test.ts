@@ -185,7 +185,8 @@ function findJavaScriptCommentLines(text: string): number[] {
       const commentBody = commentText.startsWith('//')
         ? commentText.slice(2)
         : commentText.slice(2, -2)
-      if (!generatedMarkerPattern.test(commentBody) && !commentBody.includes('SPDX-License-Identifier') && !sourceLinkPattern.test(commentBody))
+      const isExportDoc = commentText.startsWith('/**') && /^export\b/.test(text.slice(scanner.getTokenEnd()).trimStart())
+      if (!isExportDoc && !generatedMarkerPattern.test(commentBody) && !commentBody.includes('SPDX-License-Identifier') && !sourceLinkPattern.test(commentBody))
         lines.push(lineNumberAtOffset(text, scanner.getTokenStart()))
     }
     token = scanner.scan()
@@ -259,6 +260,11 @@ describe('no-comments rule surfaces eslint cannot parse', () => {
 
   it('flags javascript comments and allows generated markers', () => {
     const sample = `const url = 'https://example.com'\n// BEGIN GENERATED THEME COLORS\n// note\n// see https://example.com/spec`
+    expect(findJavaScriptCommentLines(sample)).toEqual([3])
+  })
+
+  it('allows JSDoc directly before an export', () => {
+    const sample = '/** documented */\nexport const value = 1\n/** undocumented */\nconst other = 2'
     expect(findJavaScriptCommentLines(sample)).toEqual([3])
   })
 

@@ -76,6 +76,10 @@ export function getThemeSelections(): ThemeSelections {
   return { ...selections }
 }
 
+/**
+ * Choose the theme to use for one mode. This never changes the light/dark mode.
+ * The active data-theme is updated only when `targetMode` is the current mode.
+ */
 export function setThemeForMode(targetMode: 'light', theme: LightTheme): void
 export function setThemeForMode(targetMode: 'dark', theme: DarkTheme): void
 export function setThemeForMode(targetMode: ThemeMode, theme: ThemeChoice): void {

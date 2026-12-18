@@ -1,3 +1,10 @@
+/*
+Single source of truth for themes. Hex values come verbatim from the
+Tinted Theming gallery (base16 schemes, https://tinted-theming.github.io/tinted-gallery/).
+The theme blocks in src/styles.css and the THEME_COLORS map in public/init-mode.js
+are GENERATED from this file. Run `npm run generate:themes` after editing; do not edit
+the marked regions by hand.
+*/
 export interface Theme {
   name: string
   mode: 'light' | 'dark'

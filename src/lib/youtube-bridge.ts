@@ -1,5 +1,6 @@
 import type { PlaylistCursorStore } from '$lib/playlist-cursor'
 
+/** How a playlist picks its starting video when a page loads. */
 export type PlaylistOrder = 'shuffle' | 'sequential'
 
 const YT_STATE = Object.freeze({
@@ -22,6 +23,14 @@ const STATE_LABEL: Record<string, YtStateName> = {
   '5': 'cued',
 }
 
+/**
+ * The one genuinely unknown thing here: how the widget learns which origin to
+ * trust as its controller. It normally reads the `origin` embed parameter, or
+ * falls back to the referring document. A `chrome-extension://` origin is
+ * neither obviously allowed nor obviously rejected, so we try all three shapes
+ * in order and keep the first one that answers. Each attempt costs one iframe
+ * reload (about 1 s) and only happens if the previous one went silent.
+ */
 export const HANDSHAKES = Object.freeze([
   {
     id: 'origin',
@@ -164,6 +173,11 @@ interface PlayerResponse {
   state?: number
 }
 
+/**
+ * The bridge itself; used by the YoutubeBackground component. Everything happens
+ * through postMessage to the iframe's contentWindow — no remote scripts load
+ * into the extension page.
+ */
 export class YoutubeBackgroundBridge {
   #frame: BridgeFrame
   #opts: {

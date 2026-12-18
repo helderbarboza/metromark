@@ -3,6 +3,7 @@ import { BACKGROUND_DEFAULTS } from '$lib/config'
 import { getT } from '$lib/locale'
 
 const MAX_UPLOAD_BYTES = 25 * 1024 * 1024
+/** Stored size cap for a legacy inline data URI, in characters (~2.6 MB decoded). Only for pre-existing inline uploads; new uploads use IndexedDB. */
 export const MAX_STORED_CHARACTERS = 3_500_000
 const MAX_DIMENSION = 2560
 
@@ -22,6 +23,7 @@ export function isDataImageUri(value: string): boolean {
   return DATA_IMAGE_URI.test(value)
 }
 
+/** True for `idb:<uuid>` references into the IndexedDB background-media store. */
 export function isMediaKey(value: string): boolean {
   return MEDIA_KEY.test(value)
 }
@@ -36,6 +38,7 @@ function isHttpImageUrl(value: string): boolean {
   }
 }
 
+/** Size checks for a file picked by the user. Throws with a message meant for the UI. */
 export function validateUploadFile(file: { type: string, size: number }): void {
   if (!ALLOWED_UPLOAD_TYPES.includes(file.type)) {
     throw new Error(
@@ -48,6 +51,12 @@ export function validateUploadFile(file: { type: string, size: number }): void {
     throw new Error(getT().backgroundErrors.fileTooLarge())
 }
 
+/**
+ * A background URL is either empty (not set), a remote http(s) address, an
+ * `idb:<uuid>` reference into the IndexedDB media store (uploads above the
+ * legacy cap, and all new uploads), or a legacy base64 data:image URI.
+ * Anything else — including `javascript:`, `file:` and non-image `data:` URIs — is rejected.
+ */
 export function validateBackgroundUrl(value: string): string {
   const url = value.trim()
   if (url === '')
@@ -84,6 +93,11 @@ export interface ClampedDimensions {
   scaled: boolean
 }
 
+/**
+ * One-time migration: `parallaxZoom` used to be stored as whole percentages
+ * (150 means 1.5×). Rescale those to factors and clamp everything to the
+ * supported 1…4 range. Values inside the range are left untouched.
+ */
 export function normalizeImageBackgroundSettings(settings: Settings): Settings {
   const background = settings.background
   if (background.type !== 'image' || background.parallaxZoom === undefined)

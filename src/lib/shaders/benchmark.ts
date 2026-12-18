@@ -7,6 +7,7 @@ const MEASURE_FRAMES = 50
 
 const IMAGES_TIMEOUT_MS = 3000
 
+/** Frame-time buckets in milliseconds, calibrated at 480x270 / scale 1. */
 export const EXCELLENT_MAX_MS = 2
 export const GOOD_MAX_MS = 4
 export const MODERATE_MAX_MS = 6
@@ -63,6 +64,16 @@ export interface BenchmarkShaderOptions {
   signalCheckedBetweenFramesOnly?: AbortSignal
 }
 
+/**
+ * Benchmark a single shader on a fresh, hidden canvas and context.
+ * Never throws; failures come back as `status: 'failed'`.
+ * Returns `null` when the run was aborted through `options.signal` — the
+ * in-flight shader is neither ok nor failed, and nothing is recorded for it.
+ *
+ * Note: cancellation is checked between rAF yields, so a single synchronous
+ * `gl.readPixels` cannot be interrupted. On real GPUs that stall is short; on
+ * software rasterizers a heavy shader can take seconds to stop.
+ */
 export async function benchmarkShader(
   definition: ShaderDefinition,
   options: BenchmarkShaderOptions = {},

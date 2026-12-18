@@ -13,6 +13,11 @@ interface Bucket {
   blue: number
 }
 
+/**
+ * Find the most common chromatic color in RGBA pixel data.
+ * Returns null when the icon has no usable accent color, such as a
+ * black-and-white logo or a fully transparent image.
+ */
 export function extractDominantColor(pixels: ArrayLike<number>): Rgb | null {
   const buckets = new Map<number, Bucket>()
 
@@ -58,6 +63,11 @@ export function extractDominantColor(pixels: ArrayLike<number>): Rgb | null {
   ]
 }
 
+/**
+ * Return the index of the perceptually nearest swatch, or undefined when
+ * the palette has no valid color. Comparisons use OKLab, so hues win over
+ * raw RGB distance.
+ */
 export function nearestSwatchIndex(rgb: Rgb, swatches: string[]): number | undefined {
   const target = rgbToOklab(rgb)
   let bestIndex: number | undefined
@@ -77,6 +87,7 @@ export function nearestSwatchIndex(rgb: Rgb, swatches: string[]): number | undef
   return bestIndex
 }
 
+/** Convert an sRGB color (0-255 channels) to OKLab: [lightness, a, b]. */
 export function rgbToOklab([red, green, blue]: Rgb): Rgb {
   const r = srgbToLinear(red)
   const g = srgbToLinear(green)

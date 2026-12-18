@@ -17,15 +17,20 @@ Chrome/Firefox MV3 extension that replaces the new tab with a MetroMark bookmark
 
 ## Code comments
 
-Do not write comments in code. Carry meaning in names, types, and tests. Put explanations in the commit, the issue, the PR, or this file.
+Do not write comments in code. Carry meaning in names, types, and tests. Put explanations in the commit, the issue, the PR, or this file. When in doubt, delete the comment.
 
-Exceptions, as enforced by `metromark/no-comments` in `eslint.config.mjs` and `tests/rules.test.ts`:
+Exceptions:
 
-- Legal or SPDX headers, and generated-file banners, as the first comment.
-- `BEGIN/END GENERATED THEMES` and `BEGIN/END GENERATED THEME COLORS` markers that `scripts/generate-themes.mjs` finds by exact string.
-- A comment that contains a source URL, for behaviour forced by a browser, platform, vendor, or protocol that we cannot change. Keep it brief and put the full explanation in this file.
+- Legal or license headers.
+- Generated-file banners, and the `BEGIN/END GENERATED THEMES` / `BEGIN/END GENERATED THEME COLORS` markers that `scripts/generate-themes.mjs` finds by exact string.
+- Issue or RFC links that explain a constraint code cannot express.
+- Doc comments that define a public API contract.
+- Non-obvious behavior forced by an external dependency, platform, vendor, or protocol. A surprise in our own code must become a rename, type, test, or lint rule instead.
+- TypeScript triple-slash directives.
 
-Do not add lint or TypeScript suppressions in first-party code. Fix the code or the rule.
+`metromark/no-comments` in `eslint.config.mjs` and `tests/rules.test.ts` enforce the mechanical part of this list. Lint cannot judge intent: it still allows any source URL and any JSDoc before an export, so review applies the narrower clauses.
+
+Do not add lint or TypeScript suppressions in first-party code. Fix the code or the rule. `eslint-comments/no-use` and `ts/ban-ts-comment` enforce this.
 
 This applies to TypeScript, Svelte, CSS, GLSL in `src/lib/shaders/`, HTML in Svelte templates, and shell scripts, not Markdown or user-facing copy. `src/lib/components/ui/**` and generated `src/i18n/i18n-*.ts` are excluded.
 

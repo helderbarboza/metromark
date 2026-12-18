@@ -1,3 +1,7 @@
+/**
+ * Swiss Alps, Buffer D: TXAA over the cloud pass, with a variance clamp on the
+ * history buffer. Verbatim from the export.
+ */
 export const BUFFER_D = `
 
 const ivec2 offsets[8u] = ivec2[]

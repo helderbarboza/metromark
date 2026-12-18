@@ -1,3 +1,8 @@
+/**
+ * Swiss Alps, Buffer B: ray marched terrain with iq's three-light model and height
+ * fog, written 1 pixel in 16 per frame and copied forward otherwise. Verbatim from
+ * the export.
+ */
 export const BUFFER_B = `
 
 const mat2 m2 = mat2(.8, -.6, .6, .8);

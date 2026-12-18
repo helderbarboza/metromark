@@ -24,6 +24,10 @@ float random (in vec2 st) {
                  * 43758.5453123);
 }
 
+/*
+2D Noise based on Morgan McGuire @morgan3d
+https://www.shadertoy.com/view/4dS3Wd
+*/
 float noise (in vec2 st) {
     vec2 i = floor(st);
     vec2 f = fract(st);

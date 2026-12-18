@@ -44,6 +44,7 @@ export const shaderBenchmark = {
   },
 }
 
+/** Cancel the in-flight run, if any. Shaders already measured keep their results. */
 export function cancelShaderBenchmarks(): void {
   activeRun?.abort()
 }

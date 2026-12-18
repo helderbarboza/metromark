@@ -12,6 +12,7 @@ export interface BookmarkTileDef {
   badge?: string | number
   url?: string
 }
+/** One preview cell inside a folder tile. Rendered read-only; not interactive. */
 export interface PreviewCell {
   id: string
   kind: TileKind

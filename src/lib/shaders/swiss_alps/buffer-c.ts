@@ -1,3 +1,8 @@
+/**
+ * Swiss Alps, Buffer C: the volumetric clouds - HZD-style density construction,
+ * cone-sampled light march, Henyey-Greenstein phase and Hillaire's scatter integral,
+ * written 1 pixel in 16 per frame. Verbatim from the export.
+ */
 export const BUFFER_C = `
 
 const vec3 noiseKernel[6u] = vec3[] 

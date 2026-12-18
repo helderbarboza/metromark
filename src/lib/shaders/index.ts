@@ -21,6 +21,12 @@ export const shaders = {
 export const shaderList: readonly ShaderDefinition[] = Object.values(shaders)
 const byId = new Map(shaderList.map(definition => [definition.id, definition]))
 
+/**
+ * Selection id for "no shader background" (base color only). Stored and
+ * persisted like a shader id, but it has no definition and renders nothing.
+ * It is the default selection so the new-tab page and the shader benchmark
+ * are not competing with a shader that was never asked for.
+ */
 export const NONE_SHADER_ID = 'none'
 
 export function getShader(id: string): ShaderDefinition | undefined {

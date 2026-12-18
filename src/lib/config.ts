@@ -1,8 +1,10 @@
 import type { Locales } from '$i18n/i18n-types'
 import * as v from 'valibot'
 
+/** Allowed values behind the settings picklists. The schemas below and the command checks share them. */
 export const DENSITY_VALUES = ['comfortable', 'compact'] as const
 export const GRID_VIEW_VALUES = ['classic', 'dock'] as const
+/** Locales shipped in this build, in display order (base locale first). */
 export const APP_LOCALES = ['en', 'de', 'fr', 'es', 'pt'] as const satisfies readonly Locales[]
 export const LANGUAGE_SETTING_VALUES = ['auto', ...APP_LOCALES] as const
 export const BACKGROUND_MODE_VALUES = ['tile', 'fullScreen'] as const

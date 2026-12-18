@@ -46,6 +46,11 @@ export function gridPlacements(keys: string[], cols: number): Placement[] {
   }))
 }
 
+/**
+ * Rectangle for every placement, snapped to whole pixels.
+ * Edges are rounded from fractional positions, so neighbours share an edge with a
+ * consistent gap and there are no hairline seams.
+ */
 export function layoutPlacements(placements: Placement[], opts: LayoutOptions): Map<string, Rect> {
   const { box, cols, gap = DEFAULT_GAP } = opts
   const pitch = unitSize(box.width, cols, gap) + gap

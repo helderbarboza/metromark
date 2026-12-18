@@ -18,6 +18,7 @@ type DrawableImage
     | HTMLCanvasElement
     | ImageBitmap
 
+/** Convert an icon image to a tinted silhouette PNG data URL. */
 export async function processIconImage(
   imageSource: IconImageSource,
   options: ProcessIconOptions,
@@ -184,6 +185,11 @@ export function blueOf(argb: number): number {
   return argb & 0xFF
 }
 
+/**
+ * Parse a `#rgb`, `#rgba`, `#rrggbb`, or `#rrggbbaa` CSS hex color into a
+ * 0xAARRGGBB int. DOM-free so unit tests can cover the caller migration
+ * from CSS strings to ARGB ints without canvas.
+ */
 export function cssColorToArgb(css: string): number {
   const hex = css.trim().replace(/^#/, '')
   const expand = (h: string) =>

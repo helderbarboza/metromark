@@ -15,6 +15,14 @@ const dominantCache = new Map<string, Rgb>()
 
 const DOMINANT_TIMEOUT = 5000
 
+/**
+ * Load a page's cached favicon and convert it to a Metro-tint silhouette.
+ * Fresh cache hits (last verified within 24 h) return the stored glyph with
+ * no image fetch at all. Otherwise the source is fingerprinted (16x16 decoded
+ * pixels) and only a real change triggers reconversion. Any revalidation
+ * failure falls back to the stored glyph; only when nothing is cached does it
+ * surface as an error so the caller can render the bundled fallback.
+ */
 export async function loadConvertedFavicon(
   pageUrl: string,
   tint: string,
@@ -121,6 +129,7 @@ function fingerprintDecodedPixels(img: HTMLImageElement): number {
   return fingerprintBytes(data)
 }
 
+/** Load a page's cached favicon as a regular data URL (no Metro conversion). */
 export async function loadFavicon(
   pageUrl: string,
 ): Promise<string> {
@@ -164,6 +173,11 @@ export async function loadFavicon(
   return task
 }
 
+/**
+ * Pick the theme swatch nearest to the favicon's dominant color.
+ * Returns undefined when the favicon is unavailable, has no usable color,
+ * or the palette is empty. Never throws; callers keep the hashed accent.
+ */
 export async function suggestAccentIndex(
   pageUrl: string,
   swatches: string[],

@@ -21,6 +21,13 @@ export function clampFaviconSize(size: number): number {
   return Math.max(16, Math.min(MAX_FAVICON_SIZE, Math.floor(size) || 64))
 }
 
+/**
+ * Build a Manifest V3 extension favicon-cache URL for a page.
+ * Returns null for blank, malformed, or non-http(s) input, or when the
+ * extension runtime URL helper is unavailable (web preview).
+ * Loading the URL fails on Firefox (no equivalent scheme); callers must
+ * fall back to the default SVG.
+ */
 export function buildExtensionFaviconUrl(
   pageUrl: string,
   size = 64,
