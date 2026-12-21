@@ -69,6 +69,42 @@ function isLayout(value: unknown): value is Layout {
   return Array.isArray(value)
 }
 
+function mergeLayoutItems(
+  currentValue: unknown,
+  sourceValue: unknown,
+  targetValue: unknown,
+  ids: Record<string, string>,
+  index: Map<string, BookmarkNode>,
+): Layout | undefined {
+  const current = isLayout(currentValue)
+    ? currentValue
+    : []
+  const source = isLayout(sourceValue)
+    ? sourceValue
+    : []
+  const target = isLayout(targetValue)
+    ? targetValue
+    : []
+  const targetIds = new Set(target.map(item => resolveId(ids, item.i)))
+  const next = current.filter((item) => {
+    const inSource = source.some(sourceItem => resolveId(ids, sourceItem.i) === item.i)
+    return !inSource || targetIds.has(item.i)
+  })
+  for (const item of target) {
+    const itemId = resolveId(ids, item.i)
+    if (!index.has(itemId))
+      continue
+    const at = next.findIndex(entry => entry.i === itemId)
+    if (at >= 0)
+      next[at] = { ...item, i: itemId }
+    else
+      next.push({ ...item, i: itemId })
+  }
+  if (next.length === 0 && currentValue === undefined)
+    return undefined
+  return next
+}
+
 function pathsOf(tree: BookmarkNode[]): Map<string, string[]> {
   const paths = new Map<string, string[]>()
   const walk = (nodes: BookmarkNode[], ancestors: string[]) => {
@@ -420,14 +456,6 @@ export async function applyHistoryDiff(
     }
   }
 
-  const remapLocal = (key: LocalKey, value: unknown): unknown => {
-    if (key === 'appearance' || !isLayout(value))
-      return structuredClone(value)
-    return value.map(item => ({
-      ...item,
-      i: resolveId(ids, item.i),
-    }))
-  }
   for (const [key, changes] of Object.entries(diff.local)) {
     const localKey = LOCAL_KEYS.find(candidate => candidate === key)
     const map = localKey === undefined
@@ -437,17 +465,21 @@ export async function applyHistoryDiff(
       continue
     for (const [id, change] of Object.entries(changes)) {
       const resolved = resolveId(ids, id)
+      if (localKey !== 'appearance') {
+        const merged = mergeLayoutItems(map[resolved], change[sourceKey], change[targetKey], ids, index)
+        if (merged !== undefined) {
+          map[resolved] = merged
+          applied++
+        }
+        continue
+      }
       const target = change[targetKey]
       const source = change[sourceKey]
       const current = map[resolved]
-      const targetValue = target === undefined
-        ? undefined
-        : remapLocal(localKey, target)
-      const sourceValue = source === undefined
-        ? undefined
-        : remapLocal(localKey, source)
-      if (targetValue === undefined) {
-        if (current !== undefined && sameJson(current, sourceValue)) {
+      if (target !== undefined && sameJson(current, target))
+        continue
+      if (target === undefined) {
+        if (current !== undefined && sameJson(current, source)) {
           delete map[resolved]
           applied++
         }
@@ -455,8 +487,8 @@ export async function applyHistoryDiff(
           skipped++
         }
       }
-      else if (current === undefined || sameJson(current, sourceValue)) {
-        map[resolved] = targetValue
+      else if (current === undefined || sameJson(current, source)) {
+        map[resolved] = structuredClone(target)
         applied++
       }
       else {
