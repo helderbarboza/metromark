@@ -66,6 +66,7 @@ const de: Translation = {
   },
   toast: {
     undo: 'Rückgängig',
+    redo: 'Wiederholen',
   },
   dialogs: {
     editBookmark: 'Lesezeichen bearbeiten',
@@ -106,7 +107,7 @@ const de: Translation = {
     browserBookmarksTarget: 'deinen Browser-Lesezeichen',
     bookmarkCount: '{count} Lesezeichen',
     nestedFolderCount: '{count} {{verschachtelter Ordner|verschachtelte Ordner}}',
-    undoHint: 'Du kannst 30 Sekunden lang Rückgängig verwenden. Wiederhergestellte Lesezeichen erhalten neue Browser-IDs.',
+    undoHint: 'Wiederhergestellte Lesezeichen erhalten neue Browser-IDs.',
     keepFolder: 'Ordner behalten',
     deleting: 'Wird gelöscht…',
     deleteFolder: 'Ordner löschen',
@@ -358,6 +359,7 @@ const de: Translation = {
     layoutsReset: 'Kachelanordnungen auf die Lesezeichen-Reihenfolge zurückgesetzt.',
     factoryResetDone: 'MetroMark auf Werkseinstellungen zurückgesetzt. Deine Lesezeichen wurden nicht verändert.',
     restored: 'Wiederhergestellt. Genau da, wo es hingehört.',
+    partialUndo: 'Rückgängig gemacht, was sicher war. Einige Elemente wurden anderswo geändert und übersprungen.',
   },
   errors: {
     colorIndexRange: 'Der Farbindex muss zwischen 0 und 7 liegen.',
@@ -409,6 +411,8 @@ const de: Translation = {
     tileAppearsTwice: 'Eine Kachel kann nicht zweimal in einem Ordner erscheinen.',
     invalidTileCoordinates: 'Ungültige Kachelkoordinaten oder Kachelgröße.',
     undoExpired: 'Diese Rückgängig-Aktion ist abgelaufen.',
+    undoOutdated: 'Es gibt eine neuere Änderung. Mache sie zuerst rückgängig.',
+    redoOutdated: 'Diese Wiederholung ist nicht mehr verfügbar.',
     alreadyRestored: 'Dieses Element wurde bereits wiederhergestellt.',
     partialRestore: 'Setze diese teilweise Wiederherstellung im ursprünglichen Ziel fort.',
     movedAgain: 'Dieses Element wurde erneut woanders verschoben. Rückgängig würde diese Änderung überschreiben.',

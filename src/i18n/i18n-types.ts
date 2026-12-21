@@ -270,6 +270,10 @@ type RootTranslation = {
 		 * U​n​d​o
 		 */
 		undo: string
+		/**
+		 * R​e​d​o
+		 */
+		redo: string
 	}
 	dialogs: {
 		/**
@@ -428,7 +432,7 @@ type RootTranslation = {
 		 */
 		nestedFolderCount: RequiredParams<'count'>
 		/**
-		 * Y​o​u​ ​c​a​n​ ​U​n​d​o​ ​f​o​r​ ​3​0​ ​s​e​c​o​n​d​s​.​ ​R​e​s​t​o​r​e​d​ ​b​o​o​k​m​a​r​k​s​ ​r​e​c​e​i​v​e​ ​n​e​w​ ​b​r​o​w​s​e​r​ ​I​D​s​.
+		 * R​e​s​t​o​r​e​d​ ​b​o​o​k​m​a​r​k​s​ ​r​e​c​e​i​v​e​ ​n​e​w​ ​b​r​o​w​s​e​r​ ​I​D​s​.
 		 */
 		undoHint: string
 		/**
@@ -1372,6 +1376,10 @@ type RootTranslation = {
 		 * R​e​s​t​o​r​e​d​.​ ​R​i​g​h​t​ ​w​h​e​r​e​ ​i​t​ ​b​e​l​o​n​g​s​.
 		 */
 		restored: string
+		/**
+		 * U​n​d​i​d​ ​w​h​a​t​ ​w​a​s​ ​s​a​f​e​.​ ​S​o​m​e​ ​i​t​e​m​s​ ​c​h​a​n​g​e​d​ ​e​l​s​e​w​h​e​r​e​ ​a​n​d​ ​w​e​r​e​ ​s​k​i​p​p​e​d​.
+		 */
+		partialUndo: string
 	}
 	errors: {
 		/**
@@ -1570,6 +1578,14 @@ type RootTranslation = {
 		 * T​h​i​s​ ​u​n​d​o​ ​h​a​s​ ​e​x​p​i​r​e​d​.
 		 */
 		undoExpired: string
+		/**
+		 * T​h​e​r​e​ ​i​s​ ​a​ ​n​e​w​e​r​ ​c​h​a​n​g​e​.​ ​U​n​d​o​ ​t​h​a​t​ ​f​i​r​s​t​.
+		 */
+		undoOutdated: string
+		/**
+		 * T​h​a​t​ ​r​e​d​o​ ​i​s​ ​n​o​ ​l​o​n​g​e​r​ ​a​v​a​i​l​a​b​l​e​.
+		 */
+		redoOutdated: string
 		/**
 		 * T​h​i​s​ ​i​t​e​m​ ​h​a​s​ ​a​l​r​e​a​d​y​ ​b​e​e​n​ ​r​e​s​t​o​r​e​d​.
 		 */
@@ -1833,6 +1849,10 @@ export type TranslationFunctions = {
 		 * Undo
 		 */
 		undo: () => LocalizedString
+		/**
+		 * Redo
+		 */
+		redo: () => LocalizedString
 	}
 	dialogs: {
 		/**
@@ -1988,7 +2008,7 @@ export type TranslationFunctions = {
 		 */
 		nestedFolderCount: (arg: { count: string | number | boolean }) => LocalizedString
 		/**
-		 * You can Undo for 30 seconds. Restored bookmarks receive new browser IDs.
+		 * Restored bookmarks receive new browser IDs.
 		 */
 		undoHint: () => LocalizedString
 		/**
@@ -2911,6 +2931,10 @@ export type TranslationFunctions = {
 		 * Restored. Right where it belongs.
 		 */
 		restored: () => LocalizedString
+		/**
+		 * Undid what was safe. Some items changed elsewhere and were skipped.
+		 */
+		partialUndo: () => LocalizedString
 	}
 	errors: {
 		/**
@@ -3109,6 +3133,14 @@ export type TranslationFunctions = {
 		 * This undo has expired.
 		 */
 		undoExpired: () => LocalizedString
+		/**
+		 * There is a newer change. Undo that first.
+		 */
+		undoOutdated: () => LocalizedString
+		/**
+		 * That redo is no longer available.
+		 */
+		redoOutdated: () => LocalizedString
 		/**
 		 * This item has already been restored.
 		 */

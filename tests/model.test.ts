@@ -14,6 +14,7 @@ function fixture(): Snapshot {
     revision: 0,
     mode: 'preview',
     undos: [],
+    redos: [],
   }
 }
 

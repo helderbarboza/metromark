@@ -66,6 +66,7 @@ const fr: Translation = {
   },
   toast: {
     undo: 'Annuler',
+    redo: 'Rétablir',
   },
   dialogs: {
     editBookmark: 'Modifier le favori',
@@ -106,7 +107,7 @@ const fr: Translation = {
     browserBookmarksTarget: 'tes favoris du navigateur',
     bookmarkCount: '{count} {{favori|favoris}}',
     nestedFolderCount: '{count} {{dossier imbriqué|dossiers imbriqués}}',
-    undoHint: 'Annuler reste disponible pendant 30 secondes. Les favoris restaurés reçoivent de nouveaux ID de navigateur.',
+    undoHint: 'Les favoris restaurés reçoivent de nouveaux ID de navigateur.',
     keepFolder: 'Garder le dossier',
     deleting: 'Suppression…',
     deleteFolder: 'Supprimer le dossier',
@@ -358,6 +359,7 @@ const fr: Translation = {
     layoutsReset: 'Dispositions des tuiles réinitialisées à l’ordre des favoris.',
     factoryResetDone: 'MetroMark réinitialisé aux valeurs d’usine. Tes favoris n’ont pas été modifiés.',
     restored: 'Restauré. Bien à sa place.',
+    partialUndo: 'Annulé ce qui était sûr. Certains éléments ont changé ailleurs et ont été ignorés.',
   },
   errors: {
     colorIndexRange: 'L’index de couleur doit être compris entre 0 et 7.',
@@ -409,6 +411,8 @@ const fr: Translation = {
     tileAppearsTwice: 'Une tuile ne peut pas apparaître deux fois dans un dossier.',
     invalidTileCoordinates: 'Coordonnées ou taille de tuile non valides.',
     undoExpired: 'Cette annulation a expiré.',
+    undoOutdated: 'Un changement plus récent existe. Annulez-le d’abord.',
+    redoOutdated: 'Ce rétablissement n’est plus disponible.',
     alreadyRestored: 'Cet élément a déjà été restauré.',
     partialRestore: 'Poursuis cette restauration partielle dans sa destination d’origine.',
     movedAgain: 'Cet élément a été déplacé ailleurs entre-temps. Annuler écraserait ce changement.',

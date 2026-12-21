@@ -1,4 +1,4 @@
-import type { AppData, BookmarkPort, Client, Command, CommandResult, Snapshot } from '$lib/types'
+import type { AppData, BookmarkPort, Client, Command, CommandResult, HistoryStore, Snapshot } from '$lib/types'
 import { normalizeTree } from '$lib/adapters/memory'
 import { inspectLaunchUrl } from '$lib/launch-url'
 import { getT } from '$lib/locale'
@@ -6,6 +6,7 @@ import { browser } from 'wxt/browser'
 
 export const MESSAGE_SCOPE = 'metromark/v1'
 const STORAGE_KEY = 'metromark.presentation.v1'
+const HISTORY_KEY = 'metromark.history.v1'
 export function nativeBookmarks(): BookmarkPort {
   return {
     async getTree() { return normalizeTree(await browser.bookmarks.getTree()) },
@@ -40,6 +41,9 @@ export function nativeBookmarks(): BookmarkPort {
 function isAppData(value: unknown): value is AppData {
   return typeof value === 'object' && value !== null
 }
+function isHistoryStore(value: unknown): value is HistoryStore {
+  return typeof value === 'object' && value !== null && 'schema' in value && value.schema === 2
+}
 
 export function nativePersistence() {
   return {
@@ -53,6 +57,15 @@ export function nativePersistence() {
         : undefined
     },
     async write(data: AppData) { await browser.storage.local.set({ [STORAGE_KEY]: data }) },
+    async readHistory() {
+      const result: unknown = (await browser.storage.local.get(HISTORY_KEY))[HISTORY_KEY]
+      return isHistoryStore(result)
+        ? result
+        : undefined
+    },
+    async writeHistory(history: HistoryStore) {
+      await browser.storage.local.set({ [HISTORY_KEY]: history })
+    },
   }
 }
 type Response = { ok: true, snapshot?: Snapshot, result?: CommandResult } | { ok: false, error: string }

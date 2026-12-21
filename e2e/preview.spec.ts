@@ -460,7 +460,6 @@ test('factory reset restores MetroMark defaults and keeps sample bookmarks', asy
       || value === null
       || !('appearance' in value)
       || !('layouts' in value)
-      || !('undos' in value)
       || !('settings' in value)
     ) {
       throw new Error('Missing presentation data.')
@@ -468,13 +467,11 @@ test('factory reset restores MetroMark defaults and keeps sample bookmarks', asy
     return {
       appearance: value.appearance,
       layouts: value.layouts,
-      undos: value.undos,
       settings: value.settings,
     }
   })
   expect(saved.appearance).toEqual({})
   expect(saved.layouts).toEqual({})
-  expect(saved.undos).toEqual([])
   expect(saved.settings).toEqual({
     density: 'comfortable',
     gridView: 'classic',

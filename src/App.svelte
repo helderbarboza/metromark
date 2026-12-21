@@ -69,7 +69,6 @@
   let selectionOrigin = $state<HTMLElement | null>(null)
   let focusRequest = $state(0)
   let busy = $state(false)
-  let now = $state(Date.now())
   let viewportHeight = $state(800)
   let scroller = $state<HTMLElement | null>(null)
   let searchInput = $state<HTMLInputElement | null>(null)
@@ -104,9 +103,10 @@
       query = ''
     },
     getUndos: () => snapshot?.undos ?? [],
-    getNow: () => now,
+    getRedos: () => snapshot?.redos ?? [],
     isDragging: () => dragging,
     onUndo: performUndo,
+    onRedo: performRedo,
     clearSelection,
     focusSearch: () => searchInput?.focus(),
   })
@@ -224,7 +224,6 @@
         message,
         actionLabel: $LL.app.turnOff(),
       },
-      undefined,
       () => {
         void execute({
           type: 'settings.update',
@@ -236,27 +235,31 @@
     )
   }
 
-  function showNotice(value: Notice, expiration?: number, onAction?: () => void) {
+  function showNotice(value: Notice, onAction?: () => void) {
     const tone = value.tone ?? 'success'
-    const duration
-      = expiration !== undefined
-        ? Math.max(expiration - Date.now(), 0)
-        : tone === 'error'
-        ? 9000
-        : 4500
+    const duration = tone === 'error'
+      ? 9000
+      : 4500
     const undoId = value.undoId
     const undoEntry
       = undoId === undefined
         ? undefined
-        : snapshot?.undos.find(
-          item => item.id === undoId && item.expiresAt > Date.now(),
-        )
-    const onClick = onAction ?? (undoEntry
-      ? () => performUndo(undoEntry.id)
+        : snapshot?.undos.find(item => item.id === undoId)
+    const redoEntry
+      = undoId === undefined
+        ? undefined
+        : snapshot?.redos.find(item => item.id === undoId)
+    const entry = undoEntry ?? redoEntry
+    const onClick = onAction ?? (entry
+      ? () => (undoEntry
+        ? performUndo(entry.id)
+        : performRedo(entry.id))
       : undefined)
     const actionLabel
-      = value.actionLabel ?? (undoEntry
-        ? $LL.toast.undo()
+      = value.actionLabel ?? (entry
+        ? (undoEntry
+          ? $LL.toast.undo()
+          : $LL.toast.redo())
         : undefined)
     const action = actionLabel === undefined || onClick === undefined
       ? undefined
@@ -289,16 +292,8 @@
       }
       if (result.changed)
         applySnapshot(result.snapshot)
-      if (result.notice) {
-        showNotice(
-          result.notice,
-          result.notice.undoId
-            ? result.snapshot.undos.find(
-              entry => entry.id === result.notice?.undoId,
-            )?.expiresAt
-            : undefined,
-        )
-      }
+      if (result.notice)
+        showNotice(result.notice)
       return true
     }
     catch (error) {
@@ -341,15 +336,6 @@
       .snapshot()
       .then((value) => {
         applySnapshot(value)
-        const pending = value.undos
-          .filter(entry => entry.expiresAt > Date.now())
-          .at(-1)
-        if (pending) {
-          showNotice(
-            { message: pending.label, undoId: pending.id },
-            pending.expiresAt,
-          )
-        }
       })
       .catch((error: unknown) => {
         loadError
@@ -363,9 +349,6 @@
     }
     resize()
     window.addEventListener('resize', resize)
-    const clock = setInterval(() => {
-      now = Date.now()
-    }, 300)
     const handleLanguageChange = () => {
       if ((snapshot?.settings.language ?? SETTINGS_DEFAULTS.language) === 'auto')
         applyLocale('auto', { persist: false })
@@ -377,7 +360,6 @@
       void settingsDebouncer.flush()
       client.dispose()
       window.removeEventListener('resize', resize)
-      clearInterval(clock)
       layoutStager.reset()
       clearTimeout(gestureTimer)
       clearTimeout(flashTimer)
@@ -659,9 +641,10 @@
     }, 180)
   }
   function performUndo(id: string) {
-    if (snapshot?.undos.find(entry => entry.id === id)?.needsDestination)
-      edit({ kind: 'restore', undoId: id })
-    else void execute({ type: 'undo', id })
+    void execute({ type: 'undo', id })
+  }
+  function performRedo(id: string) {
+    void execute({ type: 'redo', id })
   }
 </script>
 

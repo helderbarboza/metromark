@@ -42,10 +42,6 @@
   args={{ kind: 'copy', id: 'steam' }}
 />
 <Story
-  name='Restore to folder'
-  args={{ kind: 'restore', undoId: 'demo' }}
-/>
-<Story
   name='Settings drawer'
   args={{ kind: 'settings' }}
 />

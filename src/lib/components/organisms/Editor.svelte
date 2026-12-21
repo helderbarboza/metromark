@@ -82,7 +82,7 @@
       {oncommand}
       {onclose}
     />
-  {:else if spec.kind === 'move' || spec.kind === 'restore'}
+  {:else if spec.kind === 'move'}
     <DestinationDialog
       {spec}
       {node}

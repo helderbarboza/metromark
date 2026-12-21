@@ -66,6 +66,7 @@ const pt: Translation = {
   },
   toast: {
     undo: 'Desfazer',
+    redo: 'Refazer',
   },
   dialogs: {
     editBookmark: 'Editar favorito',
@@ -106,7 +107,7 @@ const pt: Translation = {
     browserBookmarksTarget: 'seus favoritos do navegador',
     bookmarkCount: '{count} {{favorito|favoritos}}',
     nestedFolderCount: '{count} {{pasta aninhada|pastas aninhadas}}',
-    undoHint: 'Você pode Desfazer por 30 segundos. Favoritos restaurados recebem novos IDs do navegador.',
+    undoHint: 'Favoritos restaurados recebem novos IDs do navegador.',
     keepFolder: 'Manter a pasta',
     deleting: 'Excluindo…',
     deleteFolder: 'Excluir pasta',
@@ -358,6 +359,7 @@ const pt: Translation = {
     layoutsReset: 'Disposições dos blocos redefinidas para a ordem dos favoritos.',
     factoryResetDone: 'MetroMark redefinido para os padrões de fábrica. Seus favoritos não foram alterados.',
     restored: 'Restaurado. Bem no lugar certo.',
+    partialUndo: 'Desfeito o que era seguro. Alguns itens mudaram em outro lugar e foram ignorados.',
   },
   errors: {
     colorIndexRange: 'O índice de cor deve ser de 0 a 7.',
@@ -409,6 +411,8 @@ const pt: Translation = {
     tileAppearsTwice: 'Um bloco não pode aparecer duas vezes numa pasta.',
     invalidTileCoordinates: 'Coordenadas ou tamanho de bloco inválidos.',
     undoExpired: 'Este Desfazer expirou.',
+    undoOutdated: 'Há uma alteração mais recente. Desfaça-a primeiro.',
+    redoOutdated: 'Esse refazer não está mais disponível.',
     alreadyRestored: 'Este item já foi restaurado.',
     partialRestore: 'Continue esta restauração parcial no destino original.',
     movedAgain: 'Este item foi movido novamente para outro lugar. Desfazer sobrescreveria essa mudança.',

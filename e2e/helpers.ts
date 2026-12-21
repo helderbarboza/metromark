@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 import { test as base, expect } from '@playwright/test'
 
 const PRESENTATION_FALLBACK: AppData = {
-  schema: 1,
+  schema: 2,
   appearance: {},
   layouts: {},
   dockLayouts: {},
@@ -17,7 +17,6 @@ const PRESENTATION_FALLBACK: AppData = {
     backgroundMode: 'fullScreen',
     background: { type: 'color', auto: true },
   },
-  undos: [],
 }
 
 export const test = base.extend<{ noPageErrors: void }>({

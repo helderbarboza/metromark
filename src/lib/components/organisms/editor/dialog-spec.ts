@@ -10,12 +10,10 @@ export interface DialogSpec {
     | 'move'
     | 'delete'
     | 'appearance'
-    | 'restore'
     | 'copy'
     | 'settings'
   id?: string
   parentId?: string
-  undoId?: string
 }
 
 export function dialogTitle(spec: DialogSpec, node?: BookmarkNode): string {
@@ -35,8 +33,6 @@ export function dialogTitle(spec: DialogSpec, node?: BookmarkNode): string {
       return t.deleteThisFolder()
     case 'appearance':
       return t.makeItYourOwn()
-    case 'restore':
-      return t.restoreToFolder()
     case 'copy':
       return t.copyWebsiteAddress()
     case 'settings':

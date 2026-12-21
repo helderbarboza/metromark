@@ -1,7 +1,7 @@
 import type { Command } from '$lib/types'
 import { MemoryBookmarks, MemoryPersistence } from '$lib/adapters/memory'
 import { SETTINGS_DEFAULTS } from '$lib/config'
-import { BookmarkCoordinator, UNDO_TTL } from '$lib/coordinator'
+import { BookmarkCoordinator } from '$lib/coordinator'
 import { demoData, demoTree } from '$lib/demo'
 import { flatten, indexTree, isBookmark, projectGroups } from '$lib/tree'
 import * as v from 'valibot'
@@ -148,30 +148,24 @@ describe('commands and synchronization', () => {
     expect(result.changed).toBe(true)
     expect(listener).toHaveBeenCalledTimes(1)
     expect(listener.mock.calls[0][0]).toBe(result.snapshot)
-    expect(write).toHaveBeenCalledTimes(2)
+    expect(write).toHaveBeenCalledTimes(1)
   })
-  it('prunes expired undos on a settings update without touching the tree', async () => {
+  it('keeps the history on a settings update without touching the tree', async () => {
     const { coordinator, bookmarks } = fixture()
-    await coordinator.execute({
+    const updated = await coordinator.execute({
       type: 'node.update',
       id: 'steam',
       title: 'Design files',
       url: 'https://store.steampowered.com/files',
     })
     const getTree = vi.spyOn(bookmarks, 'getTree')
-    const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + UNDO_TTL + 1)
-    try {
-      const result = await coordinator.execute({
-        type: 'settings.update',
-        patch: { density: 'comfortable' },
-      })
-      expect(result.changed).toBe(true)
-      expect(result.snapshot.undos).toEqual([])
-      expect(getTree).not.toHaveBeenCalled()
-    }
-    finally {
-      now.mockRestore()
-    }
+    const result = await coordinator.execute({
+      type: 'settings.update',
+      patch: { density: 'compact' },
+    })
+    expect(result.changed).toBe(true)
+    expect(result.snapshot.undos.map(entry => entry.id)).toEqual([updated.notice!.undoId])
+    expect(getTree).not.toHaveBeenCalled()
   })
 })
 
@@ -320,12 +314,85 @@ describe('durable Undo', () => {
     })
     const deleted = await coordinator.execute({ type: 'node.remove', id: 'steam' })
     expect(indexTree(deleted.snapshot.tree).has('steam')).toBe(false)
-    expect(deleted.snapshot.undos).toHaveLength(1)
+    expect(deleted.snapshot.undos.at(-1)?.id).toBe(deleted.notice!.undoId)
     const restored = await coordinator.execute({ type: 'undo', id: deleted.notice!.undoId! })
     const newNode = flatten(restored.snapshot.tree).find(node => node.title === 'Steam')!
     expect(newNode.id).not.toBe('steam')
     expect(restored.snapshot.appearance[newNode.id]?.color).toBe('#123456')
     expect(restored.snapshot.layouts.bar.some(entry => entry.i === newNode.id)).toBe(true)
+  })
+  it('redoes a delete and undoes it again', async () => {
+    const { coordinator } = fixture()
+    const deleted = await coordinator.execute({ type: 'node.remove', id: 'steam' })
+    const undone = await coordinator.execute({ type: 'undo', id: deleted.notice!.undoId! })
+    expect(flatten(undone.snapshot.tree).some(node => node.title === 'Steam')).toBe(true)
+    expect(undone.snapshot.redos.map(entry => entry.id)).toEqual([deleted.notice!.undoId])
+    const redone = await coordinator.execute({ type: 'redo', id: deleted.notice!.undoId! })
+    expect(flatten(redone.snapshot.tree).some(node => node.title === 'Steam')).toBe(false)
+    const again = await coordinator.execute({ type: 'undo', id: deleted.notice!.undoId! })
+    expect(flatten(again.snapshot.tree).some(node => node.title === 'Steam')).toBe(true)
+  })
+  it('undoes and redoes a bookmark creation', async () => {
+    const { coordinator } = fixture()
+    const created = await coordinator.execute({
+      type: 'bookmark.create',
+      parentId: 'bar',
+      title: 'New favorite',
+      url: 'https://example.com',
+    })
+    const undone = await coordinator.execute({ type: 'undo', id: created.notice!.undoId! })
+    expect(flatten(undone.snapshot.tree).some(node => node.title === 'New favorite')).toBe(false)
+    const redone = await coordinator.execute({ type: 'redo', id: created.notice!.undoId! })
+    expect(flatten(redone.snapshot.tree).some(node => node.title === 'New favorite')).toBe(true)
+  })
+  it('caps the history at twenty entries', async () => {
+    const { coordinator } = fixture()
+    for (let index = 0; index < 22; index++)
+      await coordinator.execute({ type: 'node.update', id: 'steam', title: `Title ${index}` })
+    const snapshot = await coordinator.snapshot()
+    expect(snapshot.undos).toHaveLength(20)
+  })
+  it('drops legacy undo records when the presentation data upgrades', async () => {
+    const bookmarks = new MemoryBookmarks(demoTree())
+    const storage = new MemoryPersistence(demoData())
+    Object.assign(storage.data!, {
+      schema: 1,
+      undos: [
+        { id: 'old-record' },
+      ],
+    })
+    const coordinator = new BookmarkCoordinator(bookmarks, storage, SETTINGS_DEFAULTS, 'preview')
+    coordinators.push(coordinator)
+    const snapshot = await coordinator.snapshot()
+    expect(snapshot.undos).toEqual([])
+    expect(snapshot.redos).toEqual([])
+  })
+  it('keeps the redo branch until a new action', async () => {
+    const { coordinator } = fixture()
+    const first = await coordinator.execute({ type: 'node.remove', id: 'steam' })
+    await coordinator.execute({ type: 'undo', id: first.notice!.undoId! })
+    expect((await coordinator.snapshot()).redos).toHaveLength(1)
+    await coordinator.execute({ type: 'node.remove', id: 'linear' })
+    expect((await coordinator.snapshot()).redos).toEqual([])
+  })
+  it('persists the history across a coordinator restart', async () => {
+    const { coordinator, bookmarks, storage } = fixture()
+    const deleted = await coordinator.execute({ type: 'node.remove', id: 'steam' })
+    coordinator.dispose()
+    const next = new BookmarkCoordinator(bookmarks, storage, SETTINGS_DEFAULTS, 'preview')
+    coordinators.push(next)
+    const snapshot = await next.snapshot()
+    expect(snapshot.undos.map(entry => entry.id)).toEqual([deleted.notice!.undoId])
+    await next.execute({ type: 'undo', id: deleted.notice!.undoId! })
+    expect(flatten((await next.snapshot()).tree).some(node => node.title === 'Steam')).toBe(true)
+  })
+  it('skips an undo when the item moved elsewhere', async () => {
+    const { coordinator, bookmarks } = fixture()
+    const moved = await coordinator.execute({ type: 'node.move', id: 'steam', parentId: 'work' })
+    await bookmarks.move('steam', { parentId: 'other' })
+    const undone = await coordinator.execute({ type: 'undo', id: moved.notice!.undoId! })
+    expect(undone.notice?.tone).toBe('info')
+    expect(indexTree(await bookmarks.getTree()).get('steam')?.parentId).toBe('other')
   })
   it('restores an entire folder hierarchy, ordering, and ID-remapped layouts', async () => {
     const { coordinator } = fixture()
@@ -344,48 +411,52 @@ describe('durable Undo', () => {
     expect(restored.snapshot.layouts[learning.id]).toHaveLength(4)
     for (const entry of restored.snapshot.layouts[learning.id]) expect(indexTree(restored.snapshot.tree).has(entry.i)).toBe(true)
   })
-  it('aborts before deletion if the recovery record cannot be persisted', async () => {
-    const { coordinator, bookmarks, storage } = fixture()
+  it('keeps a deletion undoable even if the history cannot be persisted', async () => {
+    const { coordinator, storage } = fixture()
     await coordinator.ready
-    vi.spyOn(storage, 'write').mockRejectedValue(new Error('Storage quota exceeded'))
-    const remove = vi.spyOn(bookmarks, 'remove')
-    await expect(coordinator.execute({ type: 'node.remove', id: 'steam' })).rejects.toThrow('Storage quota')
-    expect(remove).not.toHaveBeenCalled()
-    expect(indexTree(await bookmarks.getTree()).has('steam')).toBe(true)
+    vi.spyOn(storage, 'writeHistory').mockRejectedValue(new Error('Storage quota exceeded'))
+    const removed = await coordinator.execute({ type: 'node.remove', id: 'steam' })
+    expect(removed.changed).toBe(true)
+    expect(removed.notice?.undoId).toBeDefined()
   })
-  it('recovers a prepared record after a background restart', async () => {
+  it('finishes an interrupted undo after a background restart', async () => {
     const { coordinator, bookmarks, storage } = fixture()
     const result = await coordinator.execute({ type: 'node.remove', id: 'steam' })
     coordinator.dispose()
-    storage.data!.undos[0].phase = 'prepared'
+    storage.history!.entries[0].pending = 'undo'
     const next = new BookmarkCoordinator(bookmarks, storage, SETTINGS_DEFAULTS, 'preview')
     coordinators.push(next)
     const snapshot = await next.snapshot()
-    expect(snapshot.undos[0].id).toBe(result.notice!.undoId)
-    await next.execute({ type: 'undo', id: snapshot.undos[0].id })
-    expect(flatten((await next.snapshot()).tree).some(node => node.title === 'Steam')).toBe(true)
+    expect(snapshot.undos).toEqual([])
+    expect(flatten(snapshot.tree).some(node => node.title === 'Steam')).toBe(true)
+    expect(result.notice!.undoId).toBe(storage.history!.entries[0].id)
   })
-  it('refuses to overwrite newer external edits', async () => {
+  it('skips newer external edits and reports a partial undo', async () => {
     const { coordinator, bookmarks } = fixture()
     const edited = await coordinator.execute({ type: 'node.update', id: 'steam', title: 'First change' })
     await bookmarks.update('steam', { title: 'Newer external change' })
-    await expect(coordinator.execute({ type: 'undo', id: edited.notice!.undoId! })).rejects.toThrow('edited elsewhere')
+    const undone = await coordinator.execute({ type: 'undo', id: edited.notice!.undoId! })
+    expect(undone.notice?.tone).toBe('info')
     expect(indexTree(await bookmarks.getTree()).get('steam')?.title).toBe('Newer external change')
   })
-  it('allows choosing a recovery destination if the original parent was deleted', async () => {
+  it('restores into the nearest surviving ancestor if the original parent was deleted', async () => {
     const { coordinator, bookmarks } = fixture()
     const deleted = await coordinator.execute({ type: 'node.remove', id: 'slack' })
     await bookmarks.remove('work', true)
-    expect((await coordinator.snapshot()).undos[0].needsDestination).toBe(true)
-    const restored = await coordinator.execute({ type: 'undo', id: deleted.notice!.undoId!, parentId: 'other' })
-    expect(flatten(restored.snapshot.tree).find(node => node.title === 'Slack')?.parentId).toBe('other')
+    const restored = await coordinator.execute({ type: 'undo', id: deleted.notice!.undoId! })
+    expect(flatten(restored.snapshot.tree).find(node => node.title === 'Slack')?.parentId).toBe('bar')
   })
-  it('expires Undo using timestamps, not a background timer', async () => {
+  it('keeps the history without a time limit', async () => {
     const { coordinator } = fixture()
     const deleted = await coordinator.execute({ type: 'node.remove', id: 'steam' })
-    vi.useFakeTimers()
-    vi.setSystemTime(Date.now() + UNDO_TTL + 1)
-    await expect(coordinator.execute({ type: 'undo', id: deleted.notice!.undoId! })).rejects.toThrow('expired')
+    const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 86_400_000)
+    try {
+      const restored = await coordinator.execute({ type: 'undo', id: deleted.notice!.undoId! })
+      expect(flatten(restored.snapshot.tree).some(node => node.title === 'Steam')).toBe(true)
+    }
+    finally {
+      now.mockRestore()
+    }
   })
   it('undoes reset layouts without resetting appearance', async () => {
     const { coordinator } = fixture()
@@ -423,8 +494,8 @@ describe('durable Undo', () => {
       appearance: {},
       layouts: {},
       settings: SETTINGS_DEFAULTS,
-      undos: [],
     })
+    expect(storage.history?.entries).toEqual([])
     expect(await bookmarks.getTree()).toEqual(bookmarksBefore)
   })
   it('stores the original favicons setting and rejects a non-boolean', async () => {

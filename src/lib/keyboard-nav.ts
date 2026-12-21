@@ -1,5 +1,5 @@
 import type { DialogSpec } from '$lib/components/organisms/editor/dialog-spec'
-import type { UndoSummary } from '$lib/types'
+import type { HistorySummary } from '$lib/types'
 
 export interface KeyboardNavDeps {
   isMenuOpen: () => boolean
@@ -7,10 +7,11 @@ export interface KeyboardNavDeps {
   closeDialog: () => void
   getQuery: () => string
   clearQuery: () => void
-  getUndos: () => UndoSummary[]
-  getNow: () => number
+  getUndos: () => HistorySummary[]
+  getRedos: () => HistorySummary[]
   isDragging: () => boolean
   onUndo: (id: string) => void
+  onRedo: (id: string) => void
   clearSelection: () => void
   focusSearch: () => void
 }
@@ -65,12 +66,19 @@ export class KeyboardNav {
       && (event.metaKey || event.ctrlKey)
       && event.key.toLowerCase() === 'z'
     ) {
-      const recent = this.#deps.getUndos()
-        .filter(entry => entry.expiresAt > this.#deps.getNow())
-        .at(-1)
-      if (recent) {
-        event.preventDefault()
-        this.#deps.onUndo(recent.id)
+      if (event.shiftKey) {
+        const next = this.#deps.getRedos()[0]
+        if (next !== undefined) {
+          event.preventDefault()
+          this.#deps.onRedo(next.id)
+        }
+      }
+      else {
+        const recent = this.#deps.getUndos().at(-1)
+        if (recent) {
+          event.preventDefault()
+          this.#deps.onUndo(recent.id)
+        }
       }
     }
     if (event.key === 'Escape' && !this.#deps.isDragging()) {

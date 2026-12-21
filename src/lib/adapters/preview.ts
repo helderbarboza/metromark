@@ -1,4 +1,4 @@
-import type { AppData, BookmarkNode, Client, Settings } from '$lib/types'
+import type { AppData, BookmarkNode, Client, HistoryStore, Settings } from '$lib/types'
 import { MemoryBookmarks, MemoryPersistence } from '$lib/adapters/memory'
 import { BookmarkCoordinator } from '$lib/coordinator'
 import { demoData, demoTree } from '$lib/demo'
@@ -6,6 +6,7 @@ import { inspectLaunchUrl } from '$lib/launch-url'
 import { getT } from '$lib/locale'
 import {
   PREVIEW_DATA_KEY,
+  PREVIEW_HISTORY_KEY,
   PREVIEW_MODE_KEY,
   PREVIEW_PROFILE_KEY,
   PREVIEW_THEME_KEY,
@@ -32,11 +33,17 @@ export function createPreviewClient(settings: Settings, persistent = true): Clie
     : demoTree(), persistent
     ? tree => localStorage.setItem(PREVIEW_TREE_KEY, JSON.stringify(tree))
     : undefined)
-  const memory = new MemoryPersistence(demoData())
+  const memory = new MemoryPersistence(demoData(), {
+    schema: 2,
+    entries: [],
+    cursor: 0,
+  })
   const persistence = persistent
     ? {
         async read() { return readJson<AppData>(PREVIEW_DATA_KEY, demoData) },
         async write(data: AppData) { localStorage.setItem(PREVIEW_DATA_KEY, JSON.stringify(data)) },
+        async readHistory() { return readJson<HistoryStore | undefined>(PREVIEW_HISTORY_KEY, () => undefined) },
+        async writeHistory(history: HistoryStore) { localStorage.setItem(PREVIEW_HISTORY_KEY, JSON.stringify(history)) },
       }
     : memory
   let coordinator = new BookmarkCoordinator(bookmarks, persistence, settings, 'preview')
@@ -62,7 +69,7 @@ export function createPreviewClient(settings: Settings, persistent = true): Clie
   const onStorage = (event: StorageEvent) => {
     if (event.key === PREVIEW_TREE_KEY)
       bookmarks.replace(readJson(PREVIEW_TREE_KEY, demoTree))
-    if (event.key === PREVIEW_DATA_KEY) {
+    if (event.key === PREVIEW_DATA_KEY || event.key === PREVIEW_HISTORY_KEY) {
       recreateCoordinator()
       void coordinator.snapshot().then(notify)
     }
@@ -91,6 +98,7 @@ export function createPreviewClient(settings: Settings, persistent = true): Clie
       if (persistent) {
         localStorage.removeItem(PREVIEW_TREE_KEY)
         localStorage.removeItem(PREVIEW_DATA_KEY)
+        localStorage.removeItem(PREVIEW_HISTORY_KEY)
         localStorage.removeItem(PREVIEW_MODE_KEY)
         localStorage.removeItem(PREVIEW_THEME_KEY)
         localStorage.removeItem(PREVIEW_THEME_SELECTIONS_KEY)

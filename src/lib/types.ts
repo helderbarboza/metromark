@@ -1,5 +1,5 @@
 import type { Settings } from '$lib/config'
-import type { Layout, LayoutItem } from '@snapgridjs/core'
+import type { Layout } from '@snapgridjs/core'
 
 export type { Layout, LayoutItem } from '@snapgridjs/core'
 
@@ -43,69 +43,61 @@ export interface CreateNode {
 }
 export interface Appearance { size?: TileSize, colorIndex?: number, color?: string }
 export type { Settings }
-export interface DeletedBackup {
-  node: BookmarkNode
-  parentId: string
-  index: number
-  precedingId?: string
-  followingId?: string
-  appearance: Record<string, Appearance>
-  layouts: Record<string, Layout>
-  dockLayouts: Record<string, Layout>
-  position?: LayoutItem
+export interface HistoryNodeState {
+  parentId?: string
+  title: string
+  url?: string
+  type?: 'bookmark' | 'folder' | 'separator'
+  path: string[]
 }
-export interface UndoRecord {
+export interface HistoryNodeChange {
+  before?: HistoryNodeState
+  after?: HistoryNodeState
+}
+export interface HistoryOrderChange {
+  before: string[]
+  after: string[]
+}
+export interface HistoryLocalChange {
+  before?: unknown
+  after?: unknown
+}
+export interface HistoryDiff {
+  nodes: Record<string, HistoryNodeChange>
+  orders: Record<string, HistoryOrderChange>
+  local: Partial<Record<'appearance' | 'layouts' | 'dockLayouts', Record<string, HistoryLocalChange>>>
+}
+export interface HistoryEntry {
   id: string
   label: string
-  phase: 'prepared' | 'committed'
-  expiresAt: number
-  payload:
-    | {
-      kind: 'delete'
-      backup: DeletedBackup
-      restored?: Record<string, string>
-      destination?: string
-    }
-    | {
-      kind: 'move'
-      nodeId: string
-      oldParent: string
-      oldIndex: number
-      expectedParent: string
-      position?: LayoutItem
-    }
-    | {
-      kind: 'update'
-      nodeId: string
-      before: { title: string, url?: string }
-      after: { title: string, url?: string }
-    }
-    | {
-      kind: 'layouts'
-      before: Record<string, Layout>
-      beforeDock?: Record<string, Layout>
-    }
+  createdAt: number
+  diff: HistoryDiff
+  ids: Record<string, string>
+  pending?: 'undo' | 'redo'
+}
+export interface HistoryStore {
+  schema: 2
+  entries: HistoryEntry[]
+  cursor: number
 }
 export interface AppData {
-  schema: 1
+  schema: 2
   appearance: Record<string, Appearance>
   layouts: Record<string, Layout>
   dockLayouts: Record<string, Layout>
   settings: Settings
-  undos: UndoRecord[]
 }
-export interface UndoSummary {
+export interface HistorySummary {
   id: string
   label: string
-  expiresAt: number
-  needsDestination: boolean
 }
 export interface Snapshot {
   tree: BookmarkNode[]
   appearance: Record<string, Appearance>
   layouts: Record<string, Layout>
   settings: Settings
-  undos: UndoSummary[]
+  undos: HistorySummary[]
+  redos: HistorySummary[]
   revision: number
   mode: 'preview' | 'extension'
 }
@@ -150,7 +142,8 @@ export type Command
     | { type: 'layout.reset' }
     | { type: 'factory.reset' }
     | { type: 'settings.update', patch: Partial<Settings> }
-    | { type: 'undo', id: string, parentId?: string }
+    | { type: 'undo', id: string }
+    | { type: 'redo', id: string }
 export interface Notice { message: string, undoId?: string, tone?: 'success' | 'error' | 'info', actionLabel?: string }
 export interface CommandResult {
   snapshot: Snapshot
@@ -168,6 +161,8 @@ export interface BookmarkPort {
 export interface PersistencePort {
   read: () => Promise<AppData | undefined>
   write: (data: AppData) => Promise<void>
+  readHistory?: () => Promise<HistoryStore | undefined>
+  writeHistory?: (history: HistoryStore) => Promise<void>
 }
 export interface Client {
   mode: 'preview' | 'extension'

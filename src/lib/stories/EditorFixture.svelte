@@ -12,10 +12,9 @@
   interface Props {
     kind?: DialogSpec['kind']
     id?: string
-    undoId?: string
   }
 
-  const { kind = 'bookmark', id, undoId }: Props = $props()
+  const { kind = 'bookmark', id }: Props = $props()
   const client = createPreviewClient(SETTINGS_DEFAULTS)
   let snapshot = $state.raw<Snapshot | null>(null)
   let open = $state(true)
@@ -48,7 +47,7 @@
       </div>
     {:else}
       <Editor
-        spec={{ kind, id, parentId: 'bar', undoId }}
+        spec={{ kind, id, parentId: 'bar' }}
         onclose={() => open = false}
         oncommand={command}
       />

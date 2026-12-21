@@ -1,3 +1,4 @@
+import type { HistoryState, LocalMaps } from '$lib/history'
 import type {
   AppData,
   Appearance,
@@ -5,33 +6,32 @@ import type {
   BookmarkPort,
   Command,
   CommandResult,
-  DeletedBackup,
+  HistoryEntry,
+  HistoryStore,
+  HistorySummary,
   Layout,
   Notice,
   PersistencePort,
   Settings,
   Snapshot,
-  UndoRecord,
 } from '$lib/types'
 import { normalizeImageBackgroundSettings, validateBackgroundUrl } from '$lib/background-image'
 import { APPEARANCE_DEFAULTS, BackgroundFitSchema, BackgroundModeSchema, DensitySchema, GridViewSchema, LanguageSettingSchema, PlaybackRateSchema, PlaylistOrderSchema, ShaderQualitySchema } from '$lib/config'
 import { isLayoutable } from '$lib/folder-preview'
+import { applyHistoryDiff, diffHistoryState, HISTORY_MAX_BYTES, HISTORY_MAX_ENTRIES, HISTORY_SCHEMA, historyEntrySize, sanitizeHistory } from '$lib/history'
 import { allowsLargeSize, effectiveTileSize, freePosition, GRID_VIEW_IDS, gridViewDef, reconcileLayout, SIZES, validateLayout } from '$lib/layout'
 import { applyLocale, getT } from '$lib/locale'
 import { canAddTo, canModify, flatten, indexTree, isBookmark, isFolder, projectGroups } from '$lib/tree'
 import { parseYouTubeBackgroundTarget } from '$lib/youtube'
 import * as v from 'valibot'
 
-export const UNDO_TTL = 30_000
-
 export function emptyData(settings: Settings): AppData {
   return {
-    schema: 1,
+    schema: 2,
     appearance: {},
     layouts: {},
     dockLayouts: {},
     settings: { ...settings },
-    undos: [],
   }
 }
 
@@ -53,10 +53,6 @@ function sameLayout(a: Layout | undefined, b: Layout | undefined): boolean {
       const other = b[index]
       return item.i === other.i && item.x === other.x && item.y === other.y && item.w === other.w && item.h === other.h
     })
-}
-
-function fitsRows(item: { y: number, h: number }, rows: number): boolean {
-  return item.y >= 0 && item.y + item.h <= rows
 }
 
 function isHexColor(value: string): boolean {
@@ -225,11 +221,12 @@ interface EmittedSnapshot {
   appearanceKey: string
   layoutsKey: string
   settingsKey: string
-  undosKey: string
+  historyKey: string
 }
 
 export class BookmarkCoordinator {
   private data: AppData
+  private history: HistoryStore = { schema: HISTORY_SCHEMA, entries: [], cursor: 0 }
   private tree: BookmarkNode[] = []
   private revisionWithRandomRestartEpoch = crypto.getRandomValues(new Uint32Array(1))[0]
   private tail: Promise<unknown> = Promise.resolve()
@@ -255,9 +252,9 @@ export class BookmarkCoordinator {
           if (this.disposed)
             return
           await this.refresh()
-          const recovered = this.recoverPrepared()
+          const recovered = await this.recoverHistory()
           if (recovered)
-            await this.save()
+            await this.saveHistory()
           if (recovered || this.treeKeyOf(this.tree) !== this.lastPublishedTreeKey)
             this.publish()
         }).catch((error: unknown) => console.error('Bookmark refresh failed:', error))
@@ -265,20 +262,26 @@ export class BookmarkCoordinator {
     })
     this.ready = this.exclusive(async () => {
       const stored = await persistence.read()
-      if (stored?.schema === 1) {
+      if (stored) {
         this.data = {
           ...emptyData(this.settings),
-          ...stored,
+          appearance: stored.appearance ?? {},
+          layouts: stored.layouts ?? {},
+          dockLayouts: stored.dockLayouts ?? {},
+          schema: 2,
           settings: normalizeImageBackgroundSettings({
             ...this.settings,
             ...stored.settings,
           }),
         }
       }
+      const storedHistory = await persistence.readHistory?.()
+      if (storedHistory)
+        this.history = sanitizeHistory(storedHistory)
       await this.refresh()
       applyLocale(this.data.settings.language, { persist: false })
-      if (this.recoverPrepared())
-        await this.save()
+      if (await this.recoverHistory())
+        await this.saveHistory()
       this.lastPublishedTreeKey = this.treeKeyOf(this.tree)
       this.emitSnapshot()
     })
@@ -305,7 +308,7 @@ export class BookmarkCoordinator {
       appearanceKey: JSON.stringify(next.appearance),
       layoutsKey: JSON.stringify(next.layouts),
       settingsKey: JSON.stringify(next.settings),
-      undosKey: JSON.stringify(next.undos),
+      historyKey: JSON.stringify([next.undos, next.redos]),
     }
     const previous = this.emitted
     if (
@@ -314,7 +317,7 @@ export class BookmarkCoordinator {
       && keys.appearanceKey === previous.appearanceKey
       && keys.layoutsKey === previous.layoutsKey
       && keys.settingsKey === previous.settingsKey
-      && keys.undosKey === previous.undosKey
+      && keys.historyKey === previous.historyKey
     ) {
       return previous.snapshot
     }
@@ -334,9 +337,12 @@ export class BookmarkCoordinator {
       settings: previous && keys.settingsKey === previous.settingsKey
         ? previous.snapshot.settings
         : next.settings,
-      undos: previous && keys.undosKey === previous.undosKey
+      undos: previous && keys.historyKey === previous.historyKey
         ? previous.snapshot.undos
         : next.undos,
+      redos: previous && keys.historyKey === previous.historyKey
+        ? previous.snapshot.redos
+        : next.redos,
       revision: this.revisionWithRandomRestartEpoch,
     }
     this.emitted = { snapshot: shared, ...keys }
@@ -488,41 +494,15 @@ export class BookmarkCoordinator {
     this.data[other] = otherMap
   }
 
-  private remapRestoredIds(
-    map: Record<string, string>,
-    layouts: Record<string, Layout>,
-    dockLayouts: Record<string, Layout> | undefined,
-  ): void {
-    for (const def of this.viewDefs()) {
-      const backupMap = def.layoutsKey === 'layouts'
-        ? layouts
-        : dockLayouts
-      for (const [oldId, layout] of Object.entries(backupMap ?? {})) {
-        if (map[oldId]) {
-          this.data[def.layoutsKey][map[oldId]] = layout.filter(item => map[item.i]).map(item => ({ ...item, i: map[item.i] }))
-        }
-      }
-    }
-  }
-
-  private restorePositionAcrossViews(position: Layout[number], newId: string, target: string): void {
-    for (const def of this.viewDefs()) {
-      const key = def.layoutsKey
-      const rest = (this.data[key][target] ?? []).filter(item => item.i !== newId)
-      this.data[key] = fitsRows(position, def.rows)
-        ? {
-            ...this.data[key],
-            [target]: [
-              ...rest,
-              { ...position, i: newId },
-            ],
-          }
-        : { ...this.data[key], [target]: rest }
+  private historySummaries(): { undos: HistorySummary[], redos: HistorySummary[] } {
+    const summary = (entry: HistoryEntry): HistorySummary => ({ id: entry.id, label: entry.label })
+    return {
+      undos: this.history.entries.slice(0, this.history.cursor).map(summary),
+      redos: this.history.entries.slice(this.history.cursor).map(summary),
     }
   }
 
   private currentSnapshot(): Snapshot {
-    const ids = indexTree(this.tree)
     return structuredClone({
       tree: this.tree,
       appearance: this.data.appearance,
@@ -530,81 +510,141 @@ export class BookmarkCoordinator {
       settings: this.data.settings,
       revision: this.revisionWithRandomRestartEpoch,
       mode: this.mode,
-      undos: this.data.undos.filter(undo => undo.phase === 'committed' && undo.expiresAt > Date.now()).map(undo => ({
-        id: undo.id,
-        label: undo.label,
-        expiresAt: undo.expiresAt,
-        needsDestination: undo.payload.kind === 'delete' && !ids.has(undo.payload.backup.parentId),
-      })),
+      ...this.historySummaries(),
     })
   }
 
   async snapshot(): Promise<Snapshot> {
     return this.exclusive(async () => {
       await this.refresh()
-      if (this.recoverPrepared())
-        await this.save()
+      if (await this.recoverHistory())
+        await this.saveHistory()
       return this.emitSnapshot()
     })
   }
 
-  private recoverPrepared(): boolean {
+  private captureHistoryState(): HistoryState {
+    return {
+      tree: structuredClone(this.tree),
+      appearance: structuredClone(this.data.appearance),
+      layouts: structuredClone(this.data.layouts),
+      dockLayouts: structuredClone(this.data.dockLayouts),
+    }
+  }
+
+  private localMaps(): LocalMaps {
+    return {
+      appearance: this.data.appearance,
+      layouts: this.data.layouts,
+      dockLayouts: this.data.dockLayouts,
+    }
+  }
+
+  private historyDestination(ancestors: string[]): string | undefined {
     const nodes = indexTree(this.tree)
-    const now = Date.now()
-    let changed = false
-    const kept: UndoRecord[] = []
-    for (const undo of this.data.undos) {
-      if (undo.expiresAt <= now) {
-        changed = true
-        continue
-      }
-      if (undo.phase !== 'prepared') {
-        kept.push(undo)
-        continue
-      }
-      const payload = undo.payload
-      let committed = false
-      if (payload.kind === 'delete')
-        committed = !nodes.has(payload.backup.node.id)
-      if (payload.kind === 'move')
-        committed = nodes.get(payload.nodeId)?.parentId === payload.expectedParent
-      if (payload.kind === 'update') {
-        const node = nodes.get(payload.nodeId)
-        committed = node?.title === payload.after.title && node?.url === payload.after.url
-      }
-      changed = true
-      if (committed) {
-        undo.phase = 'committed'
-        kept.push(undo)
+    for (const id of ancestors) {
+      const node = nodes.get(id)
+      if (node && canAddTo(node, this.tree))
+        return id
+    }
+    for (const root of this.tree) {
+      for (const child of root.children ?? []) {
+        if (canAddTo(child, this.tree))
+          return child.id
       }
     }
-    this.data.undos = kept
+    return undefined
+  }
+
+  private async saveHistory() {
+    await this.persistence.writeHistory?.(structuredClone(this.history))
+  }
+
+  private pushHistory(entry: HistoryEntry): boolean {
+    if (historyEntrySize(entry) > HISTORY_MAX_BYTES)
+      return false
+    this.history.entries = this.history.entries.slice(0, this.history.cursor)
+    this.history.entries.push(entry)
+    this.history.cursor = this.history.entries.length
+    while (this.history.entries.length > HISTORY_MAX_ENTRIES) {
+      this.history.entries.shift()
+      this.history.cursor--
+    }
+    let total = this.history.entries.reduce((sum, item) => sum + historyEntrySize(item), 0)
+    while (total > HISTORY_MAX_BYTES && this.history.entries.length > 1) {
+      const removed = this.history.entries.shift()!
+      total -= historyEntrySize(removed)
+      this.history.cursor--
+    }
+    return true
+  }
+
+  private async recoverHistory(): Promise<boolean> {
+    let changed = false
+    for (const entry of this.history.entries) {
+      if (!entry.pending)
+        continue
+      const direction = entry.pending
+      await applyHistoryDiff(entry.diff, direction, {
+        bookmarks: this.bookmarks,
+        local: this.localMaps(),
+        destination: ancestors => this.historyDestination(ancestors),
+      }, entry.ids)
+      await this.save()
+      entry.pending = undefined
+      this.history.cursor = Math.max(0, Math.min(
+        this.history.cursor + (direction === 'undo'
+          ? -1
+          : 1),
+        this.history.entries.length,
+      ))
+      changed = true
+    }
     return changed
   }
 
-  private async prepareUndo(label: string, payload: UndoRecord['payload']) {
-    const undo: UndoRecord = {
-      id: crypto.randomUUID(),
-      label,
-      payload,
-      phase: 'prepared',
-      expiresAt: Date.now() + UNDO_TTL,
+  private async applyEntry(entry: HistoryEntry, direction: 'undo' | 'redo'): Promise<Notice> {
+    entry.pending = direction
+    await this.saveHistory()
+    const result = await applyHistoryDiff(entry.diff, direction, {
+      bookmarks: this.bookmarks,
+      local: this.localMaps(),
+      destination: ancestors => this.historyDestination(ancestors),
+    }, entry.ids)
+    await this.save()
+    entry.pending = undefined
+    this.history.cursor += direction === 'undo'
+      ? -1
+      : 1
+    await this.saveHistory()
+    await this.refresh()
+    if (result.skipped > 0) {
+      return {
+        message: getT().notices.partialUndo(),
+        tone: 'info',
+        undoId: entry.id,
+      }
     }
-    this.data.undos = this.data.undos.filter(record => record.expiresAt > Date.now()).slice(-19)
-    this.data.undos.push(undo)
-    try {
-      await this.save()
-    }
-    catch (error) {
-      this.data.undos = this.data.undos.filter(record => record.id !== undo.id)
-      throw error
-    }
-    return undo
+    return { message: entry.label, undoId: entry.id }
   }
 
-  private commitUndo(undo: UndoRecord) {
-    undo.phase = 'committed'
-    undo.expiresAt = Date.now() + UNDO_TTL
+  private async undoEntry(id: string): Promise<Notice> {
+    const entry = this.history.entries[this.history.cursor - 1]
+    if (entry === undefined || entry.id !== id)
+      throw new Error(getT().errors.undoOutdated())
+    return this.applyEntry(entry, 'undo')
+  }
+
+  private async redoEntry(id: string): Promise<Notice> {
+    const entry = this.history.entries[this.history.cursor]
+    if (entry === undefined || entry.id !== id)
+      throw new Error(getT().errors.redoOutdated())
+    return this.applyEntry(entry, 'redo')
+  }
+
+  private async clearHistory() {
+    this.history = { schema: HISTORY_SCHEMA, entries: [], cursor: 0 }
+    await this.saveHistory()
   }
 
   async execute(command: Command, sourceId?: string): Promise<CommandResult> {
@@ -612,19 +652,48 @@ export class BookmarkCoordinator {
       if (typeof command?.type !== 'string')
         throw new TypeError(getT().errors.invalidCommand())
       const settingsOnlySkippingTreeRefreshAndPreparedRecovery = command.type === 'settings.update'
+      const tracksHistory = !settingsOnlySkippingTreeRefreshAndPreparedRecovery
+        && command.type !== 'undo'
+        && command.type !== 'redo'
+        && command.type !== 'factory.reset'
       let recoveryChanged = false
       if (!settingsOnlySkippingTreeRefreshAndPreparedRecovery) {
         await this.refresh()
-        recoveryChanged = this.recoverPrepared()
+        recoveryChanged = await this.recoverHistory()
+        if (recoveryChanged)
+          await this.saveHistory()
       }
+      const before = tracksHistory
+        ? this.captureHistoryState()
+        : undefined
       try {
-        const { changed: commandChanged, notice, treeMutated = false } = await this.perform(command)
+        const { changed: commandChanged, notice: rawNotice, treeMutated = false } = await this.perform(command)
+        let notice = rawNotice
         let treeChanged = false
         if (!settingsOnlySkippingTreeRefreshAndPreparedRecovery) {
           if (commandChanged && treeMutated)
             await this.refresh()
           treeChanged = this.treeKeyOf(this.tree) !== this.lastPublishedTreeKey
         }
+        if (tracksHistory && before) {
+          const diff = diffHistoryState(before, this.captureHistoryState())
+          if (diff) {
+            const entry: HistoryEntry = {
+              id: crypto.randomUUID(),
+              label: notice?.message ?? getT().undoLabels.changesSaved(),
+              createdAt: Date.now(),
+              diff,
+              ids: {},
+            }
+            if (this.pushHistory(entry)) {
+              if (notice)
+                notice = { ...notice, undoId: entry.id }
+              await this.saveHistory().catch((error: unknown) => console.error('History save failed:', error))
+            }
+          }
+        }
+        if (command.type === 'factory.reset')
+          await this.clearHistory()
         const changed = commandChanged || recoveryChanged || treeChanged
         if (commandChanged || recoveryChanged)
           await this.save()
@@ -640,8 +709,22 @@ export class BookmarkCoordinator {
       catch (error) {
         if (!settingsOnlySkippingTreeRefreshAndPreparedRecovery) {
           await this.refresh()
-          if (this.recoverPrepared())
-            await this.save().catch(() => undefined)
+          if (tracksHistory && before) {
+            const diff = diffHistoryState(before, this.captureHistoryState())
+            if (diff) {
+              const entry: HistoryEntry = {
+                id: crypto.randomUUID(),
+                label: getT().undoLabels.changesSaved(),
+                createdAt: Date.now(),
+                diff,
+                ids: {},
+              }
+              if (this.pushHistory(entry))
+                await this.saveHistory().catch(() => undefined)
+            }
+          }
+          if (await this.recoverHistory())
+            await this.saveHistory().catch(() => undefined)
         }
         this.publish(sourceId)
         throw error
@@ -707,20 +790,12 @@ export class BookmarkCoordinator {
         }
         if (after.title === node.title && after.url === node.url)
           return { changed: false }
-        const undo = await this.prepareUndo(getT().undoLabels.changesSaved(), {
-          kind: 'update',
-          nodeId: node.id,
-          before: { title: node.title, url: node.url },
-          after,
-        })
         await this.bookmarks.update(node.id, after)
-        this.commitUndo(undo)
         return {
           changed: true,
           treeMutated: true,
           notice: {
             message: getT().notices.changesSaved(),
-            undoId: undo.id,
           },
         }
       }
@@ -733,16 +808,6 @@ export class BookmarkCoordinator {
         const source = groups.find(group => group.id === node.parentId)
         const target = groups.find(group => group.id === command.parentId)
         const position = source?.layout.find(item => item.i === node.id)
-        const undo = await this.prepareUndo(isFolder(node)
-          ? getT().undoLabels.folderMoved()
-          : getT().undoLabels.bookmarkMoved(), {
-          kind: 'move',
-          nodeId: node.id,
-          oldParent: node.parentId!,
-          oldIndex: node.index ?? 0,
-          expectedParent: command.parentId,
-          position,
-        })
         await this.bookmarks.move(node.id, { parentId: command.parentId })
         if ((isBookmark(node) || isFolder(node)) && source && target && position) {
           const key = this.activeKey()
@@ -756,7 +821,6 @@ export class BookmarkCoordinator {
           }
           this.mirrorMovedTileInInactiveView(node.id, source.id, target.id)
         }
-        this.commitUndo(undo)
         return {
           changed: true,
           treeMutated: true,
@@ -764,7 +828,6 @@ export class BookmarkCoordinator {
             message: isFolder(node)
               ? getT().notices.folderMoved()
               : getT().notices.bookmarkMoved(),
-            undoId: undo.id,
           },
         }
       }
@@ -773,24 +836,9 @@ export class BookmarkCoordinator {
         if (flatten([node]).some(child => !canModify(child, this.tree)))
           throw new Error(getT().errors.managedItems())
         const ids = new Set(flatten([node]).map(child => child.id))
-        const siblings = this.node(node.parentId!).children ?? []
-        const index = siblings.findIndex(sibling => sibling.id === node.id)
-        const groups = projectGroups(this.currentSnapshot())
-        const backup: DeletedBackup = {
-          node: structuredClone(node),
-          parentId: node.parentId!,
-          index: Math.max(0, index),
-          precedingId: siblings[index - 1]?.id,
-          followingId: siblings[index + 1]?.id,
-          appearance: Object.fromEntries(Object.entries(this.data.appearance).filter(([id]) => ids.has(id))),
-          layouts: Object.fromEntries(Object.entries(this.data.layouts).filter(([id]) => ids.has(id))),
-          dockLayouts: Object.fromEntries(Object.entries(this.data.dockLayouts).filter(([id]) => ids.has(id))),
-          position: groups.find(group => group.id === node.parentId)?.layout.find(item => item.i === node.id),
-        }
         const label = isFolder(node)
           ? getT().undoLabels.folderDeleted({ title: node.title })
           : getT().undoLabels.bookmarkDeleted({ title: node.title })
-        const undo = await this.prepareUndo(label, { kind: 'delete', backup })
         await this.bookmarks.remove(node.id, isFolder(node))
         for (const id of ids) {
           delete this.data.appearance[id]
@@ -798,11 +846,10 @@ export class BookmarkCoordinator {
             delete this.data[def.layoutsKey][id]
         }
         this.removeFromAllViews(ids)
-        this.commitUndo(undo)
         return {
           changed: true,
           treeMutated: true,
-          notice: { message: label, undoId: undo.id },
+          notice: { message: label },
         }
       }
       case 'tile.appearance': {
@@ -864,23 +911,9 @@ export class BookmarkCoordinator {
         }
         if (moves.length > 1)
           throw new Error(getT().errors.moveOneAtATime())
-        let undo: UndoRecord | undefined
         if (moves.length > 0) {
           const { node, destination } = moves[0]
-          const folder = isFolder(node)
-          const position = projectGroups(this.currentSnapshot()).find(group => group.id === node.parentId)?.layout.find(item => item.i === node.id)
-          undo = await this.prepareUndo(folder
-            ? getT().undoLabels.folderMoved()
-            : getT().undoLabels.bookmarkMoved(), {
-            kind: 'move',
-            nodeId: node.id,
-            oldParent: node.parentId!,
-            oldIndex: node.index ?? 0,
-            expectedParent: destination,
-            position,
-          })
           await this.bookmarks.move(node.id, { parentId: destination })
-          this.commitUndo(undo)
         }
         const layoutsChanged = moves.length > 0
           || Object.entries(layouts).some(([folderId, layout]) => !sameLayout(layout, this.data[this.activeKey()][folderId]))
@@ -889,7 +922,7 @@ export class BookmarkCoordinator {
           const { node, destination } = moves[0]
           this.mirrorDraggedTileInInactiveView(node.id, destination)
         }
-        return undo
+        return moves.length > 0
           ? {
               changed: true,
               treeMutated: true,
@@ -897,7 +930,6 @@ export class BookmarkCoordinator {
                 message: isFolder(moves[0].node)
                   ? getT().notices.folderMovedNewGroup()
                   : getT().notices.bookmarkMovedNewFolder(),
-                undoId: undo.id,
               },
             }
           : { changed: layoutsChanged }
@@ -905,15 +937,11 @@ export class BookmarkCoordinator {
       case 'settings.update': {
         const patch = command.patch
         validateSettingsPatch(patch)
-        const now = Date.now()
-        const undoCount = this.data.undos.length
-        this.data.undos = this.data.undos.filter(undo => undo.expiresAt > now)
-        const pruned = this.data.undos.length !== undoCount
         const next: Settings = {
           ...this.data.settings,
           ...patch,
         }
-        const changed = pruned || !sameJson(next, this.data.settings)
+        const changed = !sameJson(next, this.data.settings)
         this.data.settings = next
         if (patch.language !== undefined)
           applyLocale(this.data.settings.language, { persist: false })
@@ -922,25 +950,12 @@ export class BookmarkCoordinator {
       case 'layout.reset': {
         if (!this.viewDefs().some(def => Object.keys(this.data[def.layoutsKey]).length > 0))
           return { changed: false }
-        const undo: UndoRecord = {
-          id: crypto.randomUUID(),
-          label: getT().undoLabels.layoutsReset(),
-          phase: 'committed',
-          expiresAt: Date.now() + UNDO_TTL,
-          payload: {
-            kind: 'layouts',
-            before: structuredClone(this.data.layouts),
-            beforeDock: structuredClone(this.data.dockLayouts),
-          },
-        }
-        this.data.undos.push(undo)
         this.data.layouts = {}
         this.data.dockLayouts = {}
         return {
           changed: true,
           notice: {
             message: getT().notices.layoutsReset(),
-            undoId: undo.id,
           },
         }
       }
@@ -954,112 +969,9 @@ export class BookmarkCoordinator {
           },
         }
       }
-      case 'undo': return { changed: true, treeMutated: true, notice: await this.undo(command.id, command.parentId) }
+      case 'undo': return { changed: true, treeMutated: true, notice: await this.undoEntry(command.id) }
+      case 'redo': return { changed: true, treeMutated: true, notice: await this.redoEntry(command.id) }
       default: throw new Error(getT().errors.unknownCommand())
-    }
-  }
-
-  private async undo(id: string, destination?: string): Promise<Notice> {
-    const undo = this.data.undos.find(record => record.id === id && record.phase === 'committed' && record.expiresAt > Date.now())
-    if (!undo)
-      throw new Error(getT().errors.undoExpired())
-    const payload = undo.payload
-    if (payload.kind === 'delete') {
-      const target = destination ?? payload.destination ?? payload.backup.parentId
-      this.destination(target)
-      if (indexTree(this.tree).has(payload.backup.node.id) && !payload.restored) {
-        this.data.undos = this.data.undos.filter(record => record.id !== id)
-        return {
-          message: getT().errors.alreadyRestored(),
-        }
-      }
-      if (payload.destination != null && payload.destination !== target && Object.keys(payload.restored ?? {}).length) {
-        throw new Error(getT().errors.partialRestore())
-      }
-      payload.destination = target
-      payload.restored ??= {}
-      await this.save()
-      const children = this.node(target).children ?? []
-      let index = children.findIndex(node => node.id === payload.backup.followingId)
-      if (index < 0) {
-        const preceding = children.findIndex(node => node.id === payload.backup.precedingId)
-        index = preceding >= 0
-          ? preceding + 1
-          : Math.min(payload.backup.index, children.length)
-      }
-      const restore = async (old: BookmarkNode, parentId: string, siblingIndex: number) => {
-        const known = payload.restored![old.id]
-        let newId = known
-        if (!known || !indexTree(await this.bookmarks.getTree()).has(known)) {
-          const created = await this.bookmarks.create({
-            parentId,
-            index: siblingIndex,
-            ...(old.type === 'separator'
-              ? { type: 'separator' as const }
-              : { title: old.title }),
-            ...(old.url !== undefined
-              ? { url: old.url }
-              : {}),
-          })
-          newId = created.id
-          payload.restored![old.id] = newId
-          await this.save()
-        }
-        for (const [childIndex, child] of (old.children ?? []).entries()) await restore(child, newId, childIndex)
-      }
-      await restore(payload.backup.node, target, index)
-      const map = payload.restored
-      for (const [oldId, appearance] of Object.entries(payload.backup.appearance)) {
-        if (map[oldId])
-          this.data.appearance[map[oldId]] = appearance
-      }
-      this.remapRestoredIds(map, payload.backup.layouts, payload.backup.dockLayouts)
-      if (payload.backup.position) {
-        const newId = map[payload.backup.node.id]
-        if (newId)
-          this.restorePositionAcrossViews(payload.backup.position, newId, target)
-      }
-    }
-    else if (payload.kind === 'move') {
-      const node = this.editable(payload.nodeId)
-      if (node.parentId !== payload.expectedParent)
-        throw new Error(getT().errors.movedAgain())
-      this.checkMove(node, payload.oldParent)
-      const length = this.node(payload.oldParent).children?.length ?? 0
-      await this.bookmarks.move(node.id, {
-        parentId: payload.oldParent,
-        index: Math.min(payload.oldIndex, length),
-      })
-      this.removeFromAllViews(new Set([node.id]))
-      if (payload.position) {
-        for (const def of this.viewDefs()) {
-          const key = def.layoutsKey
-          const rows = def.rows
-          const rest = this.data[key][payload.oldParent] ?? []
-          if (fitsRows(payload.position, rows)) {
-            this.data[key] = {
-              ...this.data[key],
-              [payload.oldParent]: [...rest, payload.position],
-            }
-          }
-        }
-      }
-    }
-    else if (payload.kind === 'update') {
-      const node = this.editable(payload.nodeId)
-      if (node.title !== payload.after.title || node.url !== payload.after.url)
-        throw new Error(getT().errors.editedAgain())
-      await this.bookmarks.update(node.id, payload.before)
-    }
-    else {
-      if (this.viewDefs().some(def => Object.keys(this.data[def.layoutsKey]).length))
-        throw new Error(getT().errors.rearrangedSinceReset())
-      this.data.layouts = payload.before
-      this.data.dockLayouts = payload.beforeDock ?? {}
-    }
-    this.data.undos = this.data.undos.filter(record => record.id !== id)
-    return {
-      message: getT().notices.restored(),
     }
   }
 }

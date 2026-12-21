@@ -66,6 +66,7 @@ const en = {
   },
   toast: {
     undo: 'Undo',
+    redo: 'Redo',
   },
   dialogs: {
     editBookmark: 'Edit bookmark',
@@ -106,7 +107,7 @@ const en = {
     browserBookmarksTarget: 'your browser bookmarks',
     bookmarkCount: '{count} {{bookmark|bookmarks}}',
     nestedFolderCount: '{count} nested {{folder|folders}}',
-    undoHint: 'You can Undo for 30 seconds. Restored bookmarks receive new browser IDs.',
+    undoHint: 'Restored bookmarks receive new browser IDs.',
     keepFolder: 'Keep folder',
     deleting: 'Deleting…',
     deleteFolder: 'Delete folder',
@@ -358,6 +359,7 @@ const en = {
     layoutsReset: 'Tile layouts reset to bookmark order.',
     factoryResetDone: 'MetroMark reset to factory defaults. Your bookmarks were not changed.',
     restored: 'Restored. Right where it belongs.',
+    partialUndo: 'Undid what was safe. Some items changed elsewhere and were skipped.',
   },
   errors: {
     colorIndexRange: 'Color index must be 0-7.',
@@ -409,6 +411,8 @@ const en = {
     tileAppearsTwice: 'A tile cannot appear twice in a folder.',
     invalidTileCoordinates: 'Invalid tile coordinates or size.',
     undoExpired: 'This undo has expired.',
+    undoOutdated: 'There is a newer change. Undo that first.',
+    redoOutdated: 'That redo is no longer available.',
     alreadyRestored: 'This item has already been restored.',
     partialRestore: 'Continue this partial restore in its original destination.',
     movedAgain: 'This item was moved again elsewhere. Undo would overwrite that change.',

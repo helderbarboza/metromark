@@ -9,7 +9,7 @@
     createDialogCommand,
     splitIntro,
   } from '$lib/components/organisms/editor/dialog-command.svelte'
-  import { destinationGroups, writableGroups } from '$lib/components/organisms/editor/dialog-spec'
+  import { destinationGroups } from '$lib/components/organisms/editor/dialog-spec'
   import { requireSnapshot } from '$lib/snapshot-context'
   import { onMount } from 'svelte'
 
@@ -30,12 +30,10 @@
 
   const { state: command, send } = createDialogCommand(() => oncommand, () => onclose)
 
+  const moveIntro = $derived(splitIntro($LL.dialogs.moveIntro()))
   let parentId = $state('')
 
-  const isRestore = $derived(spec.kind === 'restore')
-  const folders = $derived(isRestore
-    ? writableGroups(snapshot)
-    : destinationGroups(snapshot, node))
+  const folders = $derived(destinationGroups(snapshot, node))
 
   onMount(() => {
     parentId = spec.parentId ?? node?.parentId ?? folders[0]?.id ?? ''
@@ -45,11 +43,6 @@
     event.preventDefault()
     if (command.busy)
       return
-    if (isRestore) {
-      if (spec.undoId)
-        return send({ type: 'undo', id: spec.undoId, parentId })
-      return
-    }
     if (node)
       return send({ type: 'node.move', id: node.id, parentId })
   }
@@ -57,12 +50,7 @@
 
 <form onsubmit={submit}>
   <p class='mb-6.5 text-xs/relaxed text-(--muted-foreground)'>
-    {#if isRestore}
-      {$LL.dialogs.restoreIntro()}
-    {:else}
-      {@const [moveBefore, moveAfter] = splitIntro($LL.dialogs.moveIntro())}
-      {moveBefore}<strong class='text-(--foreground)'>{node?.title}</strong>{moveAfter}
-    {/if}
+    {moveIntro[0]}<strong class='text-(--foreground)'>{node?.title}</strong>{moveIntro[1]}
   </p>
   <FolderSelect
     folders={folders}
@@ -72,8 +60,6 @@
   />
   <DialogError error={command.error} />
   <DialogFormFooter busy={command.busy} disabled={!parentId} oncancel={onclose}>
-    {isRestore
-      ? $LL.dialogs.restoreHere()
-      : $LL.dialogs.moveHere()}
+    {$LL.dialogs.moveHere()}
   </DialogFormFooter>
 </form>

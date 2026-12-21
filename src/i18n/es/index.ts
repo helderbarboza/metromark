@@ -66,6 +66,7 @@ const es: Translation = {
   },
   toast: {
     undo: 'Deshacer',
+    redo: 'Rehacer',
   },
   dialogs: {
     editBookmark: 'Editar marcador',
@@ -106,7 +107,7 @@ const es: Translation = {
     browserBookmarksTarget: 'tus marcadores del navegador',
     bookmarkCount: '{count} {{marcador|marcadores}}',
     nestedFolderCount: '{count} {{carpeta anidada|carpetas anidadas}}',
-    undoHint: 'Puedes usar Deshacer durante 30 segundos. Los marcadores restaurados reciben nuevos ID del navegador.',
+    undoHint: 'Los marcadores restaurados reciben nuevos ID del navegador.',
     keepFolder: 'Conservar la carpeta',
     deleting: 'Eliminando…',
     deleteFolder: 'Eliminar carpeta',
@@ -358,6 +359,7 @@ const es: Translation = {
     layoutsReset: 'Disposiciones de mosaicos restablecidas al orden de los marcadores.',
     factoryResetDone: 'MetroMark restablecido a los valores de fábrica. Tus marcadores no se modificaron.',
     restored: 'Restaurado. Justo donde pertenece.',
+    partialUndo: 'Se deshizo lo seguro. Algunos elementos cambiaron en otro lugar y se omitieron.',
   },
   errors: {
     colorIndexRange: 'El índice de color debe ser de 0 a 7.',
@@ -409,6 +411,8 @@ const es: Translation = {
     tileAppearsTwice: 'Un mosaico no puede aparecer dos veces en una carpeta.',
     invalidTileCoordinates: 'Coordenadas o tamaño de mosaico no válidos.',
     undoExpired: 'Este Deshacer ha expirado.',
+    undoOutdated: 'Hay un cambio más reciente. Deshazlo primero.',
+    redoOutdated: 'Ese rehacer ya no está disponible.',
     alreadyRestored: 'Este elemento ya ha sido restaurado.',
     partialRestore: 'Continúa esta restauración parcial en su destino original.',
     movedAgain: 'Este elemento se movió de nuevo a otro lugar. Deshacer sobrescribiría ese cambio.',

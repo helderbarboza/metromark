@@ -1,4 +1,4 @@
-import type { AppData, BookmarkNode, BookmarkPort, CreateNode, PersistencePort } from '$lib/types'
+import type { AppData, BookmarkNode, BookmarkPort, CreateNode, HistoryStore, PersistencePort } from '$lib/types'
 import { flatten } from '$lib/tree'
 
 export function normalizeTree(tree: BookmarkNode[]): BookmarkNode[] {
@@ -98,7 +98,7 @@ export class MemoryBookmarks implements BookmarkPort {
   }
 }
 export class MemoryPersistence implements PersistencePort {
-  constructor(public data?: AppData) {}
+  constructor(public data?: AppData, public history?: HistoryStore) {}
   async read() {
     return this.data
       ? structuredClone(this.data)
@@ -106,4 +106,12 @@ export class MemoryPersistence implements PersistencePort {
   }
 
   async write(data: AppData) { this.data = structuredClone(data) }
+
+  async readHistory() {
+    return this.history
+      ? structuredClone(this.history)
+      : undefined
+  }
+
+  async writeHistory(history: HistoryStore) { this.history = structuredClone(history) }
 }
