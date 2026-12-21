@@ -62,6 +62,7 @@ const es: Translation = {
     moveSelectedBookmark: 'Mover el marcador seleccionado a otra carpeta',
     moveSelectedFolder: 'Mover la carpeta seleccionada a otra carpeta',
     deleteSelectedBookmark: 'Eliminar el marcador seleccionado',
+    deleteSelectedFolder: 'Eliminar la carpeta seleccionada',
     resizeSelectedTile: 'Cambiar el tamaño del mosaico seleccionado a {size}',
   },
   toast: {

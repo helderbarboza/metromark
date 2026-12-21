@@ -62,6 +62,7 @@ const de: Translation = {
     moveSelectedBookmark: 'Ausgewähltes Lesezeichen in einen anderen Ordner verschieben',
     moveSelectedFolder: 'Ausgewählten Ordner in einen anderen Ordner verschieben',
     deleteSelectedBookmark: 'Ausgewähltes Lesezeichen löschen',
+    deleteSelectedFolder: 'Ausgewählten Ordner löschen',
     resizeSelectedTile: 'Ausgewählte Kachel auf {size} anpassen',
   },
   toast: {

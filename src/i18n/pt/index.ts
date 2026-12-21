@@ -62,6 +62,7 @@ const pt: Translation = {
     moveSelectedBookmark: 'Mover o favorito selecionado para outra pasta',
     moveSelectedFolder: 'Mover a pasta selecionada para outra pasta',
     deleteSelectedBookmark: 'Excluir favorito selecionado',
+    deleteSelectedFolder: 'Excluir pasta selecionada',
     resizeSelectedTile: 'Redimensionar o bloco selecionado para {size}',
   },
   toast: {

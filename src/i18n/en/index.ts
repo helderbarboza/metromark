@@ -62,6 +62,7 @@ const en = {
     moveSelectedBookmark: 'Move selected bookmark to another folder',
     moveSelectedFolder: 'Move selected folder to another folder',
     deleteSelectedBookmark: 'Delete selected bookmark',
+    deleteSelectedFolder: 'Delete selected folder',
     resizeSelectedTile: 'Resize selected tile to {size}',
   },
   toast: {

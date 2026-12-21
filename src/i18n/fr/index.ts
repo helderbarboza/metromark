@@ -62,6 +62,7 @@ const fr: Translation = {
     moveSelectedBookmark: 'Déplacer le favori sélectionné vers un autre dossier',
     moveSelectedFolder: 'Déplacer le dossier sélectionné vers un autre dossier',
     deleteSelectedBookmark: 'Supprimer le favori sélectionné',
+    deleteSelectedFolder: 'Supprimer le dossier sélectionné',
     resizeSelectedTile: 'Redimensionner la tuile sélectionnée à {size}',
   },
   toast: {

@@ -761,7 +761,7 @@
                     : () => edit({ kind: 'bookmark', id: selectedTile.id })}
                   onmove={() => edit({ kind: 'move', id: selectedTile.id })}
                   ondelete={selectedTile.kind === 'folder'
-                    ? undefined
+                    ? () => edit({ kind: 'delete', id: selectedTile.id })
                     : () => {
                       void execute({ type: 'node.remove', id: selectedTile.id })
                     }}

@@ -99,7 +99,9 @@
       <button
         class={cn(iconButtonClass, 'hover:text-(--destructive)')}
         disabled={!writable}
-        aria-label={$LL.appBar.deleteSelectedBookmark()}
+        aria-label={kind === 'folder'
+          ? $LL.appBar.deleteSelectedFolder()
+          : $LL.appBar.deleteSelectedBookmark()}
         onclick={ondelete}
       >
         <Icon name='delete' size={15} />

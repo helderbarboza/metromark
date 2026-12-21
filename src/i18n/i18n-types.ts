@@ -260,6 +260,10 @@ type RootTranslation = {
 		 */
 		deleteSelectedBookmark: string
 		/**
+		 * D​e​l​e​t​e​ ​s​e​l​e​c​t​e​d​ ​f​o​l​d​e​r
+		 */
+		deleteSelectedFolder: string
+		/**
 		 * R​e​s​i​z​e​ ​s​e​l​e​c​t​e​d​ ​t​i​l​e​ ​t​o​ ​{​s​i​z​e​}
 		 * @param {unknown} size
 		 */
@@ -1839,6 +1843,10 @@ export type TranslationFunctions = {
 		 * Delete selected bookmark
 		 */
 		deleteSelectedBookmark: () => LocalizedString
+		/**
+		 * Delete selected folder
+		 */
+		deleteSelectedFolder: () => LocalizedString
 		/**
 		 * Resize selected tile to {size}
 		 */
