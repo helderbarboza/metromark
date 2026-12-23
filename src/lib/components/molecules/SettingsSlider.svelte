@@ -84,20 +84,26 @@
   {disabled}
 >
   <span>{format(draft)}</span>
-  <Slider
-    id={controlId}
-    aria-labelledby={`${controlId}-title`}
-    aria-describedby={helpText
-      ? `${controlId}-help`
-      : undefined}
-    class='w-32'
-    type='single'
-    value={draft}
-    {min}
-    {max}
-    {step}
-    {disabled}
-    onValueChange={change}
-    onValueCommit={finish}
-  />
+  <div class='flex w-32 flex-col gap-1'>
+    <Slider
+      id={controlId}
+      aria-labelledby={`${controlId}-title`}
+      aria-describedby={helpText
+        ? `${controlId}-help`
+        : undefined}
+      class='w-full'
+      type='single'
+      value={draft}
+      {min}
+      {max}
+      {step}
+      {disabled}
+      onValueChange={change}
+      onValueCommit={finish}
+    />
+    <div class='flex justify-between text-xs text-(--muted-foreground)' aria-hidden='true'>
+      <span>{format(min)}</span>
+      <span>{format(max)}</span>
+    </div>
+  </div>
 </SettingsRow>
