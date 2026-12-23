@@ -1,4 +1,4 @@
-export function scrollGroupIntoView(scroller: HTMLElement, element: HTMLElement, reducedMotion: boolean): void {
+function scrollGroupIntoView(scroller: HTMLElement, element: HTMLElement, reducedMotion: boolean): void {
   scroller.scrollTo({
     left: Math.max(0, element.offsetLeft - 68),
     behavior: reducedMotion
@@ -55,6 +55,14 @@ export class SmoothScroller {
       0,
       elements.findLastIndex(element => element.offsetLeft <= left),
     )
+  }
+
+  scrollBy = (delta: number) => {
+    const scroller = this.#getScroller()
+    if (!scroller || delta === 0)
+      return
+    const max = scroller.scrollWidth - scroller.clientWidth
+    scroller.scrollLeft = Math.max(0, Math.min(scroller.scrollLeft + delta, max))
   }
 
   closeMenuOnBoardScroll = () => {

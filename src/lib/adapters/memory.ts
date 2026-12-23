@@ -75,8 +75,16 @@ export class MemoryBookmarks implements BookmarkPort {
     const target = this.node(destination.parentId)
     if (!target.children)
       throw new Error('The destination is not a folder.')
+    let index = destination.index ?? target.children.length
+    if (source.id === target.id) {
+      const currentIndex = source.children!.findIndex(child => child.id === id)
+      if (index === currentIndex || index === currentIndex + 1)
+        return structuredClone(node)
+      if (index > currentIndex)
+        index -= 1
+    }
     source.children = source.children!.filter(child => child.id !== id)
-    target.children.splice(destination.index ?? target.children.length, 0, node)
+    target.children.splice(index, 0, node)
     this.changed()
     return structuredClone(this.node(id))
   }

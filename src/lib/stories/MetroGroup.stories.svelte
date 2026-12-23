@@ -5,12 +5,11 @@
   import type { GroupView, TileView } from '$lib/types'
   import type { Layout } from '@snapgridjs/core'
   import type { ComponentProps } from 'svelte'
-  import MenuItems from '$lib/components/molecules/MenuItems.svelte'
   import MetroGroup from '$lib/components/organisms/MetroGroup.svelte'
   import WorkspaceProvider from '$lib/stories/WorkspaceProvider.svelte'
   import { SnapGridGroup } from '@snapgridjs/svelte'
   import { defineMeta } from '@storybook/addon-svelte-csf'
-  import { expect, fireEvent, fn, screen, userEvent, waitFor } from 'storybook/test'
+  import { expect, fn, userEvent, waitFor } from 'storybook/test'
 
   const tiles: Record<string, TileView> = {
     steam: {
@@ -140,12 +139,14 @@
 
   const group: GroupView = {
     id: 'group-design',
+    nativeIndex: 1,
     title: 'Design',
     path: ['Bookmarks bar', 'Design'],
     rootId: 'bar',
     isSystem: false,
     mutable: true,
     writable: true,
+    marked: true,
     layout,
     tiles,
   }
@@ -174,12 +175,14 @@
 
   const emptyGroup: GroupView = {
     id: 'group-empty',
+    nativeIndex: 2,
     title: 'Reading list',
     path: ['Bookmarks bar', 'Reading list'],
     rootId: 'bar',
     isSystem: false,
     mutable: true,
     writable: true,
+    marked: true,
     layout: [],
     tiles: {},
   }
@@ -211,7 +214,6 @@
     tiles: dockTiles,
   }
 
-  const rename = fn()
   const { Story } = defineMeta({
     title: 'Organisms/Tile grid',
     component: MetroGroup,
@@ -229,44 +231,18 @@
       onDragStart: fn(),
       onDragStop: fn(),
       onSelect: fn(),
+      onRename: fn(),
+      onReorder: fn(),
       onAdd: fn(),
     },
   })
 </script>
 
-{#snippet manageMenu(group: GroupView)}
-  <MenuItems
-    variant='context'
-    items={[
-      {
-        label: 'Add new bookmark',
-        icon: 'addBookmark',
-        action: fn(),
-        disabled: !group.writable,
-      },
-      {
-        label: 'Rename folder',
-        icon: 'edit',
-        action: rename,
-        separator: true,
-      },
-      {
-        label: 'Delete folder',
-        icon: 'delete',
-        action: fn(),
-        danger: true,
-        disabled: !group.mutable,
-        separator: true,
-      },
-    ]}
-  />
-{/snippet}
-
 {#snippet template(args: ComponentProps<typeof MetroGroup>)}
   <SnapGridGroup>
     <div style='padding:32px;background:var(--background);min-height:100vh'>
       <WorkspaceProvider>
-        <MetroGroup {...args} menu={manageMenu} />
+        <MetroGroup {...args} />
       </WorkspaceProvider>
     </div>
   </SnapGridGroup>
@@ -276,7 +252,7 @@
   <SnapGridGroup>
     <div style='padding:32px;background:var(--background);min-height:100vh'>
       <WorkspaceProvider state={{ selectedId: 'steam' }}>
-        <MetroGroup {...args} menu={manageMenu} />
+        <MetroGroup {...args} />
       </WorkspaceProvider>
     </div>
   </SnapGridGroup>
@@ -402,15 +378,15 @@
 />
 
 <Story
-  name='Manage context menu'
+  name='Editable header'
+  args={{ editable: true, reorderable: true, siblingGroups: 1 }}
   {template}
   play={async ({ canvas }) => {
-    const header = canvas.getByTestId('group-header')
-    await fireEvent.contextMenu(header)
-    const item = await screen.findByRole('menuitem', { name: 'Rename folder' })
-    await waitFor(() => expect(item).toBeVisible())
-    await userEvent.click(item)
-    await expect(rename).toHaveBeenCalled()
+    await userEvent.click(canvas.getByRole('button', { name: 'Design' }))
+    const input = await canvas.findByRole('textbox')
+    await userEvent.click(input)
+    await expect(input).toHaveFocus()
+    await waitFor(() => expect(canvas.getByLabelText(/Reorder group/)).toBeVisible())
   }}
 />
 

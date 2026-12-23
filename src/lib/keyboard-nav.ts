@@ -12,6 +12,7 @@ export interface KeyboardNavDeps {
   isDragging: () => boolean
   onUndo: (id: string) => void
   onRedo: (id: string) => void
+  onUp: () => void
   clearSelection: () => void
   focusSearch: () => void
 }
@@ -37,7 +38,8 @@ export class KeyboardNav {
       return
     const input
       = event.target instanceof Element
-        && ['INPUT', 'SELECT', 'TEXTAREA'].includes(event.target.tagName)
+        && (['INPUT', 'SELECT', 'TEXTAREA'].includes(event.target.tagName)
+          || (event.target instanceof HTMLElement && event.target.isContentEditable))
     if ((event.key === 'F10' && event.shiftKey) || event.key === 'ContextMenu')
       this.kbMenu = true
     const inMenu
@@ -80,6 +82,10 @@ export class KeyboardNav {
           this.#deps.onUndo(recent.id)
         }
       }
+    }
+    if (!input && event.altKey && event.key === 'ArrowLeft') {
+      event.preventDefault()
+      this.#deps.onUp()
     }
     if (event.key === 'Escape' && !this.#deps.isDragging()) {
       if (this.#deps.getQuery())

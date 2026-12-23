@@ -22,7 +22,10 @@ Bookmark mutations go through coordinator commands. Browser API details stay in 
 
 ## Invariants
 
-- Browser containers such as Bookmarks Bar/Toolbar, Other Bookmarks and Bookmarks Menu stay separate named folders. Folders render flat: a subfolder heading shows its full ancestry, including the container, and tile panels never nest.
+- Browser containers such as Bookmarks Bar/Toolbar, Other Bookmarks and Bookmarks Menu stay separate named folders.
+- A group is one folder marked in `AppData.groups`. A marked folder renders as its own grid and is not a tile in its parent.
+- The current folder is the first group. Following groups are its marked direct children in native order. Groups are one level: a marked folder inside a group is a plain tile, and a folder inside a group cannot be marked as a group. Plain folders are tiles that navigate.
+- Groups render flat: no tile panel nests inside another. Breadcrumb crumbs for marked folders are not navigable.
 - Within-folder dragging changes local layout metadata only and leaves native sibling order intact. Cross-folder dragging moves the bookmark into the destination folder. The Move to folder dialog is the keyboard alternative.
 - Native bookmark manager changes reach open new-tab pages, and MetroMark changes reach native bookmarks.
 - A tile right-click selects the tile and opens its app bar. Folder and board right-clicks open real context menus.

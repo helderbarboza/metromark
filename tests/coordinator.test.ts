@@ -1314,3 +1314,76 @@ describe('settings validation boundaries', () => {
     })).rejects.toThrow('Invalid shader render scale.')
   })
 })
+
+describe('groups and ordering', () => {
+  it('marks a folder as a group and undoes it', async () => {
+    const { coordinator } = fixture()
+    const result = await coordinator.execute({ type: 'group.set', id: 'learning', marked: true })
+    expect(result.snapshot.groups.learning).toBe(true)
+    expect(projectGroups(result.snapshot).find(group => group.id === 'bar')?.tiles.learning).toBeUndefined()
+    const undo = await coordinator.execute({ type: 'undo', id: result.notice!.undoId! })
+    expect(undo.snapshot.groups.learning).toBeUndefined()
+    expect(projectGroups(undo.snapshot).find(group => group.id === 'bar')?.tiles.learning).toBeDefined()
+  })
+
+  it('rejects a group mark on a browser container', async () => {
+    const { coordinator } = fixture()
+    await expect(coordinator.execute({ type: 'group.set', id: 'bar', marked: true })).rejects.toThrow()
+  })
+
+  it('renames a group to an empty title and undoes it', async () => {
+    const { coordinator } = fixture()
+    const result = await coordinator.execute({ type: 'group.rename', id: 'work', title: '   ' })
+    expect(indexTree(result.snapshot.tree).get('work')?.title).toBe('')
+    const undo = await coordinator.execute({ type: 'undo', id: result.notice!.undoId! })
+    expect(indexTree(undo.snapshot.tree).get('work')?.title).toBe('Work')
+  })
+
+  it('extracts a tile into a new group with one undo', async () => {
+    const { coordinator } = fixture()
+    const result = await coordinator.execute({
+      type: 'group.extract',
+      tileId: 'steam',
+      parentId: 'bar',
+      index: 0,
+    })
+    const created = projectGroups(result.snapshot)
+      .find(group => group.marked && group.tiles.steam !== undefined)
+    expect(created).toBeDefined()
+    expect(indexTree(result.snapshot.tree).get('steam')?.parentId).toBe(created!.id)
+    const undo = await coordinator.execute({ type: 'undo', id: result.notice!.undoId! })
+    expect(undo.snapshot.groups[created!.id]).toBeUndefined()
+    const bar = projectGroups(undo.snapshot).find(group => group.id === 'bar')!
+    expect(Object.values(bar.tiles).some(tile => tile.kind === 'bookmark' && tile.title === 'Steam')).toBe(true)
+  })
+
+  it('reorders siblings and undoes the order', async () => {
+    const { coordinator } = fixture()
+    const before = indexTree((await coordinator.snapshot()).tree).get('bar')!.children!.map(node => node.id)
+    const result = await coordinator.execute({
+      type: 'node.move',
+      id: before[0],
+      parentId: 'bar',
+      index: 3,
+    })
+    const after = indexTree(result.snapshot.tree).get('bar')!.children!.map(node => node.id)
+    expect(after[2]).toBe(before[0])
+    const undo = await coordinator.execute({ type: 'undo', id: result.notice!.undoId! })
+    expect(indexTree(undo.snapshot.tree).get('bar')!.children!.map(node => node.id)).toEqual(before)
+  })
+})
+
+describe('nested group marks', () => {
+  it('rejects marking a folder inside a group and allows clearing the mark', async () => {
+    const { coordinator } = fixture()
+    await coordinator.execute({ type: 'group.set', id: 'tools', marked: true })
+    await coordinator.execute({ type: 'group.set', id: 'learning', marked: true })
+    await expect(coordinator.execute({ type: 'group.set', id: 'tools', marked: true }))
+      .rejects
+      .toThrow()
+    const cleared = await coordinator.execute({ type: 'group.set', id: 'tools', marked: false })
+    expect(cleared.snapshot.groups.tools).toBeUndefined()
+    const undo = await coordinator.execute({ type: 'undo', id: cleared.notice!.undoId! })
+    expect(undo.snapshot.groups.tools).toBe(true)
+  })
+})

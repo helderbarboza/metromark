@@ -2,9 +2,10 @@
   import type { LayoutStager } from '$lib/layout-stager.svelte'
   import type { SmoothScroller } from '$lib/smooth-scroll.svelte'
   import type { GroupView, TileSize, TileView } from '$lib/types'
-  import type { Snippet } from 'svelte'
   import LL from '$i18n/i18n-svelte'
+  import GroupInsertionMonitor from '$lib/components/GroupInsertionMonitor.svelte'
   import BoardStatus from '$lib/components/molecules/BoardStatus.svelte'
+  import GroupInsertionRail from '$lib/components/molecules/GroupInsertionRail.svelte'
   import MetroGroup from '$lib/components/organisms/MetroGroup.svelte'
   import { Scrollbar } from '$lib/components/ui/scroll-area'
   import { gridViewDef } from '$lib/layout'
@@ -15,16 +16,24 @@
   import { tick } from 'svelte'
   import { MediaQuery } from 'svelte/reactivity'
 
+  export interface GroupInsertion {
+    afterGroupId: string | null
+    parentId: string
+    index: number
+  }
+
   interface Props {
     scroller: HTMLElement | null
     loadError: string
     normalizedQuery: string
     visibleGroups: GroupView[]
+    currentGroupId: string | null
+    insertions: GroupInsertion[]
+    onInsertTile: (tileId: string, parentId: string, index: number) => void
     cell: number
     tiles: Record<string, TileView>
     layoutStager: LayoutStager
     smoothScroll: SmoothScroller
-    flashGroup: string | null
     preview: boolean
     query: string
     onClearSearch: () => void
@@ -34,7 +43,8 @@
     onblocked?: (url: string) => void
     onActivateFolder: (id: string) => void
     onResizeTile: (id: string, size: TileSize) => void
-    groupMenu: Snippet<[GroupView]>
+    onRenameGroup: (id: string, title: string) => void
+    onReorderGroup: (id: string, index: number) => void
     onAdd: (parentId: string) => void
     onBoardPointerDown: (event: PointerEvent) => void
   }
@@ -44,11 +54,13 @@
     loadError,
     normalizedQuery,
     visibleGroups,
+    currentGroupId,
+    insertions,
+    onInsertTile,
     cell,
     tiles,
     layoutStager,
     smoothScroll,
-    flashGroup,
     preview,
     query,
     onClearSearch,
@@ -58,7 +70,8 @@
     onblocked,
     onActivateFolder,
     onResizeTile,
-    groupMenu,
+    onRenameGroup,
+    onReorderGroup,
     onAdd,
     onBoardPointerDown,
   }: Props = $props()
@@ -68,6 +81,7 @@
   const view = $derived(snapshot?.settings.gridView)
   const def = $derived(gridViewDef(view))
   const rows = $derived(def.rows)
+  const leadingInsertion = $derived(insertions.find(item => item.afterGroupId === null))
   const osReducedMotion = new MediaQuery('(prefers-reduced-motion: reduce)')
   const reducedMotion = $derived(snapshot?.settings.reducedMotion || osReducedMotion.current)
 
@@ -129,6 +143,7 @@
           <BoardStatus variant='no-results' {query} onclearsearch={onClearSearch} />
         {:else}
           <SnapGridGroup>
+            <GroupInsertionMonitor onInsert={onInsertTile} />
             <div
               bind:this={containerEl}
               class='
@@ -137,27 +152,58 @@
                 max-md:px-6
               '
             >
-              {#each visibleGroups as group (group.id)}
-                <MetroGroup
-                  {group}
-                  layout={layoutStager.draftLayouts[group.id] ?? group.layout}
-                  tiles={tiles}
-                  {cell}
-                  {rows}
-                  draggable={!normalizedQuery}
-                  showDomains={snapshot.settings.showDomains}
-                  {preview}
-                  onLayoutChange={layoutStager.stage}
-                  onDragStart={onDragStart}
-                  onDragStop={onDragStop}
-                  onSelect={onSelect}
-                  {onblocked}
-                  onActivateFolder={onActivateFolder}
-                  flash={flashGroup === group.id}
-                  onResizeTile={onResizeTile}
-                  menu={groupMenu}
-                  onAdd={onAdd}
-                />
+              {#each visibleGroups as group, index (group.id)}
+                {@const insertion = insertions.find(item => item.afterGroupId === group.id)}
+                {@const siblingGroups = visibleGroups
+                  .filter(item => item.id !== group.id && item.parentId === group.parentId)
+                  .length}
+                <div class='relative flex-none'>
+                  <MetroGroup
+                    {group}
+                    layout={layoutStager.draftLayouts[group.id] ?? group.layout}
+                    tiles={tiles}
+                    {cell}
+                    {rows}
+                    draggable={!normalizedQuery}
+                    showDomains={snapshot.settings.showDomains}
+                    {preview}
+                    header={normalizedQuery || group.id !== currentGroupId
+                      ? 'title'
+                      : 'none'}
+                    editable={!normalizedQuery}
+                    reorderable={!normalizedQuery}
+                    {siblingGroups}
+                    onLayoutChange={layoutStager.stage}
+                    onDragStart={onDragStart}
+                    onDragStop={onDragStop}
+                    onSelect={onSelect}
+                    {onblocked}
+                    onActivateFolder={onActivateFolder}
+                    onResizeTile={onResizeTile}
+                    onRename={onRenameGroup}
+                    onReorder={onReorderGroup}
+                    {scroller}
+                    onAutoScroll={delta => smoothScroll.scrollBy(delta)}
+                    onAdd={onAdd}
+                  />
+                  {#if index === 0 && leadingInsertion}
+                    {#key `leading:${leadingInsertion.parentId}:${leadingInsertion.index}`}
+                      <GroupInsertionRail
+                        side='before'
+                        parentId={leadingInsertion.parentId}
+                        index={leadingInsertion.index}
+                      />
+                    {/key}
+                  {/if}
+                  {#if insertion}
+                    {#key `${insertion.parentId}:${insertion.index}`}
+                      <GroupInsertionRail
+                        parentId={insertion.parentId}
+                        index={insertion.index}
+                      />
+                    {/key}
+                  {/if}
+                </div>
               {/each}
               {#if !visibleGroups.length && !normalizedQuery}
                 <BoardStatus variant='no-folders' />

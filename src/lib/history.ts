@@ -2,6 +2,7 @@ import type {
   Appearance,
   BookmarkNode,
   BookmarkPort,
+  GroupMarks,
   HistoryDiff,
   HistoryEntry,
   HistoryLocalChange,
@@ -22,12 +23,14 @@ export interface HistoryState {
   appearance: Record<string, Appearance>
   layouts: Record<string, Layout>
   dockLayouts: Record<string, Layout>
+  groups: GroupMarks
 }
 
 export interface LocalMaps {
   appearance: Record<string, Appearance>
   layouts: Record<string, Layout>
   dockLayouts: Record<string, Layout>
+  groups: GroupMarks
 }
 
 export interface HistoryApplyResult {
@@ -46,7 +49,12 @@ function sameJson(a: unknown, b: unknown): boolean {
   return JSON.stringify(a) === JSON.stringify(b)
 }
 
-const LOCAL_KEYS = ['appearance', 'layouts', 'dockLayouts'] as const
+const LOCAL_KEYS = [
+  'appearance',
+  'layouts',
+  'dockLayouts',
+  'groups',
+] as const
 type LocalKey = (typeof LOCAL_KEYS)[number]
 
 function localMapOf(state: HistoryState, key: LocalKey): Record<string, unknown> {
@@ -62,6 +70,8 @@ function localMapOfPort(port: HistoryApplyPort, key: string): Record<string, unk
     return port.local.layouts
   if (key === 'dockLayouts')
     return port.local.dockLayouts
+  if (key === 'groups')
+    return port.local.groups
   return undefined
 }
 
@@ -445,7 +455,13 @@ export async function applyHistoryDiff(
       const children = index.get(resolvedParent)?.children ?? []
       if (children[position]?.id === id)
         continue
-      const moved = await port.bookmarks.move(id, { parentId: resolvedParent, index: position })
+      const currentIndex = children.findIndex(child => child.id === id)
+      if (currentIndex === -1)
+        continue
+      const targetIndex = position > currentIndex
+        ? position + 1
+        : position
+      const moved = await port.bookmarks.move(id, { parentId: resolvedParent, index: targetIndex })
       const without = children.filter(child => child.id !== id)
       without.splice(position, 0, moved)
       index.set(resolvedParent, {
@@ -465,6 +481,23 @@ export async function applyHistoryDiff(
       continue
     for (const [id, change] of Object.entries(changes)) {
       const resolved = resolveId(ids, id)
+      if (localKey === 'groups') {
+        const target = change[targetKey]
+        const source = change[sourceKey]
+        const current = map[resolved]
+        if (sameJson(current, target))
+          continue
+        if (!sameJson(current, source)) {
+          skipped++
+          continue
+        }
+        if (target === undefined)
+          delete map[resolved]
+        else
+          map[resolved] = target
+        applied++
+        continue
+      }
       if (localKey !== 'appearance') {
         const merged = mergeLayoutItems(map[resolved], change[sourceKey], change[targetKey], ids, index)
         if (merged !== undefined) {

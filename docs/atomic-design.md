@@ -54,6 +54,8 @@ Stories stay in `src/lib/stories/`. Story `title` matches the level directory, f
 | `molecules/BoardStatus.svelte` | Status line for the board. |
 | `molecules/WorkspaceFooter.svelte` | Status footer for the workspace. |
 | `molecules/MenuItems.svelte` | Menu item list renderer. |
+| `molecules/FolderBreadcrumb.svelte` | Folder path with child-folder dropdowns. |
+| `molecules/GroupInsertionRail.svelte` | Drop rail between groups. Registers one droppable. |
 | `molecules/ContextMenuHeading.svelte` | Context-menu title and subtitle heading. |
 | `molecules/DropdownMenuHeading.svelte` | Dropdown-menu title and subtitle heading. |
 | `molecules/SettingsRow.svelte` | Settings line with label and control. |
@@ -97,6 +99,7 @@ Stories stay in `src/lib/stories/`. Story `title` matches the level directory, f
 | File | Reason |
 | --- | --- |
 | `ThemeSync.svelte` | Headless. Applies the theme. Renders nothing. |
+| `GroupInsertionMonitor.svelte` | Headless. Watches tile drops on insertion rails. Renders nothing. |
 | `background-clip.ts` | Builds the CSS clip path for tile background regions. No markup. |
 | `tile-variants.ts`, `tile-props.ts`, `tilt.ts` | Shared helpers. No markup. |
 | `components/ui/*/index.ts` | Re-export modules for the registry. |

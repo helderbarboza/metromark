@@ -1,5 +1,6 @@
 <script lang='ts'>
   import type { DialogSpec } from '$lib/components/organisms/editor/dialog-spec'
+  import type { TrailSegment } from '$lib/group-sequence'
   import type {
     Client,
     Command,
@@ -11,6 +12,7 @@
   import LL, { locale } from '$i18n/i18n-svelte'
   import { isMediaKey } from '$lib/background-image'
   import ContextMenuHeading from '$lib/components/molecules/ContextMenuHeading.svelte'
+  import FolderBreadcrumb from '$lib/components/molecules/FolderBreadcrumb.svelte'
   import MenuItems from '$lib/components/molecules/MenuItems.svelte'
   import TileSizeGrid from '$lib/components/molecules/TileSizeGrid.svelte'
   import WorkspaceFooter from '$lib/components/molecules/WorkspaceFooter.svelte'
@@ -18,15 +20,24 @@
   import Editor from '$lib/components/organisms/Editor.svelte'
   import MetroAppBar from '$lib/components/organisms/MetroAppBar.svelte'
   import PageBackground from '$lib/components/organisms/PageBackground.svelte'
-  import RootsSelect from '$lib/components/organisms/RootsSelect.svelte'
   import SettingsDrawer from '$lib/components/organisms/SettingsDrawer.svelte'
   import ThemeSync from '$lib/components/ThemeSync.svelte'
   import * as ContextMenu from '$lib/components/ui/context-menu'
   import { Toaster } from '$lib/components/ui/sonner'
   import * as Tooltip from '$lib/components/ui/tooltip'
   import { BACKGROUND_DEFAULTS, SETTINGS_DEFAULTS } from '$lib/config'
+  import {
+    boardSequence,
+    firstContainer,
+    folderCrumbs,
+    groupSequence,
+    plainAncestorOf,
+    plainChildFolders,
+    resolveStartFolder,
+  } from '$lib/group-sequence'
   import { toggleSelection } from '$lib/interaction'
   import { KeyboardNav } from '$lib/keyboard-nav'
+  import { loadLastLocation, resetLastLocation, saveLastLocation } from '$lib/last-location'
   import { GAP, rowsForGridView, tileSizesForView } from '$lib/layout'
   import { LayoutStager } from '$lib/layout-stager.svelte'
   import { applyLocale, provisionalLanguageSetting } from '$lib/locale'
@@ -38,20 +49,22 @@
     buildGroupMenuItems,
     buildTileMenuItems,
   } from '$lib/menus'
-  import { loadRootFilter, resetRootFilter, saveRootFilter } from '$lib/root-filter'
+  import { rootLabel } from '$lib/root-label'
   import { SettingsDebouncer } from '$lib/settings-debounce'
-  import { scrollGroupIntoView, SmoothScroller } from '$lib/smooth-scroll.svelte'
+  import { SmoothScroller } from '$lib/smooth-scroll.svelte'
   import { setSnapshot } from '$lib/snapshot-context'
   import { resetThemePreferences } from '$lib/theme-picker'
   import {
+    canAddTo,
     flatten,
     indexTree,
     isBookmark,
+    isFolder,
     projectGroups,
   } from '$lib/tree'
-  import { filterVisibleGroups } from '$lib/visible-groups'
+  import { searchGroups } from '$lib/visible-groups'
   import { setWorkspace } from '$lib/workspace-context'
-  import { onMount } from 'svelte'
+  import { onMount, tick } from 'svelte'
   import { toast } from 'svelte-sonner'
   import { MediaQuery } from 'svelte/reactivity'
   import { fly } from 'svelte/transition'
@@ -63,7 +76,9 @@
   let sweptMedia = false
   let loadError = $state('')
   let query = $state('')
-  let rootFilter = $state(loadRootFilter())
+  const savedLocation = loadLastLocation()
+  let currentFolderId = $state(savedLocation)
+  let startResolved = $state(false)
   let dragging = $state(false)
   let selectedId = $state<string | null>(null)
   let selectionOrigin = $state<HTMLElement | null>(null)
@@ -72,13 +87,11 @@
   let viewportHeight = $state(800)
   let scroller = $state<HTMLElement | null>(null)
   let searchInput = $state<HTMLInputElement | null>(null)
-  let flashGroup = $state<string | null>(null)
-  let flashTimer: ReturnType<typeof setTimeout> | undefined
   const layoutStager = new LayoutStager(execute)
   let gestureTimer: ReturnType<typeof setTimeout> | undefined
   let dialog = $state<DialogSpec | null>(null)
   let menuTarget = $state<{
-    target: 'tile' | 'board'
+    target: 'tile' | 'group' | 'board'
     id: string
   } | null>(null)
   let menuOpen = $state(false)
@@ -92,29 +105,11 @@
       menuOpen = false
     },
   })
-  const keyboardNav = new KeyboardNav({
-    isMenuOpen: () => menuOpen,
-    getDialog: () => dialog,
-    closeDialog: () => {
-      dialog = null
-    },
-    getQuery: () => query,
-    clearQuery: () => {
-      query = ''
-    },
-    getUndos: () => snapshot?.undos ?? [],
-    getRedos: () => snapshot?.redos ?? [],
-    isDragging: () => dragging,
-    onUndo: performUndo,
-    onRedo: performRedo,
-    clearSelection,
-    focusSearch: () => searchInput?.focus(),
-  })
-
   let groupsCache: {
     tree: Snapshot['tree']
     appearance: Snapshot['appearance']
     layouts: Snapshot['layouts']
+    marks: Snapshot['groups']
     gridView: Snapshot['settings']['gridView']
     groups: GroupView[]
   } | undefined
@@ -127,6 +122,7 @@
       && groupsCache.tree === snapshot.tree
       && groupsCache.appearance === snapshot.appearance
       && groupsCache.layouts === snapshot.layouts
+      && groupsCache.marks === snapshot.groups
       && groupsCache.gridView === gridView
     ) {
       return groupsCache.groups
@@ -136,6 +132,7 @@
       tree: snapshot.tree,
       appearance: snapshot.appearance,
       layouts: snapshot.layouts,
+      marks: snapshot.groups,
       gridView,
       groups: projected,
     }
@@ -156,6 +153,81 @@
       .flatMap(root => root.children ?? [])
       .filter(node => !isBookmark(node) && node.type !== 'separator'),
   )
+  const currentGroup = $derived(
+    groups.find(group => group.id === currentFolderId),
+  )
+  const sequence = $derived(
+    groupSequence(currentGroup, snapshot?.tree ?? [], groups),
+  )
+  const breadcrumbs = $derived(
+    snapshot
+      ? folderCrumbs(snapshot.tree, currentFolderId)
+      : [],
+  )
+  const parentFolderId = $derived.by(() => {
+    const current = nodes.get(currentFolderId)
+    if (!snapshot || !current || current.folderType)
+      return undefined
+    return plainAncestorOf(snapshot.tree, snapshot.groups, currentFolderId)
+  })
+  const trail = $derived.by((): TrailSegment[] => {
+    void $locale
+    if (!snapshot || !roots.length)
+      return []
+    const marks = snapshot.groups
+    const currentRootId = currentGroup?.rootId ?? roots[0]?.id ?? ''
+    const container = nodes.get(currentRootId)
+    const segments: TrailSegment[] = [
+      {
+        id: '__root__',
+        title: $LL.roots.allBookmarks(),
+        navigable: false,
+        options: roots.map(root => ({
+          id: root.id,
+          title: rootLabel(root),
+        })),
+      },
+    ]
+    if (container) {
+      segments.push({
+        id: container.id,
+        title: rootLabel(container),
+        navigable: currentFolderId !== container.id,
+        options: plainChildFolders(groups.find(group => group.id === container.id)),
+      })
+    }
+    for (const crumb of breadcrumbs) {
+      segments.push({
+        id: crumb.id,
+        title: crumb.title || $LL.app.unnamedGroup(),
+        navigable: currentFolderId !== crumb.id && marks[crumb.id] !== true,
+        options: plainChildFolders(groups.find(group => group.id === crumb.id)),
+      })
+    }
+    return segments
+  })
+  const keyboardNav = new KeyboardNav({
+    isMenuOpen: () => menuOpen,
+    getDialog: () => dialog,
+    closeDialog: () => {
+      dialog = null
+    },
+    getQuery: () => query,
+    clearQuery: () => {
+      query = ''
+    },
+    getUndos: () => snapshot?.undos ?? [],
+    getRedos: () => snapshot?.redos ?? [],
+    isDragging: () => dragging,
+    onUndo: performUndo,
+    onRedo: performRedo,
+    onUp: () => {
+      if (parentFolderId)
+        navigateToFolder(parentFolderId)
+    },
+    clearSelection,
+    focusSearch: () => searchInput?.focus(),
+  })
   const gridView = $derived(snapshot?.settings.gridView ?? SETTINGS_DEFAULTS.gridView)
   const sizes = $derived(tileSizesForView(gridView))
   const rows = $derived(rowsForGridView(gridView))
@@ -171,9 +243,67 @@
     ),
   )
   const normalizedQuery = $derived(query.trim().toLowerCase())
-  const visibleGroups = $derived(
-    filterVisibleGroups(groups, rootFilter, normalizedQuery, snapshot?.appearance, gridView),
+  const visibleGroups = $derived.by(() => {
+    if (normalizedQuery && snapshot) {
+      return searchGroups(
+        groups,
+        snapshot.tree,
+        currentFolderId,
+        normalizedQuery,
+        snapshot.appearance,
+        gridView,
+      )
+    }
+    return boardSequence(sequence)
+  })
+  const firstGroupHidden = $derived(
+    !normalizedQuery && sequence.length > 1 && sequence[0].layout.length === 0,
   )
+  const groupInsertions = $derived.by(() => {
+    if (!dragging || normalizedQuery || !snapshot || !visibleGroups.length)
+      return []
+    const tree = snapshot.tree
+    const insertions: { afterGroupId: string | null, parentId: string, index: number }[] = []
+    const leading = visibleGroups[0]
+    if (firstGroupHidden && leading?.parentId !== undefined) {
+      const parent = nodes.get(leading.parentId)
+      if (parent && canAddTo(parent, tree)) {
+        insertions.push({
+          afterGroupId: null,
+          parentId: leading.parentId,
+          index: leading.nativeIndex,
+        })
+      }
+    }
+    if (visibleGroups.length === 1) {
+      const current = nodes.get(currentFolderId)
+      if (current && canAddTo(current, tree)) {
+        insertions.push({
+          afterGroupId: visibleGroups[0].id,
+          parentId: currentFolderId,
+          index: current.children?.length ?? 0,
+        })
+      }
+      return insertions
+    }
+    for (const [i, group] of visibleGroups.entries()) {
+      const next = visibleGroups[i + 1]
+      const parentId = next?.parentId ?? group.parentId
+      if (parentId === undefined)
+        continue
+      const parent = nodes.get(parentId)
+      if (!parent || !canAddTo(parent, tree))
+        continue
+      insertions.push({
+        afterGroupId: group.id,
+        parentId,
+        index: next
+          ? next.nativeIndex
+          : group.nativeIndex + 1,
+      })
+    }
+    return insertions
+  })
   const settingsOpen = $derived(snapshot !== null && dialog?.kind === 'settings')
   const osReducedMotion = new MediaQuery('(prefers-reduced-motion: reduce)')
   const reducedMotion = $derived(
@@ -214,9 +344,24 @@
     if (selectedId && !ids.has(selectedId)) {
       selectedId = null
     }
-    if (rootFilter !== 'all' && !ids.has(rootFilter)) {
-      rootFilter = 'all'
+    if (!startResolved) {
+      startResolved = true
+      currentFolderId = resolveStartFolder(value.tree, value.groups, savedLocation)
     }
+    const current = currentFolderId
+      ? indexTree(value.tree).get(currentFolderId)
+      : undefined
+    const valid = current
+      && isFolder(current)
+      && (current.folderType !== undefined || current.parentId !== undefined)
+    if (!valid) {
+      currentFolderId = firstContainer(value.tree)
+    }
+    else if (value.groups[current.id] === true) {
+      currentFolderId = plainAncestorOf(value.tree, value.groups, current.id)
+        ?? firstContainer(value.tree)
+    }
+    saveLastLocation(currentFolderId)
   }
   function resetBackgroundWithNotice(message: string) {
     showNotice(
@@ -287,11 +432,14 @@
         catch (error) {
           console.error('Theme reset failed:', error)
         }
-        rootFilter = 'all'
-        resetRootFilter()
+        startResolved = true
+        currentFolderId = firstContainer(snapshot?.tree ?? [])
+        resetLastLocation()
       }
       if (result.changed)
         applySnapshot(result.snapshot)
+      if (command.type === 'group.set')
+        clearSelection()
       if (result.notice)
         showNotice(result.notice)
       return true
@@ -362,12 +510,8 @@
       window.removeEventListener('resize', resize)
       layoutStager.reset()
       clearTimeout(gestureTimer)
-      clearTimeout(flashTimer)
       smoothScroll.cancelSmoothScroll()
     }
-  })
-  $effect(() => {
-    saveRootFilter(rootFilter)
   })
   $effect(() => {
     void visibleGroups
@@ -375,40 +519,70 @@
     requestAnimationFrame(smoothScroll.updateScroll)
   })
 
-  function selectRoot(id: string) {
-    rootFilter = id
-    smoothScroll.cancelSmoothScroll()
-    scroller?.scrollTo({
-      left: 0,
-      behavior: snapshot?.settings.reducedMotion ? 'instant' : 'smooth',
-    })
-  }
-  function activateFolder(id: string) {
-    if (rootFilter !== 'all')
-      rootFilter = 'all'
+  function navigateToFolder(id: string) {
+    if (!id)
+      return
+    currentFolderId = id
+    saveLastLocation(id)
     if (query)
       query = ''
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      const element = scroller?.querySelector<HTMLElement>(`[data-group-id="${CSS.escape(id)}"]`)
-      if (!element || !scroller)
-        return
-      smoothScroll.cancelSmoothScroll()
-      scrollGroupIntoView(scroller, element, snapshot?.settings.reducedMotion ?? false)
-      flashGroup = id
-      clearTimeout(flashTimer)
-      flashTimer = setTimeout(() => (flashGroup = null), 1000)
-    }))
+    clearSelection()
+    smoothScroll.cancelSmoothScroll()
+    scroller?.scrollTo({ left: 0, behavior: 'instant' })
+  }
+  function activateFolder(id: string) {
+    navigateToFolder(id)
+  }
+  function renameGroup(id: string, title: string) {
+    void execute({ type: 'group.rename', id, title })
+  }
+  function reorderGroup(id: string, index: number) {
+    const group = groups.find(item => item.id === id)
+    if (!group?.parentId)
+      return
+    void execute({
+      type: 'node.move',
+      id,
+      parentId: group.parentId,
+      index,
+    })
+  }
+  async function insertTile(tileId: string, parentId: string, index: number) {
+    layoutStager.reset()
+    const before = new Set(groups.map(group => group.id))
+    const ok = await execute({
+      type: 'group.extract',
+      tileId,
+      parentId,
+      index,
+    })
+    if (!ok)
+      return
+    await tick()
+    const created = groups.find(group => !before.has(group.id) && group.marked)
+    if (!created)
+      return
+    requestAnimationFrame(() => {
+      const header = scroller?.querySelector<HTMLElement>(
+        `[data-group-id="${CSS.escape(created.id)}"] [data-testid="group-header"]`,
+      )
+      header?.focus({ preventScroll: true })
+      header?.scrollIntoView({
+        behavior: reducedMotion ? 'instant' : 'smooth',
+        block: 'nearest',
+        inline: 'nearest',
+      })
+    })
   }
   function handleSearch() {
     if (query.trim())
       clearSelection()
   }
   function defaultFolder() {
-    return (
-      groups.find(group => group.id === rootFilter && group.writable)?.id
-      ?? groups.find(group => group.writable)?.id
-      ?? ''
-    )
+    const current = groups.find(group => group.id === currentFolderId && group.writable)
+    if (current)
+      return current.id
+    return groups.find(group => group.writable)?.id ?? ''
   }
   function edit(spec: DialogSpec) {
     dialog = spec
@@ -438,11 +612,6 @@
   function forwardContextMenu(props: Record<string, unknown>, event: MouseEvent) {
     const target = event.target
     if (target instanceof Element
-      && target.closest('[data-testid="group-header"]')) {
-      event.preventDefault()
-      return
-    }
-    if (target instanceof Element
       && !target.closest('[data-grid-id], [data-tile-id]')) {
       if (target.closest('input, textarea, [contenteditable="true"]'))
         return
@@ -463,10 +632,15 @@
   }
   function handleContextMenu(event: MouseEvent) {
     const target = event.target
-    if (target instanceof Element && target.closest('[data-testid="group-header"]'))
-      return
     if (!(target instanceof Element))
       return
+    const headerEl = target.closest<HTMLElement>('[data-testid="group-header"]')
+    if (headerEl) {
+      keyboardNav.kbMenu = false
+      menuTarget = { target: 'group', id: headerEl.dataset.groupId ?? defaultFolder() }
+      menuOrigin = headerEl
+      return
+    }
     const tileEl = target.closest<HTMLElement>('[data-grid-id], [data-tile-id]')
     if (tileEl) {
       const id = tileEl.dataset.gridId ?? tileEl.dataset.tileId
@@ -487,7 +661,7 @@
     keyboardNav.kbMenu = false
     const grid = target.closest<HTMLElement>('[data-testid="metro-grid"]')
     if (grid) {
-      menuTarget = { target: 'board', id: grid.dataset.groupId ?? defaultFolder() }
+      menuTarget = { target: 'group', id: grid.dataset.groupId ?? defaultFolder() }
       menuOrigin = grid
       return
     }
@@ -570,26 +744,50 @@
     execute,
     clearSelection,
   }
+  const contextGroup = $derived.by(() => {
+    const target = menuTarget
+    return target?.target === 'group'
+      ? groups.find(group => group.id === target.id)
+      : undefined
+  })
+  const contextTileMarked = $derived(
+    contextTile !== undefined && snapshot?.groups[contextTile.id] === true,
+  )
+  const selectedTileMarked = $derived(
+    selectedTile !== undefined && snapshot?.groups[selectedTile.id] === true,
+  )
   const menuItems = $derived.by(() => {
     void $locale
-    return menuTarget?.target === 'tile'
-      ? buildTileMenuItems(contextTile, menuCallbacks)
-      : buildBoardMenuItems({
-        groups,
-        selectedId,
-        contextId: menuTarget?.id ?? '',
-        defaultFolder: defaultFolder(),
-        shaderBackground: snapshot?.settings.background.type === 'shader'
-          ? snapshot.settings.background
-          : undefined,
-        youtubeBackground: snapshot?.settings.background.type === 'youtube'
-          && snapshot.settings.background.url.trim() !== ''
-          ? snapshot.settings.background
-          : undefined,
-        imageActive: snapshot?.settings.background.type === 'image'
-          && snapshot.settings.background.url !== '',
+    const target = menuTarget
+    if (target?.target === 'tile') {
+      return buildTileMenuItems(contextTile, menuCallbacks, {
+        marked: contextTileMarked,
+      })
+    }
+    if (target?.target === 'group') {
+      return buildGroupMenuItems({
+        node: nodes.get(target.id),
+        group: contextGroup,
+        convertible: target.id !== currentFolderId,
         callbacks: menuCallbacks,
       })
+    }
+    return buildBoardMenuItems({
+      groups,
+      selectedId,
+      contextId: menuTarget?.id ?? '',
+      defaultFolder: defaultFolder(),
+      shaderBackground: snapshot?.settings.background.type === 'shader'
+        ? snapshot.settings.background
+        : undefined,
+      youtubeBackground: snapshot?.settings.background.type === 'youtube'
+        && snapshot.settings.background.url.trim() !== ''
+        ? snapshot.settings.background
+        : undefined,
+      imageActive: snapshot?.settings.background.type === 'image'
+        && snapshot.settings.background.url !== '',
+      callbacks: menuCallbacks,
+    })
   })
   interface MenuHeading {
     title: string
@@ -604,18 +802,27 @@
   }
   const menuHeading = $derived.by<MenuHeading>(() => {
     void $locale
-    return menuTarget?.target === 'tile'
-      ? {
+    if (menuTarget?.target === 'tile') {
+      return {
         title: contextTile?.title ?? $LL.app.yourBoard(),
         subtitle: tileSubtitle(contextTile),
       }
-      : {
-        title: $LL.app.yourBoard(),
+    }
+    if (menuTarget?.target === 'group') {
+      return {
+        title: contextGroup?.title || $LL.app.unnamedGroup(),
+        subtitle: contextGroup?.path.join(' / '),
       }
+    }
+    return {
+      title: $LL.app.yourBoard(),
+    }
   })
   const appBarMenuItems = $derived.by(() => {
     void $locale
-    return buildAppBarMenuItems(selectedTile, menuCallbacks)
+    return buildAppBarMenuItems(selectedTile, menuCallbacks, {
+      marked: selectedTileMarked,
+    })
   })
   function resizeTile(id: string, size: TileSize) {
     void execute({
@@ -628,12 +835,14 @@
     dragging = true
     selectedId = null
     selectionOrigin = null
+    layoutStager.hold()
     smoothScroll.cancelSmoothScroll()
     if (scroller)
       scroller.style.scrollBehavior = 'auto'
   }
   function dragStop() {
     clearTimeout(gestureTimer)
+    layoutStager.release()
     gestureTimer = setTimeout(() => {
       dragging = false
       if (scroller)
@@ -646,9 +855,21 @@
   function performRedo(id: string) {
     void execute({ type: 'redo', id })
   }
+
+  let pointerX = $state(-999)
+  let pointerY = $state(-999)
 </script>
 
-<svelte:window onkeydown={keyboardNav.handleKey} oncontextmenu={blockNativeContextMenu} />
+<svelte:window
+  onkeydown={keyboardNav.handleKey}
+  oncontextmenu={blockNativeContextMenu}
+  onpointermove={(event) => {
+    pointerX = event.clientX
+    pointerY = event.clientY
+  }}
+/>
+<svelte:body style:--pointerX={`${pointerX}px`} style:--pointerY={`${pointerY}px`} />
+
 <ThemeSync />
 <Tooltip.Provider>
   <div id='shell' class='flex h-full overflow-hidden'>
@@ -678,36 +899,31 @@
             {/if}
 
             <header class='shrink-0 px-40 pt-8 max-lg:px-9 max-md:px-6 max-md:pt-6'>
-              <div class='flex items-center justify-between gap-5 pb-3.5 max-sm:pb-2.5'>
-                <RootsSelect
-                  {roots}
-                  {rootFilter}
-                  onSelect={selectRoot}
-                />
+              <div class='flex min-h-8 items-center pb-2'>
+                {#if snapshot}
+                  <div class='min-w-0 flex-1'>
+                    <FolderBreadcrumb
+                      segments={trail}
+                      currentId={currentFolderId}
+                      onnavigate={navigateToFolder}
+                    />
+                  </div>
+                {/if}
               </div>
             </header>
-
-            {#snippet groupMenu(group: GroupView)}
-              <MenuItems
-                variant='context'
-                items={buildGroupMenuItems({
-                  node: nodes.get(group.id),
-                  group,
-                  callbacks: menuCallbacks,
-                })}
-              />
-            {/snippet}
 
             <Board
               bind:scroller
               {loadError}
               {normalizedQuery}
               {visibleGroups}
+              currentGroupId={currentGroup?.id ?? null}
+              insertions={groupInsertions}
+              onInsertTile={insertTile}
               {cell}
               tiles={allTiles}
               {layoutStager}
               {smoothScroll}
-              {flashGroup}
               preview={client.mode === 'preview'}
               {query}
               onClearSearch={() => (query = '')}
@@ -720,7 +936,8 @@
               })}
               onActivateFolder={activateFolder}
               onResizeTile={resizeTile}
-              {groupMenu}
+              onRenameGroup={renameGroup}
+              onReorderGroup={reorderGroup}
               onAdd={parentId => edit({ kind: 'bookmark', parentId })}
               onBoardPointerDown={boardPointerDown}
             />
@@ -786,6 +1003,8 @@
         class='w-65'
         aria-label={menuTarget?.target === 'tile'
           ? $LL.app.actionsFor({ title: contextTile?.title ?? $LL.app.tile() })
+          : menuTarget?.target === 'group'
+          ? $LL.app.actionsFor({ title: contextGroup?.title || $LL.app.unnamedGroup() })
           : $LL.app.boardActions()}
         onOpenAutoFocus={event => focusFirstMenuItem(event, menuContentEl)}
         onCloseAutoFocus={handleMenuCloseAutoFocus}

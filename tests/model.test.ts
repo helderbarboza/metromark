@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest'
 function fixture(): Snapshot {
   return {
     ...demoData(),
+    groups: {},
     tree: normalizeTree(demoTree()),
     revision: 0,
     mode: 'preview',
@@ -35,6 +36,26 @@ describe('bookmark tree projection', () => {
   })
   it('retains empty folders', () => {
     expect(projectGroups(fixture()).find(group => group.id === 'mobile')?.layout).toEqual([])
+  })
+  it('renders marked folders as groups, not tiles', () => {
+    const groups = projectGroups({
+      ...fixture(),
+      groups: { work: true },
+    })
+    const bar = groups.find(group => group.id === 'bar')!
+    expect(bar.tiles.work).toBeUndefined()
+    expect(bar.layout.some(entry => entry.i === 'work')).toBe(false)
+    expect(groups.find(group => group.id === 'work')?.marked).toBe(true)
+    expect(groups.find(group => group.id === 'inspiration')?.marked).toBe(false)
+  })
+  it('keeps a marked subfolder as a tile inside a marked folder', () => {
+    const groups = projectGroups({
+      ...fixture(),
+      groups: { learning: true, tools: true },
+    })
+    const learning = groups.find(group => group.id === 'learning')!
+    expect(learning.tiles.tools?.kind).toBe('folder')
+    expect(learning.layout.some(entry => entry.i === 'tools')).toBe(true)
   })
   it('protects containers, not their normal bookmark children', () => {
     const tree = fixture().tree

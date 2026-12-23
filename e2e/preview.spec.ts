@@ -264,6 +264,31 @@ test('cross-group pointer dragging changes the real parent; Undo restores it', a
   await expect(group(page, 'Bookmarks bar').locator('a[data-grid-id="github"]')).toHaveCount(1)
 })
 
+test('dragging a group to the trailing target puts it last; Undo restores it', async ({ page }) => {
+  await start(page)
+  const order = async () => page.$$eval('[data-testid="metro-group"]', els => els.map(el => el.dataset.groupId))
+  expect(await order()).toEqual(['bar', 'work', 'inspiration'])
+  const handle = page.getByRole('button', { name: /Reorder group Work/ })
+  const box = (await handle.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(page.viewportSize()!.width - 30, box.y, { steps: 25 })
+  await page.waitForTimeout(400)
+  await page.mouse.move(page.viewportSize()!.width - 100, box.y, { steps: 5 })
+  const activeRail = page.getByTestId('group-reorder-rail')
+  await expect(activeRail).toHaveAttribute('data-drop-target', 'true')
+  await expect(activeRail).toHaveAttribute(
+    'data-gap-index',
+    String(await page.locator('[data-gap-index]').count() - 1),
+  )
+  const rail = (await activeRail.boundingBox())!
+  await page.mouse.move(rail.x + rail.width / 2, rail.y + rail.height / 2, { steps: 5 })
+  await page.mouse.up()
+  await expect.poll(order).toEqual(['bar', 'inspiration', 'work'])
+  await page.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect.poll(order).toEqual(['bar', 'work', 'inspiration'])
+})
+
 test('cross-tab updates, search, persistent Paper theme and small-window access', async ({ page, context }) => {
   await start(page)
   const second = await context.newPage()
@@ -909,6 +934,14 @@ test('background tab shares display values and links to Advanced performance', a
       : undefined
   }
   await expect.poll(savedOpacity).toBeCloseTo(0.9, 2)
+
+  await selectBackgroundType('Image')
+  await expect.poll(savedOpacity).toBeCloseTo(0.9, 2)
+
+  await selectBackgroundType('Shader')
+  await dialog.getByRole('button', { name: 'Manage', exact: true }).click()
+  await expect(dialog.getByRole('tab', { name: 'Advanced', exact: true }))
+    .toHaveAttribute('aria-selected', 'true')
 
   await selectBackgroundType('Image')
   await expect.poll(savedOpacity).toBeCloseTo(0.9, 2)

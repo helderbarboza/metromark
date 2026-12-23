@@ -90,9 +90,19 @@ type RootTranslation = {
 		 */
 		tilesIn: RequiredParams<'path'>
 		/**
-		 * U​n​n​a​m​e​d​ ​f​o​l​d​e​r
+		 * U​n​n​a​m​e​d​ ​g​r​o​u​p
 		 */
 		unnamedGroup: string
+		/**
+		 * R​e​n​a​m​e​ ​g​r​o​u​p​ ​{​t​i​t​l​e​}
+		 * @param {unknown} title
+		 */
+		renameGroup: RequiredParams<'title'>
+		/**
+		 * R​e​o​r​d​e​r​ ​g​r​o​u​p​ ​{​t​i​t​l​e​}
+		 * @param {unknown} title
+		 */
+		reorderGroup: RequiredParams<'title'>
 		/**
 		 * B​o​o​k​m​a​r​k​s
 		 */
@@ -106,11 +116,20 @@ type RootTranslation = {
 		 */
 		browserRoot: string
 		/**
-		 * T​h​i​s​ ​f​o​l​d​e​r​ ​i​s​ ​e​m​p​t​y
+		 * F​o​l​d​e​r​ ​p​a​t​h
+		 */
+		breadcrumbLabel: string
+		/**
+		 * S​h​o​w​ ​f​o​l​d​e​r​s​ ​i​n​ ​{​t​i​t​l​e​}
+		 * @param {unknown} title
+		 */
+		showChildFolders: RequiredParams<'title'>
+		/**
+		 * T​h​i​s​ ​g​r​o​u​p​ ​i​s​ ​e​m​p​t​y
 		 */
 		emptyFolderTitle: string
 		/**
-		 * A​d​d​ ​a​ ​b​o​o​k​m​a​r​k​ ​o​r​ ​m​o​v​e​ ​t​i​l​e​s​ ​h​e​r​e​ ​f​r​o​m​ ​a​n​y​ ​o​t​h​e​r​ ​f​o​l​d​e​r​.
+		 * A​d​d​ ​a​ ​b​o​o​k​m​a​r​k​ ​o​r​ ​m​o​v​e​ ​t​i​l​e​s​ ​h​e​r​e​ ​f​r​o​m​ ​a​n​y​ ​o​t​h​e​r​ ​g​r​o​u​p​.
 		 */
 		emptyFolderDescription: string
 		/**
@@ -146,12 +165,12 @@ type RootTranslation = {
 		 */
 		shrinkTile: RequiredParams<'name' | 'noun' | 'size'>
 		/**
-		 * F​o​l​d​e​r​ ​{​t​i​t​l​e​}​.​ ​R​i​g​h​t​-​c​l​i​c​k​ ​t​o​ ​s​e​l​e​c​t​.​ ​S​p​a​c​e​ ​t​o​ ​p​i​c​k​ ​u​p​ ​a​n​d​ ​m​o​v​e​;​ ​a​r​r​o​w​ ​k​e​y​s​ ​t​o​ ​m​o​v​e​;​ ​E​s​c​a​p​e​ ​t​o​ ​c​a​n​c​e​l​.​ ​A​c​t​i​v​a​t​i​n​g​ ​s​c​r​o​l​l​s​ ​t​o​ ​t​h​i​s​ ​f​o​l​d​e​r​.
+		 * F​o​l​d​e​r​ ​{​t​i​t​l​e​}​.​ ​R​i​g​h​t​-​c​l​i​c​k​ ​t​o​ ​s​e​l​e​c​t​.​ ​S​p​a​c​e​ ​t​o​ ​p​i​c​k​ ​u​p​ ​a​n​d​ ​m​o​v​e​;​ ​a​r​r​o​w​ ​k​e​y​s​ ​t​o​ ​m​o​v​e​;​ ​E​s​c​a​p​e​ ​t​o​ ​c​a​n​c​e​l​.​ ​A​c​t​i​v​a​t​i​n​g​ ​o​p​e​n​s​ ​t​h​i​s​ ​f​o​l​d​e​r​.
 		 * @param {unknown} title
 		 */
 		folderTileLabel: RequiredParams<'title'>
 		/**
-		 * F​o​l​d​e​r​ ​{​t​i​t​l​e​}​.​ ​A​c​t​i​v​a​t​i​n​g​ ​s​c​r​o​l​l​s​ ​t​o​ ​t​h​i​s​ ​f​o​l​d​e​r​.
+		 * F​o​l​d​e​r​ ​{​t​i​t​l​e​}​.​ ​A​c​t​i​v​a​t​i​n​g​ ​o​p​e​n​s​ ​t​h​i​s​ ​f​o​l​d​e​r​.
 		 * @param {unknown} title
 		 */
 		folderTileSummary: RequiredParams<'title'>
@@ -206,6 +225,14 @@ type RootTranslation = {
 		 */
 		renameFolder: string
 		/**
+		 * V​i​e​w​ ​f​o​l​d​e​r​ ​a​s​ ​g​r​o​u​p
+		 */
+		viewFolderAsGroup: string
+		/**
+		 * V​i​e​w​ ​f​o​l​d​e​r​ ​a​s​ ​t​i​l​e
+		 */
+		viewFolderAsTile: string
+		/**
 		 * M​o​v​e​ ​f​o​l​d​e​r
 		 */
 		moveFolder: string
@@ -214,13 +241,25 @@ type RootTranslation = {
 		 */
 		deleteFolder: string
 		/**
+		 * R​e​n​a​m​e​ ​g​r​o​u​p
+		 */
+		renameGroup: string
+		/**
+		 * M​o​v​e​ ​g​r​o​u​p
+		 */
+		moveGroup: string
+		/**
+		 * D​e​l​e​t​e​ ​g​r​o​u​p
+		 */
+		deleteGroup: string
+		/**
 		 * A​d​d​ ​n​e​w​ ​b​o​o​k​m​a​r​k
 		 */
 		addBookmark: string
 		/**
 		 * A​d​d​ ​n​e​w​ ​f​o​l​d​e​r
 		 */
-		createFolderGroup: string
+		createFolder: string
 		/**
 		 * C​l​e​a​r​ ​s​e​l​e​c​t​i​o​n
 		 */
@@ -381,9 +420,9 @@ type RootTranslation = {
 		 */
 		renameIntro: string
 		/**
-		 * A​ ​b​o​o​k​m​a​r​k​ ​f​o​l​d​e​r​ ​g​e​t​s​ ​i​t​s​ ​o​w​n​ ​h​e​a​d​i​n​g​ ​o​n​ ​t​h​e​ ​b​o​a​r​d​.​ ​N​e​s​t​e​d​ ​f​o​l​d​e​r​s​ ​g​e​t​ ​t​h​e​i​r​ ​o​w​n​ ​h​e​a​d​i​n​g​s​,​ ​t​o​o​.
+		 * F​o​l​d​e​r​s​ ​k​e​e​p​ ​y​o​u​r​ ​b​o​o​k​m​a​r​k​s​ ​t​o​g​e​t​h​e​r​.​ ​A​ ​f​o​l​d​e​r​ ​m​a​r​k​e​d​ ​a​s​ ​a​ ​g​r​o​u​p​ ​g​e​t​s​ ​i​t​s​ ​o​w​n​ ​s​e​c​t​i​o​n​ ​o​n​ ​t​h​e​ ​b​o​a​r​d​.
 		 */
-		createGroupIntro: string
+		createFolderIntro: string
 		/**
 		 * F​o​l​d​e​r​ ​n​a​m​e
 		 */
@@ -399,7 +438,7 @@ type RootTranslation = {
 		/**
 		 * C​r​e​a​t​e​ ​f​o​l​d​e​r
 		 */
-		createGroup: string
+		createFolder: string
 		/**
 		 * C​l​i​p​b​o​a​r​d​ ​a​c​c​e​s​s​ ​i​s​n​’​t​ ​a​v​a​i​l​a​b​l​e​ ​h​e​r​e​.​ ​S​e​l​e​c​t​ ​t​h​e​ ​a​d​d​r​e​s​s​ ​a​n​d​ ​p​r​e​s​s​ ​C​t​r​l​/​C​m​d​+​C​.
 		 */
@@ -574,7 +613,7 @@ type RootTranslation = {
 		 */
 		searchBookmarks: string
 		/**
-		 * J​u​m​p​ ​t​o​ ​b​o​o​k​m​a​r​k​ ​f​o​l​d​e​r
+		 * J​u​m​p​ ​t​o​ ​g​r​o​u​p
 		 */
 		jumpToGroup: string
 		/**
@@ -591,11 +630,11 @@ type RootTranslation = {
 		 */
 		demoTitle: string
 		/**
-		 * S​c​r​o​l​l​ ​f​o​l​d​e​r​s​ ​l​e​f​t
+		 * S​c​r​o​l​l​ ​g​r​o​u​p​s​ ​l​e​f​t
 		 */
 		scrollLeft: string
 		/**
-		 * S​c​r​o​l​l​ ​f​o​l​d​e​r​s​ ​r​i​g​h​t
+		 * S​c​r​o​l​l​ ​g​r​o​u​p​s​ ​r​i​g​h​t
 		 */
 		scrollRight: string
 	}
@@ -608,6 +647,26 @@ type RootTranslation = {
 		 * A​l​l​ ​b​o​o​k​m​a​r​k​s
 		 */
 		allBookmarks: string
+		/**
+		 * B​o​o​k​m​a​r​k​s​ ​b​a​r
+		 */
+		bookmarksBar: string
+		/**
+		 * B​o​o​k​m​a​r​k​s​ ​t​o​o​l​b​a​r
+		 */
+		bookmarksToolbar: string
+		/**
+		 * O​t​h​e​r​ ​b​o​o​k​m​a​r​k​s
+		 */
+		otherBookmarks: string
+		/**
+		 * M​o​b​i​l​e​ ​b​o​o​k​m​a​r​k​s
+		 */
+		mobileBookmarks: string
+		/**
+		 * B​o​o​k​m​a​r​k​s​ ​m​e​n​u
+		 */
+		bookmarksMenu: string
 	}
 	status: {
 		/**
@@ -1349,6 +1408,14 @@ type RootTranslation = {
 		 */
 		folderCreated: string
 		/**
+		 * G​r​o​u​p​ ​c​r​e​a​t​e​d​.
+		 */
+		groupCreated: string
+		/**
+		 * G​r​o​u​p​ ​r​e​m​o​v​e​d​.
+		 */
+		groupRemoved: string
+		/**
 		 * C​h​a​n​g​e​s​ ​s​a​v​e​d​.
 		 */
 		changesSaved: string
@@ -1360,6 +1427,10 @@ type RootTranslation = {
 		 * B​o​o​k​m​a​r​k​ ​m​o​v​e​d​.
 		 */
 		bookmarkMoved: string
+		/**
+		 * G​r​o​u​p​ ​m​o​v​e​d​.
+		 */
+		groupMoved: string
 		/**
 		 * F​o​l​d​e​r​ ​m​o​v​e​d​ ​t​o​ ​i​t​s​ ​n​e​w​ ​l​o​c​a​t​i​o​n​.
 		 */
@@ -1451,23 +1522,27 @@ type RootTranslation = {
 		 */
 		hexColor: string
 		/**
-		 * I​n​v​a​l​i​d​ ​f​o​l​d​e​r​ ​l​a​y​o​u​t​s​.
+		 * I​n​v​a​l​i​d​ ​g​r​o​u​p​ ​l​a​y​o​u​t​s​.
 		 */
 		invalidGroupLayouts: string
 		/**
-		 * A​ ​f​o​l​d​e​r​ ​t​i​l​e​ ​m​u​s​t​ ​b​e​ ​a​ ​f​o​l​d​e​r​.
+		 * A​ ​g​r​o​u​p​ ​m​u​s​t​ ​b​e​ ​a​ ​f​o​l​d​e​r​.
 		 */
 		groupMustBeFolder: string
+		/**
+		 * A​ ​f​o​l​d​e​r​ ​i​n​s​i​d​e​ ​a​ ​g​r​o​u​p​ ​c​a​n​n​o​t​ ​b​e​ ​a​ ​g​r​o​u​p​.
+		 */
+		groupInsideGroup: string
 		/**
 		 * A​ ​t​i​l​e​ ​c​h​a​n​g​e​d​ ​w​h​i​l​e​ ​y​o​u​ ​w​e​r​e​ ​m​o​v​i​n​g​ ​i​t​.​ ​T​r​y​ ​a​g​a​i​n​.
 		 */
 		tileChanged: string
 		/**
-		 * A​ ​t​i​l​e​ ​c​a​n​n​o​t​ ​b​e​l​o​n​g​ ​t​o​ ​t​w​o​ ​f​o​l​d​e​r​s​.
+		 * A​ ​t​i​l​e​ ​c​a​n​n​o​t​ ​b​e​l​o​n​g​ ​t​o​ ​t​w​o​ ​g​r​o​u​p​s​.
 		 */
 		tileTwoGroups: string
 		/**
-		 * M​o​v​e​ ​o​n​e​ ​i​t​e​m​ ​a​t​ ​a​ ​t​i​m​e​ ​b​e​t​w​e​e​n​ ​f​o​l​d​e​r​s​.
+		 * M​o​v​e​ ​o​n​e​ ​i​t​e​m​ ​a​t​ ​a​ ​t​i​m​e​ ​b​e​t​w​e​e​n​ ​g​r​o​u​p​s​.
 		 */
 		moveOneAtATime: string
 		/**
@@ -1684,9 +1759,17 @@ export type TranslationFunctions = {
 		 */
 		tilesIn: (arg: { path: unknown }) => LocalizedString
 		/**
-		 * Unnamed folder
+		 * Unnamed group
 		 */
 		unnamedGroup: () => LocalizedString
+		/**
+		 * Rename group {title}
+		 */
+		renameGroup: (arg: { title: unknown }) => LocalizedString
+		/**
+		 * Reorder group {title}
+		 */
+		reorderGroup: (arg: { title: unknown }) => LocalizedString
 		/**
 		 * Bookmarks
 		 */
@@ -1700,11 +1783,19 @@ export type TranslationFunctions = {
 		 */
 		browserRoot: () => LocalizedString
 		/**
-		 * This folder is empty
+		 * Folder path
+		 */
+		breadcrumbLabel: () => LocalizedString
+		/**
+		 * Show folders in {title}
+		 */
+		showChildFolders: (arg: { title: unknown }) => LocalizedString
+		/**
+		 * This group is empty
 		 */
 		emptyFolderTitle: () => LocalizedString
 		/**
-		 * Add a bookmark or move tiles here from any other folder.
+		 * Add a bookmark or move tiles here from any other group.
 		 */
 		emptyFolderDescription: () => LocalizedString
 		/**
@@ -1732,11 +1823,11 @@ export type TranslationFunctions = {
 		 */
 		shrinkTile: (arg: { name: unknown, noun: unknown, size: unknown }) => LocalizedString
 		/**
-		 * Folder {title}. Right-click to select. Space to pick up and move; arrow keys to move; Escape to cancel. Activating scrolls to this folder.
+		 * Folder {title}. Right-click to select. Space to pick up and move; arrow keys to move; Escape to cancel. Activating opens this folder.
 		 */
 		folderTileLabel: (arg: { title: unknown }) => LocalizedString
 		/**
-		 * Folder {title}. Activating scrolls to this folder.
+		 * Folder {title}. Activating opens this folder.
 		 */
 		folderTileSummary: (arg: { title: unknown }) => LocalizedString
 		/**
@@ -1790,6 +1881,14 @@ export type TranslationFunctions = {
 		 */
 		renameFolder: () => LocalizedString
 		/**
+		 * View folder as group
+		 */
+		viewFolderAsGroup: () => LocalizedString
+		/**
+		 * View folder as tile
+		 */
+		viewFolderAsTile: () => LocalizedString
+		/**
 		 * Move folder
 		 */
 		moveFolder: () => LocalizedString
@@ -1798,13 +1897,25 @@ export type TranslationFunctions = {
 		 */
 		deleteFolder: () => LocalizedString
 		/**
+		 * Rename group
+		 */
+		renameGroup: () => LocalizedString
+		/**
+		 * Move group
+		 */
+		moveGroup: () => LocalizedString
+		/**
+		 * Delete group
+		 */
+		deleteGroup: () => LocalizedString
+		/**
 		 * Add new bookmark
 		 */
 		addBookmark: () => LocalizedString
 		/**
 		 * Add new folder
 		 */
-		createFolderGroup: () => LocalizedString
+		createFolder: () => LocalizedString
 		/**
 		 * Clear selection
 		 */
@@ -1964,9 +2075,9 @@ export type TranslationFunctions = {
 		 */
 		renameIntro: () => LocalizedString
 		/**
-		 * A bookmark folder gets its own heading on the board. Nested folders get their own headings, too.
+		 * Folders keep your bookmarks together. A folder marked as a group gets its own section on the board.
 		 */
-		createGroupIntro: () => LocalizedString
+		createFolderIntro: () => LocalizedString
 		/**
 		 * Folder name
 		 */
@@ -1982,7 +2093,7 @@ export type TranslationFunctions = {
 		/**
 		 * Create folder
 		 */
-		createGroup: () => LocalizedString
+		createFolder: () => LocalizedString
 		/**
 		 * Clipboard access isn’t available here. Select the address and press Ctrl/Cmd+C.
 		 */
@@ -2150,7 +2261,7 @@ export type TranslationFunctions = {
 		 */
 		searchBookmarks: () => LocalizedString
 		/**
-		 * Jump to bookmark folder
+		 * Jump to group
 		 */
 		jumpToGroup: () => LocalizedString
 		/**
@@ -2166,11 +2277,11 @@ export type TranslationFunctions = {
 		 */
 		demoTitle: () => LocalizedString
 		/**
-		 * Scroll folders left
+		 * Scroll groups left
 		 */
 		scrollLeft: () => LocalizedString
 		/**
-		 * Scroll folders right
+		 * Scroll groups right
 		 */
 		scrollRight: () => LocalizedString
 	}
@@ -2183,6 +2294,26 @@ export type TranslationFunctions = {
 		 * All bookmarks
 		 */
 		allBookmarks: () => LocalizedString
+		/**
+		 * Bookmarks bar
+		 */
+		bookmarksBar: () => LocalizedString
+		/**
+		 * Bookmarks toolbar
+		 */
+		bookmarksToolbar: () => LocalizedString
+		/**
+		 * Other bookmarks
+		 */
+		otherBookmarks: () => LocalizedString
+		/**
+		 * Mobile bookmarks
+		 */
+		mobileBookmarks: () => LocalizedString
+		/**
+		 * Bookmarks menu
+		 */
+		bookmarksMenu: () => LocalizedString
 	}
 	status: {
 		/**
@@ -2908,6 +3039,14 @@ export type TranslationFunctions = {
 		 */
 		folderCreated: () => LocalizedString
 		/**
+		 * Group created.
+		 */
+		groupCreated: () => LocalizedString
+		/**
+		 * Group removed.
+		 */
+		groupRemoved: () => LocalizedString
+		/**
 		 * Changes saved.
 		 */
 		changesSaved: () => LocalizedString
@@ -2919,6 +3058,10 @@ export type TranslationFunctions = {
 		 * Bookmark moved.
 		 */
 		bookmarkMoved: () => LocalizedString
+		/**
+		 * Group moved.
+		 */
+		groupMoved: () => LocalizedString
 		/**
 		 * Folder moved to its new location.
 		 */
@@ -3010,23 +3153,27 @@ export type TranslationFunctions = {
 		 */
 		hexColor: () => LocalizedString
 		/**
-		 * Invalid folder layouts.
+		 * Invalid group layouts.
 		 */
 		invalidGroupLayouts: () => LocalizedString
 		/**
-		 * A folder tile must be a folder.
+		 * A group must be a folder.
 		 */
 		groupMustBeFolder: () => LocalizedString
+		/**
+		 * A folder inside a group cannot be a group.
+		 */
+		groupInsideGroup: () => LocalizedString
 		/**
 		 * A tile changed while you were moving it. Try again.
 		 */
 		tileChanged: () => LocalizedString
 		/**
-		 * A tile cannot belong to two folders.
+		 * A tile cannot belong to two groups.
 		 */
 		tileTwoGroups: () => LocalizedString
 		/**
-		 * Move one item at a time between folders.
+		 * Move one item at a time between groups.
 		 */
 		moveOneAtATime: () => LocalizedString
 		/**

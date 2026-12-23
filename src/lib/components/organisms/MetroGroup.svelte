@@ -1,15 +1,13 @@
 <script lang='ts'>
   import type { GroupView, Layout, TileSize, TileView } from '$lib/types'
-  import type { Snippet } from 'svelte'
   import LL from '$i18n/i18n-svelte'
   import Icon from '$lib/components/atoms/Icon.svelte'
-  import ContextMenuHeading from '$lib/components/molecules/ContextMenuHeading.svelte'
   import BookmarkTile from '$lib/components/organisms/BookmarkTile.svelte'
   import FolderTile from '$lib/components/organisms/FolderTile.svelte'
   import GridTile from '$lib/components/organisms/GridTile.svelte'
   import { Button } from '$lib/components/ui/button'
-  import * as ContextMenu from '$lib/components/ui/context-menu'
   import * as Empty from '$lib/components/ui/empty'
+  import { gapZones, resolveGapTarget } from '$lib/group-reorder'
   import { DRAG_PX } from '$lib/interaction'
   import { inspectLaunchUrl } from '$lib/launch-url'
   import {
@@ -26,7 +24,6 @@
     sizeOf,
     usedCols,
   } from '$lib/layout'
-  import { focusFirstMenuItem } from '$lib/menu-focus'
   import { setTileGrid } from '$lib/tile-grid-context'
   import { cn } from '$lib/utils.js'
   import { getWorkspace, hasWorkspace } from '$lib/workspace-context'
@@ -35,6 +32,7 @@
     createGridPlaceholder,
     horizontalCompactor,
   } from '@snapgridjs/svelte'
+  import { untrack } from 'svelte'
 
   interface Props {
     group: GroupView
@@ -45,6 +43,10 @@
     draggable: boolean
     showDomains: boolean
     preview: boolean
+    header?: 'none' | 'title'
+    editable?: boolean
+    reorderable?: boolean
+    siblingGroups?: number
     onLayoutChange: (id: string, layout: Layout) => void
     onDragStart: () => void
     onDragStop: () => void
@@ -52,8 +54,10 @@
     onblocked?: (url: string) => void
     onResizeTile?: (id: string, size: TileSize) => void
     onActivateFolder?: (id: string) => void
-    flash?: boolean
-    menu?: Snippet<[GroupView]>
+    onRename?: (id: string, title: string) => void
+    onReorder?: (id: string, index: number) => void
+    scroller?: HTMLElement | null
+    onAutoScroll?: (delta: number) => void
     onAdd: (folderId: string) => void
   }
 
@@ -66,6 +70,10 @@
     draggable,
     showDomains,
     preview,
+    header = 'title',
+    editable = false,
+    reorderable = false,
+    siblingGroups = 0,
     onLayoutChange,
     onDragStart,
     onDragStop,
@@ -73,8 +81,10 @@
     onblocked,
     onResizeTile,
     onActivateFolder,
-    flash = false,
-    menu,
+    onRename,
+    onReorder,
+    scroller = null,
+    onAutoScroll,
     onAdd,
   }: Props = $props()
 
@@ -86,7 +96,229 @@
   const tileBackground = $derived(readWorkspace?.().tileBackground ?? false)
 
   let liveCols = $state(0)
-  let menuContentEl = $state<HTMLDivElement | null>(null)
+  let headerEl = $state<HTMLDivElement | null>(null)
+  let titleEl = $state<HTMLInputElement | null>(null)
+  let editing = $state(false)
+  let draft = $state(untrack(() => group.title))
+  let originalTitle = ''
+  let headerDrag = $state<{ pointerId: number, startX: number, active: boolean } | null>(null)
+  let gapIndex = $state<number | null>(null)
+  let reorderRails = $state<{ index: number, left: number, top: number, height: number }[]>([])
+  let ghost = $state<{ left: number, top: number } | null>(null)
+  let autoScrollFrame: number | null = null
+  let autoScrollSpeed = 0
+  let lastPointerX = 0
+  const AUTO_SCROLL_EDGE_PX = 60
+  const AUTO_SCROLL_MAX_STEP = 36
+
+  const canEdit = $derived(editable && group.mutable && header === 'title')
+  const canReorder = $derived(reorderable && header === 'title' && siblingGroups > 0)
+  const showPlaceholder = $derived(draft.trim().length === 0)
+
+  $effect(() => {
+    const title = group.title
+    if (!editing)
+      draft = title
+  })
+
+  $effect(() => {
+    if (editing)
+      titleEl?.select()
+  })
+
+  function beginTitleEdit() {
+    if (!canEdit || editing)
+      return
+    editing = true
+    originalTitle = group.title
+  }
+  function commitTitle() {
+    if (!editing)
+      return
+    editing = false
+    const next = draft.trim()
+    if (next !== originalTitle)
+      onRename?.(group.id, next)
+  }
+  function cancelTitle() {
+    if (!editing)
+      return
+    editing = false
+    draft = originalTitle
+  }
+  function titleKeydown(event: KeyboardEvent) {
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      titleEl?.blur()
+    }
+    else if (event.key === 'Escape') {
+      event.preventDefault()
+      cancelTitle()
+      titleEl?.blur()
+    }
+  }
+
+  function siblingHeaders(): HTMLElement[] {
+    return [
+      ...document.querySelectorAll<HTMLElement>('[data-group-header]'),
+    ]
+      .filter(header => header.dataset.groupParent === (group.parentId ?? ''))
+      .sort((a, b) => Number(a.dataset.groupIndex) - Number(b.dataset.groupIndex))
+  }
+
+  function columnRect(element: HTMLElement): DOMRect {
+    return element.closest<HTMLElement>('[data-testid="metro-group"]')?.getBoundingClientRect()
+      ?? element.getBoundingClientRect()
+  }
+
+  const RAIL_OFFSET = 13.6
+
+  function parentColumn(): DOMRect | null {
+    const parentId = group.parentId
+    if (!parentId)
+      return null
+    return document
+      .querySelector<HTMLElement>(
+        `[data-testid="metro-group"][data-group-id="${CSS.escape(parentId)}"]`,
+      )
+      ?.getBoundingClientRect() ?? null
+  }
+
+  function updateRail(clientX: number) {
+    const elements = siblingHeaders()
+      .filter(element => element.dataset.groupId !== group.id)
+    const columns = elements.map(element => columnRect(element))
+    const preceding = [
+      parentColumn(),
+      ...columns,
+    ].filter((column): column is DOMRect => column !== null)
+    const rails = preceding.map((column, index) => {
+      const next = columns[index]
+      const left = next
+        ? (column.right + next.left) / 2 - 8
+        : column.right + RAIL_OFFSET
+      return {
+        index,
+        left,
+        top: column.top,
+        height: column.height,
+      }
+    })
+    reorderRails = rails
+    const scrollerRect = scroller?.getBoundingClientRect()
+    const zones = gapZones(rails.map(rail => rail.left), {
+      left: scrollerRect?.left ?? 0,
+      right: scrollerRect?.right ?? window.innerWidth,
+    })
+    gapIndex = resolveGapTarget(clientX, zones)
+  }
+
+  function updateAutoScroll(clientX: number) {
+    lastPointerX = clientX
+    const rect = scroller?.getBoundingClientRect()
+    if (!rect) {
+      autoScrollSpeed = 0
+      return
+    }
+    const edge = AUTO_SCROLL_EDGE_PX
+    const fromLeft = clientX - rect.left
+    const fromRight = rect.right - clientX
+    if (fromLeft < edge) {
+      autoScrollSpeed = -Math.ceil(
+        (edge - Math.max(0, fromLeft)) / edge * AUTO_SCROLL_MAX_STEP,
+      )
+    }
+    else if (fromRight < edge) {
+      autoScrollSpeed = Math.ceil(
+        (edge - Math.max(0, fromRight)) / edge * AUTO_SCROLL_MAX_STEP,
+      )
+    }
+    else {
+      autoScrollSpeed = 0
+    }
+    if (autoScrollSpeed !== 0 && autoScrollFrame === null)
+      autoScrollFrame = requestAnimationFrame(tickAutoScroll)
+  }
+
+  function tickAutoScroll() {
+    autoScrollFrame = null
+    if (autoScrollSpeed === 0)
+      return
+    onAutoScroll?.(autoScrollSpeed)
+    updateRail(lastPointerX)
+    autoScrollFrame = requestAnimationFrame(tickAutoScroll)
+  }
+
+  function stopAutoScroll() {
+    autoScrollSpeed = 0
+    if (autoScrollFrame !== null)
+      cancelAnimationFrame(autoScrollFrame)
+    autoScrollFrame = null
+  }
+
+  function startReorder(event: PointerEvent) {
+    const target = event.currentTarget
+    if (!canReorder || event.button !== 0 || !(target instanceof HTMLElement))
+      return
+    event.preventDefault()
+    target.setPointerCapture(event.pointerId)
+    headerDrag = { pointerId: event.pointerId, startX: event.clientX, active: false }
+  }
+
+  function moveReorder(event: PointerEvent) {
+    if (!headerDrag || event.pointerId !== headerDrag.pointerId)
+      return
+    if (!headerDrag.active && Math.abs(event.clientX - headerDrag.startX) < 4)
+      return
+    headerDrag.active = true
+    ghost = { left: event.clientX + 14, top: event.clientY + 14 }
+    updateRail(event.clientX)
+    updateAutoScroll(event.clientX)
+  }
+
+  function finishReorder(apply: boolean) {
+    const active = headerDrag?.active ?? false
+    const gap = gapIndex
+    headerDrag = null
+    gapIndex = null
+    reorderRails = []
+    ghost = null
+    stopAutoScroll()
+    if (!apply || !active || gap === null)
+      return
+    const headers = siblingHeaders()
+      .filter(header => header.dataset.groupId !== group.id)
+    const anchor = gap < headers.length
+      ? Number(headers[gap].dataset.groupIndex)
+      : Number(headers[headers.length - 1]?.dataset.groupIndex ?? -1) + 1
+    if (anchor !== group.nativeIndex)
+      onReorder?.(group.id, anchor)
+  }
+
+  function endReorder(event: PointerEvent) {
+    if (!headerDrag || event.pointerId !== headerDrag.pointerId)
+      return
+    finishReorder(true)
+  }
+
+  function handleReorderKey(event: KeyboardEvent) {
+    if (event.key === 'Escape' && headerDrag) {
+      event.preventDefault()
+      finishReorder(false)
+      return
+    }
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')
+      return
+    event.preventDefault()
+    const siblings = siblingHeaders()
+    const position = siblings.findIndex(header => header.dataset.groupId === group.id)
+    const target = siblings[position + (event.key === 'ArrowLeft'
+      ? -1
+      : 1)]
+    if (!target)
+      return
+    onReorder?.(group.id, Number(target.dataset.groupIndex))
+  }
 
   setTileGrid(() => ({ cell, gap: GAP }))
 
@@ -179,102 +411,130 @@
     if (dragging)
       event.preventDefault()
   }
-  function openGroupMenu(event: KeyboardEvent) {
-    const target = event.currentTarget
-    if (!(target instanceof HTMLElement))
-      return
-    const rect = target.getBoundingClientRect()
-    queueMicrotask(() => {
-      target.dispatchEvent(new MouseEvent('contextmenu', {
-        bubbles: true,
-        clientX: rect.left + 24,
-        clientY: rect.bottom,
-      }))
-    })
-  }
-
 </script>
 
 <section
   data-testid='metro-group'
   data-group-id={group.id}
-  class={cn('flex-none transition-[width] duration-150 motion-reduce:transition-none', flash && 'animate-flash')}
+  class='flex-none transition-[width] duration-150 motion-reduce:transition-none'
   style:width='{visibleWidth}px'
   aria-label={group.path.join(' / ') || $LL.app.ungroupedBookmarks()}
+  class:w-0!={headerDrag?.active}
 >
-  {#snippet headerBody()}
-    <div class='min-w-0 text-foreground drop-shadow-sm'>
+  {#if header === 'title'}
+    <div
+      bind:this={headerEl}
+      tabindex='-1'
+      class='
+        group relative flex h-10 items-center gap-2 pb-4.25 text-foreground drop-shadow-sm
+        outline-none
+        focus-visible:outline-2 focus-visible:outline-offset-2
+        focus-visible:outline-(--primary)
+      '
+      data-testid='group-header'
+      data-group-header=''
+      data-group-id={group.id}
+      data-group-parent={group.parentId ?? ''}
+      data-group-index={group.nativeIndex}
+    >
+      {#if !group.writable}
+        <Icon name='lock' size={12} class='shrink-0' />
+      {/if}
       <div
-        class='mb-1.5 truncate text-xs tracking-widest uppercase'
-        data-testid='group-path'
-        title={group.path.join(' / ')}
+        class='
+          relative size-full min-w-0 flex-1
+          *:size-full *:min-w-0 *:py-0 *:text-base *:font-semibold *:outline-none
+        '
       >
-        {group.path.length > 1
-          ? `${group.path.slice(0, -1).join(' / ')} /`
-          : $LL.app.browserRoot()}
-      </div>
-      <div class='flex items-start gap-2.75'>
-        <h2
-          class='m-0 line-clamp-2 text-base/tight font-semibold wrap-break-word'
-          title={group.title}
-        >
-          {group.title}
-        </h2>
-        {#if !group.writable}
-          <Icon name='lock' size={12} class='mt-1 shrink-0' />
+        {#if canEdit && editing}
+          <input
+            bind:this={titleEl}
+            bind:value={draft}
+            aria-label={$LL.app.renameGroup({ title: group.title || $LL.app.unnamedGroup() })}
+            spellcheck='false'
+            class='bg-background text-foreground'
+            onblur={commitTitle}
+            onkeydown={titleKeydown}
+          />
+        {:else}
+          <button
+            type='button'
+            class='inline-block size-full truncate text-left outline-none'
+            onclick={beginTitleEdit}
+          >{group.title}</button>
+        {/if}
+        {#if showPlaceholder}
+          <span
+            class='
+              pointer-events-none absolute inset-y-0 left-0 w-full truncate
+              text-base/tight font-semibold text-(--muted-foreground) opacity-0
+              transition-opacity
+              group-focus-within:opacity-100
+              group-hover:opacity-100
+            '
+            aria-hidden='true'
+          >
+            {$LL.app.unnamedGroup()}
+          </span>
         {/if}
       </div>
+      {#if canReorder}
+        <button
+          type='button'
+          class='
+            inline-flex shrink-0 touch-none items-center justify-center rounded-sm
+            opacity-0 transition-opacity outline-none
+            group-focus-within:opacity-100
+            group-hover:opacity-100
+            focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/50
+            pointer-coarse:opacity-100
+          '
+          aria-label={$LL.app.reorderGroup({ title: group.title || $LL.app.unnamedGroup() })}
+          onpointerdown={startReorder}
+          onpointermove={moveReorder}
+          onpointerup={endReorder}
+          onpointercancel={endReorder}
+          onkeydown={handleReorderKey}
+        >
+          <Icon name='reorderDots' size={16} />
+        </button>
+      {/if}
     </div>
-  {/snippet}
-
-  {#if menu}
-    <ContextMenu.Root>
-      <ContextMenu.Trigger>
-        {#snippet child({ props })}
-          <div
-            {...props}
-            class='
-              flex cursor-default items-end gap-2 pb-4.25 outline-none
-              focus-visible:outline-2 focus-visible:outline-offset-2
-              focus-visible:outline-(--primary)
-            '
-            tabindex='0'
-            role='button'
-            aria-haspopup='menu'
-            data-testid='group-header'
-            onkeydown={(event) => {
-              if (
-                event.key === 'Enter'
-                || event.key === ' '
-                || event.key === 'ArrowDown'
-                || (event.key === 'F10' && event.shiftKey)
-                || event.key === 'ContextMenu'
-              ) {
-                event.preventDefault()
-                openGroupMenu(event)
-              }
-            }}
-          >
-            {@render headerBody()}
-          </div>
-        {/snippet}
-      </ContextMenu.Trigger>
-      <ContextMenu.Content
-        bind:ref={menuContentEl}
-        aria-label={$LL.app.actionsFor({ title: group.title || $LL.app.unnamedGroup() })}
-        class='w-65'
-        onOpenAutoFocus={event => focusFirstMenuItem(event, menuContentEl)}
+  {/if}
+  {#each reorderRails as rail (rail.index)}
+    {@const active = rail.index === gapIndex}
+    <div
+      data-testid={active ? 'group-reorder-rail' : 'group-reorder-rail-idle'}
+      data-gap-index={rail.index}
+      data-drop-target={active}
+      class='pointer-events-none fixed z-50 w-4'
+      style:left='{rail.left}px'
+      style:top='{rail.top}px'
+      style:height='{rail.height}px'
+      aria-hidden='true'
+    >
+      <div
+        class={cn(
+          'absolute inset-y-0 left-1/2 w-5 -translate-x-1/2 transition-colors',
+          active && 'bg-(--primary)',
+        )}
       >
-        <ContextMenuHeading
-          title={group.title || $LL.app.unnamedGroup()}
-          subtitle={group.path.join(' / ')}
-        />
-        {@render menu(group)}
-      </ContextMenu.Content>
-    </ContextMenu.Root>
-  {:else}
-    <div class='flex items-end gap-2 pb-4.25'>
-      {@render headerBody()}
+      </div>
+    </div>
+  {/each}
+  {#if ghost}
+    <div
+      class='
+        pointer-events-none fixed z-50 max-w-60 truncate rounded-full bg-(--card) px-3
+        py-1 text-xs font-semibold text-(--foreground) opacity-80 shadow-md ring-1
+        ring-(--border)
+      '
+      data-testid='group-drag-ghost'
+      style:left='{ghost.left}px'
+      style:top='{ghost.top}px'
+      aria-hidden='true'
+    >
+      {group.title || $LL.app.unnamedGroup()}
     </div>
   {/if}
   <div
@@ -284,6 +544,7 @@
       'relative',
       container.isDropTarget && 'outline outline-offset-[6px] outline-(--primary)',
     )}
+    class:opacity-0={headerDrag?.active}
     data-testid='metro-grid'
     role='group'
     aria-label={$LL.app.tilesIn({
@@ -315,7 +576,7 @@
         : undefined}
       <div
         class='
-          absolute transition-[left,top,width,height] duration-150
+          p,width,height] absolute transition-[left,top,width,height] duration-150
           motion-reduce:transition-none
         '
         style={layoutItemStyle(entry, cell)}

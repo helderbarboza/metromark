@@ -1,61 +1,63 @@
 import type { GridView } from '$lib/layout'
-import type { GroupView, Snapshot } from '$lib/types'
+import type { BookmarkNode, GroupView, Snapshot } from '$lib/types'
+import { subtreeFolderIds } from '$lib/group-sequence'
 import { reconcileLayout, rowsForGridView } from '$lib/layout'
 
 /**
- * Filters groups by the selected browser-container root and the search query.
- * A tile matches when the group's path, the tile title, or (for bookmarks) the
- * URL contains the query. Groups whose matching tiles reconcile to an empty
- * layout are hidden.
+ * Searches the current folder's whole subtree, in tree order.
+ * A group whose own title matches keeps all of its tiles. Otherwise only
+ * matching tiles remain. Groups with no match are hidden.
  */
-export function filterVisibleGroups(
+export function searchGroups(
   groups: GroupView[],
-  rootFilter: string,
+  tree: BookmarkNode[],
+  currentId: string,
   normalizedQuery: string,
-  appearance: Snapshot['appearance'] | undefined,
+  appearance: Snapshot['appearance'],
   gridView?: GridView,
 ): GroupView[] {
+  if (!normalizedQuery)
+    return []
   const rows = rowsForGridView(gridView)
-  const filtered = groups.filter(
-    group => rootFilter === 'all' || group.rootId === rootFilter,
-  )
-  if (!normalizedQuery || !appearance)
-    return filtered
-  return filtered
-    .map((group) => {
-      const matchesPath = group.path
-        .join(' / ')
-        .toLowerCase()
-        .includes(normalizedQuery)
+  const byId = new Map(groups.map(group => [group.id, group]))
+  return subtreeFolderIds(currentId, tree)
+    .map(id => byId.get(id))
+    .filter((group): group is GroupView => Boolean(group))
+    .flatMap((group) => {
+      const matchesTitle = group.title.toLowerCase().includes(normalizedQuery)
       const matching = Object.values(group.tiles).filter((tile) => {
-        const matchesTile = `${tile.title} ${tile.kind === 'bookmark'
+        if (matchesTitle)
+          return true
+        return `${tile.title} ${tile.kind === 'bookmark'
           ? tile.url
           : ''}`
           .toLowerCase()
           .includes(normalizedQuery)
-        return matchesPath || matchesTile
       })
+      if (!matching.length)
+        return []
       const sizes = Object.fromEntries(
         matching.map(tile => [
           tile.id,
           { ...appearance[tile.id], size: tile.size },
         ]),
       )
-      return {
-        ...group,
-        layout: reconcileLayout(
-          matching.map(tile => ({
-            id: tile.id,
-            title: tile.title,
-            url: tile.kind === 'bookmark'
-              ? tile.url
-              : undefined,
-          })),
-          [],
-          sizes,
-          rows,
-        ),
-      }
+      return [
+        {
+          ...group,
+          layout: reconcileLayout(
+            matching.map(tile => ({
+              id: tile.id,
+              title: tile.title,
+              url: tile.kind === 'bookmark'
+                ? tile.url
+                : undefined,
+            })),
+            [],
+            sizes,
+            rows,
+          ),
+        },
+      ]
     })
-    .filter(group => group.layout.length)
 }

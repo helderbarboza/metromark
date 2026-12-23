@@ -40,6 +40,7 @@ import paintBrush from '@iconify-icons/fluent/paint-brush-20-regular'
 import pause from '@iconify-icons/fluent/pause-20-regular'
 import lock from '@iconify-icons/fluent/person-shield-20-regular'
 import prohibited from '@iconify-icons/fluent/prohibited-20-regular'
+import reorderDots from '@iconify-icons/fluent/re-order-dots-vertical-20-regular'
 import settings from '@iconify-icons/fluent/settings-20-regular'
 import add from '@iconify-icons/fluent/square-add-20-regular'
 import openTab from '@iconify-icons/fluent/tab-new-20-regular'
@@ -83,6 +84,7 @@ export const icons = {
   paintBrush,
   pause,
   prohibited,
+  reorderDots,
   searchBookmarks,
   settings,
   signalExcellent: cellularExcellent,

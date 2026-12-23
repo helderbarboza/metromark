@@ -95,5 +95,6 @@ export function demoData(): AppData {
     ...emptyData(SETTINGS_DEFAULTS),
     layouts,
     appearance,
+    groups: { work: true, inspiration: true },
   }
 }

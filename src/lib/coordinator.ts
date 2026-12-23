@@ -18,6 +18,7 @@ import type {
 import { normalizeImageBackgroundSettings, validateBackgroundUrl } from '$lib/background-image'
 import { APPEARANCE_DEFAULTS, BackgroundFitSchema, BackgroundModeSchema, DensitySchema, GridViewSchema, LanguageSettingSchema, PlaybackRateSchema, PlaylistOrderSchema, ShaderQualitySchema } from '$lib/config'
 import { isLayoutable } from '$lib/folder-preview'
+import { pruneGroupMarks, sanitizeGroupMarks } from '$lib/groups'
 import { applyHistoryDiff, diffHistoryState, HISTORY_MAX_BYTES, HISTORY_MAX_ENTRIES, HISTORY_SCHEMA, historyEntrySize, sanitizeHistory } from '$lib/history'
 import { allowsLargeSize, effectiveTileSize, freePosition, GRID_VIEW_IDS, gridViewDef, reconcileLayout, SIZES, validateLayout } from '$lib/layout'
 import { applyLocale, getT } from '$lib/locale'
@@ -31,6 +32,7 @@ export function emptyData(settings: Settings): AppData {
     appearance: {},
     layouts: {},
     dockLayouts: {},
+    groups: {},
     settings: { ...settings },
   }
 }
@@ -220,6 +222,7 @@ interface EmittedSnapshot {
   treeKey: string
   appearanceKey: string
   layoutsKey: string
+  groupsKey: string
   settingsKey: string
   historyKey: string
 }
@@ -268,6 +271,7 @@ export class BookmarkCoordinator {
           appearance: stored.appearance ?? {},
           layouts: stored.layouts ?? {},
           dockLayouts: stored.dockLayouts ?? {},
+          groups: sanitizeGroupMarks(stored.groups),
           schema: 2,
           settings: normalizeImageBackgroundSettings({
             ...this.settings,
@@ -295,6 +299,7 @@ export class BookmarkCoordinator {
 
   private async refresh() {
     this.tree = await this.bookmarks.getTree()
+    this.data.groups = pruneGroupMarks(this.tree, this.data.groups)
   }
 
   private treeKeyOf(tree: BookmarkNode[]): string {
@@ -307,6 +312,7 @@ export class BookmarkCoordinator {
       treeKey: JSON.stringify(next.tree),
       appearanceKey: JSON.stringify(next.appearance),
       layoutsKey: JSON.stringify(next.layouts),
+      groupsKey: JSON.stringify(next.groups),
       settingsKey: JSON.stringify(next.settings),
       historyKey: JSON.stringify([next.undos, next.redos]),
     }
@@ -316,6 +322,7 @@ export class BookmarkCoordinator {
       && keys.treeKey === previous.treeKey
       && keys.appearanceKey === previous.appearanceKey
       && keys.layoutsKey === previous.layoutsKey
+      && keys.groupsKey === previous.groupsKey
       && keys.settingsKey === previous.settingsKey
       && keys.historyKey === previous.historyKey
     ) {
@@ -334,6 +341,9 @@ export class BookmarkCoordinator {
       layouts: previous && keys.layoutsKey === previous.layoutsKey
         ? previous.snapshot.layouts
         : next.layouts,
+      groups: previous && keys.groupsKey === previous.groupsKey
+        ? previous.snapshot.groups
+        : next.groups,
       settings: previous && keys.settingsKey === previous.settingsKey
         ? previous.snapshot.settings
         : next.settings,
@@ -507,6 +517,7 @@ export class BookmarkCoordinator {
       tree: this.tree,
       appearance: this.data.appearance,
       layouts: this.data[this.activeKey()],
+      groups: this.data.groups,
       settings: this.data.settings,
       revision: this.revisionWithRandomRestartEpoch,
       mode: this.mode,
@@ -529,6 +540,7 @@ export class BookmarkCoordinator {
       appearance: structuredClone(this.data.appearance),
       layouts: structuredClone(this.data.layouts),
       dockLayouts: structuredClone(this.data.dockLayouts),
+      groups: structuredClone(this.data.groups),
     }
   }
 
@@ -537,6 +549,7 @@ export class BookmarkCoordinator {
       appearance: this.data.appearance,
       layouts: this.data.layouts,
       dockLayouts: this.data.dockLayouts,
+      groups: this.data.groups,
     }
   }
 
@@ -802,8 +815,23 @@ export class BookmarkCoordinator {
       case 'node.move': {
         const node = this.editable(command.id)
         this.checkMove(node, command.parentId)
-        if (node.parentId === command.parentId)
-          return { changed: false }
+        if (node.parentId === command.parentId) {
+          if (command.index === undefined)
+            return { changed: false }
+          const siblings = this.node(command.parentId).children ?? []
+          const currentIndex = siblings.findIndex(child => child.id === node.id)
+          const targetIndex = Math.max(0, Math.min(command.index, siblings.length))
+          if (currentIndex === targetIndex || currentIndex === targetIndex - 1)
+            return { changed: false }
+          await this.bookmarks.move(node.id, { parentId: command.parentId, index: targetIndex })
+          return {
+            changed: true,
+            treeMutated: true,
+            notice: {
+              message: getT().notices.groupMoved(),
+            },
+          }
+        }
         const groups = projectGroups(this.currentSnapshot())
         const source = groups.find(group => group.id === node.parentId)
         const target = groups.find(group => group.id === command.parentId)
@@ -842,6 +870,7 @@ export class BookmarkCoordinator {
         await this.bookmarks.remove(node.id, isFolder(node))
         for (const id of ids) {
           delete this.data.appearance[id]
+          delete this.data.groups[id]
           for (const def of this.viewDefs())
             delete this.data[def.layoutsKey][id]
         }
@@ -850,6 +879,87 @@ export class BookmarkCoordinator {
           changed: true,
           treeMutated: true,
           notice: { message: label },
+        }
+      }
+      case 'group.rename': {
+        const node = this.editable(command.id)
+        if (!isFolder(node) || this.data.groups[node.id] !== true)
+          throw new Error(getT().errors.groupMustBeFolder())
+        if (typeof command.title !== 'string')
+          throw new TypeError(getT().errors.giveName())
+        const title = command.title.trim()
+        if (title.length > 2048)
+          throw new Error(getT().errors.nameTooLong())
+        if (title === node.title)
+          return { changed: false }
+        await this.bookmarks.update(node.id, { title })
+        return {
+          changed: true,
+          treeMutated: true,
+          notice: {
+            message: getT().notices.changesSaved(),
+          },
+        }
+      }
+      case 'group.set': {
+        const node = this.node(command.id)
+        if (!isFolder(node) || node.folderType !== undefined)
+          throw new Error(getT().errors.groupMustBeFolder())
+        const marked = command.marked === true
+        if (marked && node.parentId !== undefined && this.data.groups[node.parentId] === true)
+          throw new Error(getT().errors.groupInsideGroup())
+        if ((this.data.groups[node.id] === true) === marked)
+          return { changed: false }
+        if (marked)
+          this.data.groups[node.id] = true
+        else
+          delete this.data.groups[node.id]
+        return {
+          changed: true,
+          notice: {
+            message: marked
+              ? getT().notices.groupCreated()
+              : getT().notices.groupRemoved(),
+          },
+        }
+      }
+      case 'group.extract': {
+        const node = this.editable(command.tileId)
+        if (!isBookmark(node) && !isFolder(node))
+          throw new Error(getT().errors.onlyTiles())
+        const parent = this.destination(command.parentId)
+        if (node.parentId === undefined)
+          throw new Error(getT().errors.noLongerExists())
+        const sourceId = node.parentId
+        const siblings = parent.children ?? []
+        const index = Math.max(0, Math.min(
+          Number.isInteger(command.index)
+            ? command.index
+            : siblings.length,
+          siblings.length,
+        ))
+        const created = await this.bookmarks.create({
+          parentId: parent.id,
+          title: '',
+          index,
+        })
+        await this.bookmarks.move(node.id, { parentId: created.id })
+        this.data.groups[created.id] = true
+        for (const def of this.viewDefs()) {
+          const map = this.data[def.layoutsKey]
+          if (Object.hasOwn(map, sourceId))
+            map[sourceId] = map[sourceId].filter(item => item.i !== node.id)
+          const [w, h] = this.tileDimensions(node.id, def.rows)
+          map[created.id] = [
+            { i: node.id, x: 0, y: 0, w, h },
+          ]
+        }
+        return {
+          changed: true,
+          treeMutated: true,
+          notice: {
+            message: getT().notices.groupCreated(),
+          },
         }
       }
       case 'tile.appearance': {
@@ -877,7 +987,8 @@ export class BookmarkCoordinator {
           ...patch,
         }
         if (parentId !== undefined) {
-          const children = (this.node(parentId).children ?? []).filter(isLayoutable)
+          const children = (this.node(parentId).children ?? [])
+            .filter(child => isLayoutable(child, this.data.groups, this.data.groups[parentId] === true))
           this.reconcileGroupInAllViews(parentId, children)
         }
         return { changed: true }

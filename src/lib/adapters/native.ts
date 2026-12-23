@@ -14,7 +14,18 @@ export function nativeBookmarks(): BookmarkPort {
       return browser.bookmarks.create(details)
     },
     async update(id, changes) { return browser.bookmarks.update(id, changes) },
-    async move(id, destination) { return browser.bookmarks.move(id, destination) },
+    async move(id, destination) {
+      if (destination.index === undefined || import.meta.env.BROWSER !== 'firefox')
+        return browser.bookmarks.move(id, destination)
+      const [node] = await browser.bookmarks.get(id)
+      const currentIndex = node?.parentId === destination.parentId
+        ? node.index ?? 0
+        : undefined
+      const index = currentIndex !== undefined && destination.index > currentIndex
+        ? destination.index - 1
+        : destination.index
+      return browser.bookmarks.move(id, { ...destination, index })
+    },
     async remove(id, recursive) {
       if (recursive)
         await browser.bookmarks.removeTree(id)

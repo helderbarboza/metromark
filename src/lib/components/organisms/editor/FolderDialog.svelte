@@ -77,7 +77,7 @@
   <p class='mb-6.5 text-xs/relaxed text-(--muted-foreground)'>
     {isRename
       ? $LL.dialogs.renameIntro()
-      : $LL.dialogs.createGroupIntro()}
+      : $LL.dialogs.createFolderIntro()}
   </p>
   <div class='mb-5.25 flex flex-col gap-2.25'>
     <Field.Label for='folder-name' class='text-xs font-medium text-(--foreground)'>
@@ -106,6 +106,6 @@
   <DialogFormFooter busy={command.busy} disabled={!isRename && !parentId} oncancel={onclose}>
     {isRename
       ? $LL.dialogs.saveChanges()
-      : $LL.dialogs.createGroup()}
+      : $LL.dialogs.createFolder()}
   </DialogFormFooter>
 </form>

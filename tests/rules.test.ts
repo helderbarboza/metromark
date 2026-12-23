@@ -69,7 +69,11 @@ function collectRelativePaths(): string[] {
       cwd: repositoryRoot,
       encoding: 'utf8',
     })
-    return output.split('\n').filter(Boolean).filter(relativePath => !isExcludedPath(relativePath))
+    return output
+      .split('\n')
+      .filter(Boolean)
+      .filter(relativePath => !isExcludedPath(relativePath))
+      .filter(relativePath => fs.existsSync(path.join(repositoryRoot, relativePath)))
   }
   catch {
     return collectRelativePathsFromFilesystem()

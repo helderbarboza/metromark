@@ -1,4 +1,4 @@
-import type { Appearance, BookmarkNode, Layout, PreviewCell, TileSize } from '$lib/types'
+import type { Appearance, BookmarkNode, GroupMarks, Layout, PreviewCell, TileSize } from '$lib/types'
 import { isBookmark, isFolder } from '$lib/tree'
 import { website } from '$lib/tree-utils'
 
@@ -26,7 +26,13 @@ export const FOLDER_PREVIEW: Record<TileSize, number> = {
   large: FOLDER_COLUMNS.large * (FOLDER_ROWS.large - 1),
 }
 
-export const isLayoutable = (node: BookmarkNode) => isBookmark(node) || isFolder(node)
+/**
+ * A marked folder renders as its own group, not as a tile, unless its parent
+ * is also a group. Groups are one level, so a nested mark stays a plain tile.
+ */
+export function isLayoutable(node: BookmarkNode, groups: GroupMarks, parentMarked: boolean) {
+  return isBookmark(node) || (isFolder(node) && !(groups[node.id] === true && !parentMarked))
+}
 
 export function orderByLayout(nodes: BookmarkNode[], layout: Layout): BookmarkNode[] {
   const byId = new Map(nodes.map(node => [node.id, node]))

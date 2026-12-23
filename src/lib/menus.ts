@@ -28,6 +28,7 @@ export interface MenuCallbacks {
 export interface GroupMenuInput {
   node: BookmarkNode | undefined
   group: GroupView | undefined
+  convertible?: boolean
   callbacks: MenuCallbacks
 }
 
@@ -75,9 +76,14 @@ function moveToFolderItem(id: string, label: string, disabled: boolean, callback
   }
 }
 
-function renameFolderItem(id: string, disabled: boolean, callbacks: MenuCallbacks): MenuItem {
+function renameFolderItem(
+  id: string,
+  label: string,
+  disabled: boolean,
+  callbacks: MenuCallbacks,
+): MenuItem {
   return {
-    label: t().renameFolder(),
+    label,
     icon: 'edit',
     separator: true,
     disabled,
@@ -94,11 +100,19 @@ function customizeTileItem(id: string, callbacks: MenuCallbacks, separator = fal
   }
 }
 
-export function buildTileMenuItems(tile: TileView | undefined, callbacks: MenuCallbacks): MenuItem[] {
+export interface TileMenuOptions {
+  marked?: boolean
+}
+
+export function buildTileMenuItems(
+  tile: TileView | undefined,
+  callbacks: MenuCallbacks,
+  options: TileMenuOptions = {},
+): MenuItem[] {
   if (!tile)
     return []
   if (tile.kind === 'folder')
-    return buildFolderTileMenuItems(tile, callbacks)
+    return buildFolderTileMenuItems(tile, callbacks, options)
   return [
     openInNewTabItem(tile, callbacks),
     openInNewWindowItem(tile, callbacks),
@@ -123,10 +137,39 @@ export function buildTileMenuItems(tile: TileView | undefined, callbacks: MenuCa
   ]
 }
 
+function viewAsGroupItem(id: string, callbacks: MenuCallbacks): MenuItem {
+  return {
+    label: t().viewFolderAsGroup(),
+    icon: 'folder',
+    action: () => {
+      void callbacks.execute({ type: 'group.set', id, marked: true })
+    },
+  }
+}
+
+function viewAsTileItem(id: string, callbacks: MenuCallbacks): MenuItem {
+  return {
+    label: t().viewFolderAsTile(),
+    icon: 'folderArrowRight',
+    action: () => {
+      void callbacks.execute({ type: 'group.set', id, marked: false })
+    },
+  }
+}
+
 export function buildGroupMenuItems(input: GroupMenuInput): MenuItem[] {
-  const { node, group, callbacks } = input
+  const { node, group, convertible = true, callbacks } = input
   if (!node)
     return []
+  const conversion = convertible
+    ? group?.marked
+      ? [
+          viewAsTileItem(node.id, callbacks),
+        ]
+      : [
+          viewAsGroupItem(node.id, callbacks),
+        ]
+    : []
   return [
     {
       label: t().addBookmarkHere(),
@@ -140,15 +183,22 @@ export function buildGroupMenuItems(input: GroupMenuInput): MenuItem[] {
       disabled: !group?.writable,
       action: () => callbacks.edit({ kind: 'folder', parentId: node.id }),
     },
-    renameFolderItem(node.id, !group?.mutable, callbacks),
-    moveToFolderItem(node.id, t().moveFolder(), !group?.mutable, callbacks),
+    renameFolderItem(node.id, t().renameGroup(), !group?.mutable, callbacks),
+    moveToFolderItem(node.id, t().moveGroup(), !group?.mutable, callbacks),
+    ...conversion,
     {
-      label: t().deleteFolder(),
+      label: t().deleteGroup(),
       icon: 'delete',
       separator: true,
       danger: true,
       disabled: !group?.mutable,
       action: () => callbacks.edit({ kind: 'delete', id: node.id }),
+    },
+    {
+      label: t().appearanceSettings(),
+      icon: 'settings',
+      separator: true,
+      action: () => callbacks.edit({ kind: 'settings' }),
     },
   ]
 }
@@ -173,7 +223,7 @@ export function buildBoardMenuItems(input: BoardMenuInput): MenuItem[] {
       action: () => callbacks.edit({ kind: 'bookmark', parentId }),
     },
     {
-      label: t().createFolderGroup(),
+      label: t().createFolder(),
       icon: 'folderAdd',
       disabled: parentId.length === 0,
       action: () => callbacks.edit({ kind: 'folder', parentId }),
@@ -231,22 +281,36 @@ export function buildBoardMenuItems(input: BoardMenuInput): MenuItem[] {
   return items
 }
 
-function buildFolderTileMenuItems(tile: FolderTileView | undefined, callbacks: MenuCallbacks): MenuItem[] {
+function buildFolderTileMenuItems(
+  tile: FolderTileView | undefined,
+  callbacks: MenuCallbacks,
+  options: TileMenuOptions,
+): MenuItem[] {
   if (!tile)
     return []
   return [
     moveToFolderItem(tile.id, t().moveToFolder(), !tile.writable, callbacks),
-    renameFolderItem(tile.id, !tile.writable, callbacks),
+    renameFolderItem(tile.id, t().renameFolder(), !tile.writable, callbacks),
     customizeTileItem(tile.id, callbacks, true),
+    options.marked
+      ? viewAsTileItem(tile.id, callbacks)
+      : viewAsGroupItem(tile.id, callbacks),
   ]
 }
 
-export function buildAppBarMenuItems(tile: TileView | undefined, callbacks: MenuCallbacks): MenuItem[] {
+export function buildAppBarMenuItems(
+  tile: TileView | undefined,
+  callbacks: MenuCallbacks,
+  options: TileMenuOptions = {},
+): MenuItem[] {
   if (!tile)
     return []
   if (tile.kind === 'folder') {
     return [
       customizeTileItem(tile.id, callbacks),
+      options.marked
+        ? viewAsTileItem(tile.id, callbacks)
+        : viewAsGroupItem(tile.id, callbacks),
     ]
   }
   return [

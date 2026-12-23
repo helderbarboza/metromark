@@ -7,6 +7,7 @@ const PRESENTATION_FALLBACK: AppData = {
   appearance: {},
   layouts: {},
   dockLayouts: {},
+  groups: {},
   settings: {
     density: 'comfortable',
     gridView: 'classic',

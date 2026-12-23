@@ -53,6 +53,7 @@ export function projectGroups(snapshot: Snapshot): GroupView[] {
   const nodes = indexTree(snapshot.tree)
   const rootIds = new Set(snapshot.tree.map(root => root.id))
   const rows = rowsForGridView(snapshot.settings?.gridView)
+  const marks = snapshot.groups
 
   function collectFolderDrafts(): FolderDraft[] {
     const drafts: FolderDraft[] = []
@@ -60,7 +61,8 @@ export function projectGroups(snapshot: Snapshot): GroupView[] {
       if (!isFolder(node))
         return
       const currentPath = [...path, node.title || 'Untitled folder']
-      const layoutable = (node.children ?? []).filter(isLayoutable)
+      const layoutable = (node.children ?? [])
+        .filter(child => isLayoutable(child, marks, marks[node.id] === true))
       const layout = reconcileLayout(layoutable, snapshot.layouts[node.id], snapshot.appearance, rows)
       drafts.push({
         node,
@@ -115,14 +117,20 @@ export function projectGroups(snapshot: Snapshot): GroupView[] {
 
   function buildGroup(draft: FolderDraft): GroupView {
     const { node, path, rootId, layout } = draft
+    const siblings = node.parentId != null
+      ? nodes.get(node.parentId)?.children ?? []
+      : []
     return {
       id: node.id,
-      title: node.title || 'Untitled folder',
+      parentId: node.parentId,
+      nativeIndex: Math.max(0, siblings.findIndex(child => child.id === node.id)),
+      title: node.title,
       path,
       rootId,
       isSystem: isRootChild(node, rootIds),
       mutable: canModifyWithNodeIndex(node, rootIds, nodes),
       writable: !isManaged(node, nodes),
+      marked: marks[node.id] === true,
       layout,
       tiles: buildFolderTiles(draft),
     }
@@ -134,12 +142,15 @@ export function projectGroups(snapshot: Snapshot): GroupView[] {
       return null
     return {
       id: root.id,
+      parentId: root.parentId,
+      nativeIndex: 0,
       title: '',
       path: [],
       rootId: root.id,
       isSystem: true,
       mutable: false,
       writable: false,
+      marked: false,
       layout: reconcileLayout(links, snapshot.layouts[root.id], snapshot.appearance, rows),
       tiles: Object.fromEntries(links.map((node) => {
         const tile = tileFor(node, snapshot.appearance[node.id], snapshot.tree)
