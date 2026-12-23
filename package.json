@@ -51,7 +51,7 @@
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
     "@internationalized/date": "^3.12.4",
-    "@lucide/svelte": "^1.77.0",
+    "@lucide/svelte": "^1.96.0",
     "@playwright/test": "^1.65.1",
     "@storybook/addon-a11y": "10.6.7",
     "@storybook/addon-docs": "10.6.7",
