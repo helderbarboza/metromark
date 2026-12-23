@@ -69,6 +69,7 @@
     title={$LL.settings.playbackSpeed()}
     helpText={$LL.settings.playbackSpeedHelp()}
     controlId='youtube-speed'
+    wideControl
     disabled={busy}
   >
     <ToggleGroup.Root

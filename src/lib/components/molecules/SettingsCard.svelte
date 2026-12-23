@@ -11,6 +11,7 @@
     helpText?: string
     helpTextLive?: boolean
     controlId: string
+    wideControl?: boolean
     children: Snippet
   }
 
@@ -26,6 +27,7 @@
     title,
     label,
     controlId,
+    wideControl = false,
     children,
     class: className = '',
     ...rest
@@ -43,9 +45,9 @@
   )}
   {...rest}
 >
-  <div class='flex min-w-0 items-center gap-3.5 text-(--foreground)'>
+  <div class='flex min-w-0 flex-1 items-center gap-3.5 text-(--foreground)'>
     <Icon name={icon} size={20} />
-    <div class='min-w-0'>
+    <div class='min-w-0 flex-1'>
       {#if label}
         <Field.Label for={controlId} id={`${controlId}-title`} class='block text-sm/5'>
           {label}
@@ -66,7 +68,12 @@
       {/if}
     </div>
   </div>
-  <div class='inline-flex min-w-0 items-center justify-end gap-2'>
+  <div
+    class={cn(
+      'inline-flex min-w-0 items-center justify-end gap-2',
+      wideControl && 'basis-full justify-start',
+    )}
+  >
     {@render children()}
   </div>
 </Field.Field>

@@ -40,6 +40,7 @@
     title={$LL.settings.performancePriority()}
     helpText={$LL.settings.performancePriorityHelp()}
     controlId='shader-quality'
+    wideControl
     disabled={busy}
   >
     <ToggleGroup.Root
@@ -64,6 +65,7 @@
     title={$LL.settings.maximumFps()}
     helpText={$LL.settings.maximumFpsHelp()}
     controlId='shader-fps'
+    wideControl
     disabled={busy}
   >
     <ToggleGroup.Root

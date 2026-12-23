@@ -223,6 +223,7 @@
         title={$LL.settings.language()}
         helpText={$LL.settings.languageHelp()}
         controlId='language'
+        wideControl
       >
         <Select.Root
           type='single'
@@ -263,6 +264,7 @@
         title={$LL.settings.mode()}
         helpText={$LL.settings.modeHelp()}
         controlId='app-mode'
+        wideControl
       >
         <ToggleGroup.Root
           type='single'
@@ -308,6 +310,7 @@
         title={$LL.settings.gridView()}
         helpText={$LL.settings.gridViewHelp()}
         controlId='grid-view'
+        wideControl
       >
         <ToggleGroup.Root
           type='single'
@@ -334,6 +337,7 @@
         title={$LL.settings.tileDensity()}
         helpText={$LL.settings.tileDensityHelp()}
         controlId='tile-density'
+        wideControl
       >
         <ToggleGroup.Root
           type='single'

@@ -82,6 +82,7 @@
   {helpText}
   {controlId}
   {disabled}
+  wideControl
 >
   <span>{format(draft)}</span>
   <div class='flex w-32 flex-col gap-1'>

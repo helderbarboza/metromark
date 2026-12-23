@@ -28,6 +28,7 @@
   helpText={$LL.settings.backgroundTypeHelp()}
   icon='layer'
   controlId='background-type'
+  wideControl
 >
   <Select.Root
     type='single'

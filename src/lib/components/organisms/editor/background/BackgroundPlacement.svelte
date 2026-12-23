@@ -23,6 +23,7 @@
   helpText={$LL.settings.backgroundModeHelp()}
   icon='customize'
   controlId='background-mode'
+  wideControl
 >
   <ToggleGroup.Root
     type='single'

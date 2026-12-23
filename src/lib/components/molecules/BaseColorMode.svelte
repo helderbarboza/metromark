@@ -30,6 +30,7 @@
   title={$LL.settings.backgroundColor()}
   helpText={$LL.settings.backgroundColorHelp()}
   controlId={`${idPrefix}-source`}
+  wideControl
   disabled={busy}
 >
   <ToggleGroup.Root

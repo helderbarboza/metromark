@@ -8,6 +8,7 @@
     helpText?: string
     controlId?: string
     disabled?: boolean
+    wideControl?: boolean
     children: Snippet
   }
 
@@ -22,6 +23,7 @@
     helpText,
     controlId,
     disabled = false,
+    wideControl = false,
     children,
     class: className = '',
     ...rest
@@ -42,7 +44,7 @@
   aria-disabled={disabled || undefined}
   {...rest}
 >
-  <div class='min-w-0'>
+  <div class='min-w-0 flex-1'>
     {#if label}
       <Field.Label
         for={controlId}
@@ -74,7 +76,12 @@
       </Field.Description>
     {/if}
   </div>
-  <div class='flex min-w-0 items-center gap-2.5'>
+  <div
+    class={cn(
+      'flex min-w-0 items-center gap-2.5',
+      wideControl && 'basis-full justify-start',
+    )}
+  >
     {@render children()}
   </div>
 </Field.Field>

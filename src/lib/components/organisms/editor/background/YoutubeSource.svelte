@@ -114,6 +114,7 @@
     title={$LL.settings.playlistOrder()}
     helpText={$LL.settings.playlistOrderHelp()}
     controlId='youtube-playlist-order'
+    wideControl
     disabled={busy}
   >
     <ToggleGroup.Root

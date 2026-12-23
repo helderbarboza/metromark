@@ -38,6 +38,7 @@
     title={$LL.settings.fit()}
     helpText={$LL.settings.fitHelp()}
     controlId={`${background.type}-fit`}
+    wideControl
     disabled={busy}
   >
     <ToggleGroup.Root
