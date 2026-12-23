@@ -5,6 +5,7 @@
   import Icon from '$lib/components/atoms/Icon.svelte'
   import SettingsDialog from '$lib/components/organisms/editor/SettingsDialog.svelte'
   import { Button } from '$lib/components/ui/button'
+  import { tick } from 'svelte'
 
   interface Props {
     open: boolean
@@ -15,9 +16,30 @@
   }
 
   const { open, settings, oncommand, onclose, onresetpreview }: Props = $props()
+
+  let drawer = $state<HTMLElement | null>(null)
+  let opener: HTMLElement | null = null
+
+  $effect(() => {
+    if (open) {
+      opener = document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null
+      void tick().then(() => {
+        const selected = drawer?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
+          ?? drawer?.querySelector<HTMLElement>('[role="tab"]')
+        selected?.focus()
+      })
+    }
+    else if (opener) {
+      opener.focus()
+      opener = null
+    }
+  })
 </script>
 
 <aside
+  bind:this={drawer}
   class={[
     `flex h-dvh w-(--settings-width) shrink-0 flex-col overflow-hidden
     border-l border-(--border) bg-(--card) text-(--foreground) shadow-(--shadow)
