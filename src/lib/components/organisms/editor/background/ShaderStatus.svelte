@@ -13,13 +13,13 @@
   const status = $derived.by(() => {
     const metrics = shaderMetrics.current
     if (!metrics)
-      return $LL.settings.noAnimatedBackground()
+      return $LL.settings.advanced.performance.metrics.none()
     if (reducedMotion || metrics.level === 'frozen')
-      return $LL.settings.shaderStatusPaused()
+      return $LL.settings.background.shader.status.paused()
     const quality = metrics.quality === 'motion'
-      ? $LL.settings.frameRate()
-      : $LL.settings.resolution()
-    return $LL.settings.shaderStatus({
+      ? $LL.settings.advanced.performance.priority.frameRate()
+      : $LL.settings.advanced.performance.priority.resolution()
+    return $LL.settings.background.shader.status.running({
       fps: metrics.fps.toFixed(0),
       quality,
     })
@@ -38,6 +38,6 @@
     class='h-auto p-0 text-xs'
     onclick={onmanage}
   >
-    {$LL.settings.manage()}
+    {$LL.settings.background.shader.status.manage()}
   </Button>
 </div>

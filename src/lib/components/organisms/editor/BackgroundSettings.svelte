@@ -13,7 +13,7 @@
     patchBackground,
     rememberBackground,
   } from '$lib/background-selection'
-  import CollapsibleSection from '$lib/components/molecules/CollapsibleSection.svelte'
+  import * as Field from '$lib/components/ui/field'
   import { prefersReducedMotion } from '$lib/reduced-motion'
   import { getSettingsContext } from '$lib/settings-context'
   import { shaderBenchmark } from '$lib/shaders/benchmark.svelte'
@@ -80,68 +80,61 @@
   }
 </script>
 
-<BackgroundPlacement
-  value={settings.backgroundMode}
-  {busy}
-  onchange={backgroundMode => ctx().update({ backgroundMode })}
-/>
+<Field.Group>
+  <BackgroundPlacement
+    value={settings.backgroundMode}
+    {busy}
+    onchange={backgroundMode => ctx().update({ backgroundMode })}
+  />
 
-<BackgroundTypePicker value={type} {busy} onchange={selectBackground} />
+  <BackgroundTypePicker value={type} {busy} onchange={selectBackground} />
 
-<CollapsibleSection
-  open={true}
-  title={$LL.settings.source()}
-  helpText={$LL.settings.sourceHelp()}
-  icon='imageAdd'
->
-  {#if settings.background.type === 'color'}
-    <ColorSource
-      auto={settings.background.auto !== false}
-      color={settings.background.color}
-      {busy}
-      onchange={(auto, color) => update({ auto, color })}
-    />
-  {:else if mediaBackground?.type === 'image'}
-    <ImageSource background={mediaBackground} {busy} onchange={update} />
-  {:else if mediaBackground?.type === 'shader'}
-    <ShaderSource
-      background={mediaBackground}
-      {busy}
-      {reducedMotion}
-      benchmarkRunning={shaderBenchmark.running}
-      resultFor={id => shaderBenchmark.resultFor(id)}
-      onchange={update}
-    />
-    <ShaderBenchmarkPanel {busy} />
-    <ShaderStatus {reducedMotion} onmanage={focusPerformance} />
-  {:else if mediaBackground?.type === 'youtube'}
-    <YoutubeSource background={mediaBackground} {busy} onchange={update} />
+  <Field.Set>
+    <Field.Legend variant='label'>{$LL.settings.background.source.label()}</Field.Legend>
+    <Field.Description>{$LL.settings.background.source.help()}</Field.Description>
+    {#if settings.background.type === 'color'}
+      <ColorSource
+        auto={settings.background.auto !== false}
+        color={settings.background.color}
+        {busy}
+        onchange={(auto, color) => update({ auto, color })}
+      />
+    {:else if mediaBackground?.type === 'image'}
+      <ImageSource background={mediaBackground} {busy} onchange={update} />
+    {:else if mediaBackground?.type === 'shader'}
+      <ShaderSource
+        background={mediaBackground}
+        {busy}
+        {reducedMotion}
+        benchmarkRunning={shaderBenchmark.running}
+        resultFor={id => shaderBenchmark.resultFor(id)}
+        onchange={update}
+      />
+      <ShaderBenchmarkPanel {busy} />
+      <ShaderStatus {reducedMotion} onmanage={focusPerformance} />
+    {:else if mediaBackground?.type === 'youtube'}
+      <YoutubeSource background={mediaBackground} {busy} onchange={update} />
+    {/if}
+  </Field.Set>
+
+  {#if mediaBackground && hasMedia}
+    <Field.Set>
+      <Field.Legend variant='label'>{$LL.settings.background.display.label()}</Field.Legend>
+      <Field.Description>{$LL.settings.background.display.help()}</Field.Description>
+      <BackgroundDisplay
+        background={mediaBackground}
+        {busy}
+        {reducedMotion}
+        onchange={update}
+      />
+    </Field.Set>
   {/if}
-</CollapsibleSection>
 
-{#if mediaBackground && hasMedia}
-  <CollapsibleSection
-    open={true}
-    title={$LL.settings.display()}
-    helpText={$LL.settings.displayHelp()}
-    icon='paintBrush'
-  >
-    <BackgroundDisplay
-      background={mediaBackground}
-      {busy}
-      {reducedMotion}
-      onchange={update}
-    />
-  </CollapsibleSection>
-{/if}
-
-{#if animatedBackground && hasMedia}
-  <CollapsibleSection
-    open={true}
-    title={$LL.settings.playback()}
-    helpText={$LL.settings.playbackHelp()}
-    icon='pause'
-  >
-    <BackgroundPlayback background={animatedBackground} {busy} onchange={update} />
-  </CollapsibleSection>
-{/if}
+  {#if animatedBackground && hasMedia}
+    <Field.Set>
+      <Field.Legend variant='label'>{$LL.settings.background.playback.label()}</Field.Legend>
+      <Field.Description>{$LL.settings.background.playback.help()}</Field.Description>
+      <BackgroundPlayback background={animatedBackground} {busy} onchange={update} />
+    </Field.Set>
+  {/if}
+</Field.Group>

@@ -4,7 +4,7 @@
   import LL from '$i18n/i18n-svelte'
   import { BACKGROUND_TYPES, isBackgroundType } from '$lib/background-selection'
   import Icon from '$lib/components/atoms/Icon.svelte'
-  import SettingsCard from '$lib/components/molecules/SettingsCard.svelte'
+  import * as Field from '$lib/components/ui/field'
   import * as Select from '$lib/components/ui/select'
 
   interface Props {
@@ -23,13 +23,15 @@
   }
 </script>
 
-<SettingsCard
-  title={$LL.settings.backgroundType()}
-  helpText={$LL.settings.backgroundTypeHelp()}
-  icon='layer'
-  controlId='background-type'
-  wideControl
->
+<Field.Field orientation='responsive'>
+  <Field.Content>
+    <Field.Label for='background-type' id='background-type-title'>
+      {$LL.settings.background.type.label()}
+    </Field.Label>
+    <Field.Description id='background-type-help'>
+      {$LL.settings.background.type.help()}
+    </Field.Description>
+  </Field.Content>
   <Select.Root
     type='single'
     value={value}
@@ -41,24 +43,24 @@
   >
     <Select.Trigger
       id='background-type'
-      class='w-full max-w-42'
+      class='max-w-42 min-w-40'
       aria-labelledby='background-type-title'
       aria-describedby='background-type-help'
     >
       <div class='flex min-w-0 items-center gap-2'>
         <Icon name={icons[value]} size={14} />
-        <span class='truncate'>{$LL.settings[value]()}</span>
+        <span class='truncate'>{$LL.settings.background.type[value]()}</span>
       </div>
     </Select.Trigger>
     <Select.Content>
       <Select.Group>
         {#each BACKGROUND_TYPES as type (type)}
-          <Select.Item value={type} label={$LL.settings[type]()}>
+          <Select.Item value={type} label={$LL.settings.background.type[type]()}>
             <Icon name={icons[type]} size={14} />
-            {$LL.settings[type]()}
+            {$LL.settings.background.type[type]()}
           </Select.Item>
         {/each}
       </Select.Group>
     </Select.Content>
   </Select.Root>
-</SettingsCard>
+</Field.Field>

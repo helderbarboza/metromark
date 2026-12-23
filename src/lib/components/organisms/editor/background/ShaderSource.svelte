@@ -2,8 +2,8 @@
   import type { ShaderBackgroundSettings } from '$lib/config'
   import type { ShaderBenchmarkResult } from '$lib/shaders/benchmark.svelte'
   import LL from '$i18n/i18n-svelte'
-  import SettingsRow from '$lib/components/molecules/SettingsRow.svelte'
   import ShaderThumb from '$lib/components/molecules/ShaderThumb.svelte'
+  import * as Field from '$lib/components/ui/field'
   import { Switch } from '$lib/components/ui/switch'
   import { BACKGROUND_DEFAULTS } from '$lib/config'
   import { NONE_SHADER_ID, shaderList } from '$lib/shaders'
@@ -51,12 +51,15 @@
     {/each}
   </div>
 </div>
-<SettingsRow
-  title={$LL.settings.mouseInteraction()}
-  helpText={$LL.settings.mouseInteractionHelp()}
-  controlId='shader-mouse'
-  disabled={busy}
->
+<Field.Field orientation='horizontal'>
+  <Field.Content>
+    <Field.Title id='shader-mouse-title'>
+      {$LL.settings.background.shader.mouse.label()}
+    </Field.Title>
+    <Field.Description id='shader-mouse-help'>
+      {$LL.settings.background.shader.mouse.help()}
+    </Field.Description>
+  </Field.Content>
   <Switch
     id='shader-mouse'
     aria-labelledby='shader-mouse-title'
@@ -65,4 +68,4 @@
     disabled={busy}
     onCheckedChange={mouseInteraction => onchange({ mouseInteraction })}
   />
-</SettingsRow>
+</Field.Field>

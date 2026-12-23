@@ -1,7 +1,6 @@
 <script lang='ts'>
   import type { YoutubeBackgroundSettings } from '$lib/config'
   import LL from '$i18n/i18n-svelte'
-  import SettingsRow from '$lib/components/molecules/SettingsRow.svelte'
   import { Button } from '$lib/components/ui/button'
   import * as Field from '$lib/components/ui/field'
   import { Input } from '$lib/components/ui/input'
@@ -55,14 +54,14 @@
       for='youtube-url'
       class='block text-xs font-semibold tracking-widest text-(--muted-foreground)'
     >
-      {$LL.settings.youtubeUrl()}
+      {$LL.settings.background.youtube.url()}
     </Field.Label>
     <div class='flex items-center gap-2'>
       <Input
         id='youtube-url'
         type='text'
         inputmode='url'
-        placeholder={$LL.settings.youtubeUrlPlaceholder()}
+        placeholder={$LL.settings.background.youtube.urlPlaceholder()}
         class='min-w-0 flex-1 text-sm'
         value={urlDraft}
         disabled={busy}
@@ -91,11 +90,11 @@
         disabled={busy}
         onclick={applyUrl}
       >
-        {$LL.settings.apply()}
+        {$LL.settings.common.apply()}
       </Button>
     </div>
     <Field.Description id='youtube-url-help' class='text-xs text-(--muted-foreground)'>
-      {$LL.settings.youtubeAddressHelp()}
+      {$LL.settings.background.youtube.addressHelp()}
     </Field.Description>
   </Field.Field>
 </div>
@@ -110,13 +109,15 @@
 {/if}
 
 {#if isPlaylist}
-  <SettingsRow
-    title={$LL.settings.playlistOrder()}
-    helpText={$LL.settings.playlistOrderHelp()}
-    controlId='youtube-playlist-order'
-    wideControl
-    disabled={busy}
-  >
+  <Field.Field orientation='responsive'>
+    <Field.Content>
+      <Field.Title id='youtube-playlist-order-title'>
+        {$LL.settings.background.playback.playlistOrder.label()}
+      </Field.Title>
+      <Field.Description id='youtube-playlist-order-help'>
+        {$LL.settings.background.playback.playlistOrder.help()}
+      </Field.Description>
+    </Field.Content>
     <ToggleGroup.Root
       type='single'
       id='youtube-playlist-order'
@@ -131,11 +132,11 @@
       }}
     >
       <ToggleGroup.Item value='shuffle' class='grow'>
-        {$LL.settings.playlistOrderShuffle()}
+        {$LL.settings.background.playback.playlistOrder.shuffle()}
       </ToggleGroup.Item>
       <ToggleGroup.Item value='sequential' class='grow'>
-        {$LL.settings.playlistOrderInOrder()}
+        {$LL.settings.background.playback.playlistOrder.inOrder()}
       </ToggleGroup.Item>
     </ToggleGroup.Root>
-  </SettingsRow>
+  </Field.Field>
 {/if}

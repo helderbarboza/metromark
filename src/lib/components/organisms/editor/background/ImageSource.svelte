@@ -9,7 +9,6 @@
     validateUploadFile,
   } from '$lib/background-image'
   import Icon from '$lib/components/atoms/Icon.svelte'
-  import SettingsRow from '$lib/components/molecules/SettingsRow.svelte'
   import { Button } from '$lib/components/ui/button'
   import * as Field from '$lib/components/ui/field'
   import { Input } from '$lib/components/ui/input'
@@ -251,7 +250,7 @@
   <ToggleGroup.Root
     type='single'
     id='image-source'
-    aria-label={$LL.settings.imageSource()}
+    aria-label={$LL.settings.background.image.source()}
     value={sourceTab}
     class='w-full'
     disabled={busy || uploading}
@@ -260,13 +259,13 @@
         sourceTab = next
     }}
   >
-    <ToggleGroup.Item value='upload' class='grow'>{$LL.settings.upload()}</ToggleGroup.Item>
-    <ToggleGroup.Item value='url' class='grow'>{$LL.settings.fromUrl()}</ToggleGroup.Item>
+    <ToggleGroup.Item value='upload' class='grow'>{$LL.settings.background.image.upload()}</ToggleGroup.Item>
+    <ToggleGroup.Item value='url' class='grow'>{$LL.settings.background.image.fromUrl()}</ToggleGroup.Item>
   </ToggleGroup.Root>
 
   {#if sourceTab === 'upload'}
     <p class='mt-4 mb-2 text-xs font-semibold tracking-widest text-(--muted-foreground)'>
-      {$LL.settings.imageFile()}
+      {$LL.settings.background.image.file()}
     </p>
     <button
       id='image-upload'
@@ -291,11 +290,11 @@
       <Icon name='imageAdd' size={32} class='text-(--muted-foreground)' />
       <span class='text-sm font-semibold'>
         {uploading
-          ? $LL.settings.reading()
-          : $LL.settings.clickToBrowse()}
+          ? $LL.settings.background.image.reading()
+          : $LL.settings.background.image.browse()}
       </span>
       <span id='image-upload-help' class='text-xs text-(--muted-foreground)'>
-        {$LL.settings.imageUploadHelp()}
+        {$LL.settings.background.image.uploadHelp()}
       </span>
     </button>
     <input
@@ -315,7 +314,7 @@
         for='image-url'
         class='block text-xs font-semibold tracking-widest text-(--muted-foreground)'
       >
-        {$LL.settings.imageUrl()}
+        {$LL.settings.background.image.url()}
       </Field.Label>
       <div class='flex items-center gap-2'>
         <Input
@@ -323,8 +322,8 @@
           type='text'
           inputmode='url'
           placeholder={isStoredMedia(background.url)
-            ? $LL.settings.uploadedImageInUse()
-            : $LL.settings.imageUrlPlaceholder()}
+            ? $LL.settings.background.image.uploadedInUse()
+            : $LL.settings.background.image.urlPlaceholder()}
           class='min-w-0 flex-1 text-sm'
           value={urlDraft}
           disabled={busy || uploading}
@@ -354,12 +353,12 @@
           onclick={() => void commitUrl()}
         >
           {checking
-            ? $LL.settings.checking()
-            : $LL.settings.apply()}
+            ? $LL.settings.background.image.checking()
+            : $LL.settings.common.apply()}
         </Button>
       </div>
       <Field.Description id='image-url-help' class='text-xs text-(--muted-foreground)'>
-        {$LL.settings.imageAddressHelp()}
+        {$LL.settings.background.image.addressHelp()}
       </Field.Description>
     </Field.Field>
   {/if}
@@ -375,20 +374,22 @@
 {/if}
 
 {#if (background.url ?? '') !== ''}
-  <SettingsRow
-    title={$LL.settings.removeImage()}
-    helpText={$LL.settings.removeImageHelp()}
-    controlId='image-remove'
-    disabled={busy || uploading}
-  >
+  <Field.Field orientation='horizontal'>
+    <Field.Content>
+      <Field.Title id='image-remove-title'>{$LL.settings.background.image.remove()}</Field.Title>
+      <Field.Description id='image-remove-help'>
+        {$LL.settings.background.image.removeHelp()}
+      </Field.Description>
+    </Field.Content>
     <Button
       id='image-remove'
       variant='secondary'
       size='sm'
       disabled={busy || uploading}
+      aria-describedby='image-remove-help'
       onclick={removeImage}
     >
-      {$LL.settings.removeImage()}
+      {$LL.settings.background.image.remove()}
     </Button>
-  </SettingsRow>
+  </Field.Field>
 {/if}

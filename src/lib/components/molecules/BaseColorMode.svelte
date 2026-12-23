@@ -1,8 +1,8 @@
 <script lang='ts'>
   import LL from '$i18n/i18n-svelte'
   import ColorInput from '$lib/components/atoms/ColorInput.svelte'
+  import * as Field from '$lib/components/ui/field'
   import * as ToggleGroup from '$lib/components/ui/toggle-group'
-  import SettingsRow from './SettingsRow.svelte'
 
   interface Props {
     auto: boolean
@@ -26,13 +26,15 @@
   }
 </script>
 
-<SettingsRow
-  title={$LL.settings.backgroundColor()}
-  helpText={$LL.settings.backgroundColorHelp()}
-  controlId={`${idPrefix}-source`}
-  wideControl
-  disabled={busy}
->
+<Field.Field orientation='responsive'>
+  <Field.Content>
+    <Field.Title id={`${idPrefix}-source-title`}>
+      {$LL.settings.background.color.label()}
+    </Field.Title>
+    <Field.Description id={`${idPrefix}-source-help`}>
+      {$LL.settings.background.color.help()}
+    </Field.Description>
+  </Field.Content>
   <ToggleGroup.Root
     type='single'
     id={`${idPrefix}-source`}
@@ -46,26 +48,35 @@
       selectMode(mode)
     }}
   >
-    <ToggleGroup.Item value='auto' class='grow'>{$LL.settings.auto()}</ToggleGroup.Item>
-    <ToggleGroup.Item value='custom' class='grow'>{$LL.settings.custom()}</ToggleGroup.Item>
+    <ToggleGroup.Item value='auto' class='grow'>
+      {$LL.settings.background.color.auto()}
+    </ToggleGroup.Item>
+    <ToggleGroup.Item value='custom' class='grow'>
+      {$LL.settings.background.color.custom()}
+    </ToggleGroup.Item>
   </ToggleGroup.Root>
-</SettingsRow>
+</Field.Field>
 {#if !auto}
-  <SettingsRow
-    label={$LL.settings.customColor()}
-    helpText={$LL.settings.customColorHelp()}
-    controlId={`${idPrefix}-color`}
-    disabled={busy}
-  >
-    <p class='m-0 text-xs uppercase'>
-      {color || DEFAULT_CUSTOM_COLOR}
-    </p>
-    <ColorInput
-      id={`${idPrefix}-color`}
-      disabled={busy}
-      value={color || DEFAULT_CUSTOM_COLOR}
-      ariaDescribedBy={`${idPrefix}-color-help`}
-      onValueChange={value => onchange(false, value)}
-    />
-  </SettingsRow>
+  <Field.Field orientation='horizontal'>
+    <Field.Content>
+      <Field.Label for={`${idPrefix}-color`} id={`${idPrefix}-color-title`}>
+        {$LL.settings.background.color.customColor()}
+      </Field.Label>
+      <Field.Description id={`${idPrefix}-color-help`}>
+        {$LL.settings.background.color.customColorHelp()}
+      </Field.Description>
+    </Field.Content>
+    <div class='flex items-center gap-2.5'>
+      <p class='m-0 text-xs uppercase'>
+        {color || DEFAULT_CUSTOM_COLOR}
+      </p>
+      <ColorInput
+        id={`${idPrefix}-color`}
+        disabled={busy}
+        value={color || DEFAULT_CUSTOM_COLOR}
+        ariaDescribedBy={`${idPrefix}-color-help`}
+        onValueChange={value => onchange(false, value)}
+      />
+    </div>
+  </Field.Field>
 {/if}

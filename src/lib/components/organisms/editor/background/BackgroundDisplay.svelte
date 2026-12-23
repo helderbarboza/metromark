@@ -3,11 +3,12 @@
   import LL from '$i18n/i18n-svelte'
   import { isControlVisible } from '$lib/background-selection'
   import BaseColorMode from '$lib/components/molecules/BaseColorMode.svelte'
-  import SettingsRow from '$lib/components/molecules/SettingsRow.svelte'
-  import SettingsSlider from '$lib/components/molecules/SettingsSlider.svelte'
+  import * as Field from '$lib/components/ui/field'
+  import { Slider } from '$lib/components/ui/slider'
   import { Switch } from '$lib/components/ui/switch'
   import * as ToggleGroup from '$lib/components/ui/toggle-group'
   import { BACKGROUND_DEFAULTS, BACKGROUND_FIT_VALUES } from '$lib/config'
+  import { createSliderCommit } from '$lib/slider-commit.svelte'
 
   type Fit = typeof BACKGROUND_FIT_VALUES[number]
 
@@ -27,20 +28,32 @@
   const zoomDisabled = $derived(busy || reducedMotion || !parallax)
 
   const fitLabels: Record<Fit, () => string> = {
-    cover: () => $LL.settings.fitCover(),
-    contain: () => $LL.settings.fitContain(),
-    fill: () => $LL.settings.fitFill(),
+    cover: () => $LL.settings.background.display.fit.cover(),
+    contain: () => $LL.settings.background.display.fit.contain(),
+    fill: () => $LL.settings.background.display.fit.fill(),
   }
+
+  const opacity = createSliderCommit({
+    value: () => background.opacity ?? defaults.opacity,
+    onchange: value => onchange({ opacity: value }),
+  })
+
+  const parallaxZoom = createSliderCommit({
+    value: () => background.parallaxZoom ?? defaults.parallaxZoom,
+    onchange: value => onchange({ parallaxZoom: value }),
+  })
 </script>
 
 {#if showFit && 'fit' in background}
-  <SettingsRow
-    title={$LL.settings.fit()}
-    helpText={$LL.settings.fitHelp()}
-    controlId={`${background.type}-fit`}
-    wideControl
-    disabled={busy}
-  >
+  <Field.Field orientation='horizontal'>
+    <Field.Content>
+      <Field.Title id={`${background.type}-fit-title`}>
+        {$LL.settings.background.display.fit.label()}
+      </Field.Title>
+      <Field.Description id={`${background.type}-fit-help`}>
+        {$LL.settings.background.display.fit.help()}
+      </Field.Description>
+    </Field.Content>
     <ToggleGroup.Root
       type='single'
       id={`${background.type}-fit`}
@@ -58,7 +71,7 @@
         <ToggleGroup.Item value={fit} class='grow'>{fitLabels[fit]()}</ToggleGroup.Item>
       {/each}
     </ToggleGroup.Root>
-  </SettingsRow>
+  </Field.Field>
 {/if}
 
 <BaseColorMode
@@ -69,27 +82,53 @@
   onchange={(auto, color) => onchange({ auto, color })}
 />
 
-<SettingsSlider
-  title={$LL.settings.opacity()}
-  helpText={$LL.settings.opacityHelp()}
-  controlId={`${background.type}-opacity`}
-  disabled={busy}
-  value={background.opacity ?? defaults.opacity}
-  min={0}
-  max={1}
-  step={0.1}
-  format={value => `${Math.round(value * 100)}%`}
-  onchange={opacity => onchange({ opacity })}
-/>
+<Field.Field orientation='horizontal'>
+  <Field.Content>
+    <Field.Title id={`${background.type}-opacity-title`}>
+      {$LL.settings.background.display.opacity.label()}
+    </Field.Title>
+    <Field.Description id={`${background.type}-opacity-help`}>
+      {$LL.settings.background.display.opacity.help()}
+    </Field.Description>
+  </Field.Content>
+  <div class='flex items-center gap-3'>
+    <span class='w-10 text-right text-sm tabular-nums'>
+      {Math.round(opacity.draft * 100)}%
+    </span>
+    <div class='flex w-32 flex-col gap-1'>
+      <Slider
+        id={`${background.type}-opacity`}
+        aria-labelledby={`${background.type}-opacity-title`}
+        aria-describedby={`${background.type}-opacity-help`}
+        class='w-full'
+        type='single'
+        value={opacity.draft}
+        min={0}
+        max={1}
+        step={0.1}
+        disabled={busy}
+        onValueChange={opacity.change}
+        onValueCommit={opacity.finish}
+      />
+      <div class='flex justify-between text-xs text-(--muted-foreground)' aria-hidden='true'>
+        <span>0%</span>
+        <span>100%</span>
+      </div>
+    </div>
+  </div>
+</Field.Field>
 
-<SettingsRow
-  title={$LL.settings.parallax()}
-  helpText={reducedMotion
-    ? $LL.settings.parallaxDisabledHelp()
-    : $LL.settings.parallaxHelp()}
-  controlId={`${background.type}-parallax`}
-  disabled={busy || reducedMotion}
->
+<Field.Field orientation='horizontal'>
+  <Field.Content>
+    <Field.Title id={`${background.type}-parallax-title`}>
+      {$LL.settings.background.display.parallax.label()}
+    </Field.Title>
+    <Field.Description id={`${background.type}-parallax-help`}>
+      {reducedMotion
+        ? $LL.settings.background.display.parallax.disabledHelp()
+        : $LL.settings.background.display.parallax.help()}
+    </Field.Description>
+  </Field.Content>
   <Switch
     id={`${background.type}-parallax`}
     aria-labelledby={`${background.type}-parallax-title`}
@@ -98,21 +137,44 @@
     disabled={busy || reducedMotion}
     onCheckedChange={value => onchange({ parallax: value })}
   />
-</SettingsRow>
+</Field.Field>
 
-<SettingsSlider
-  title={$LL.settings.parallaxZoom()}
-  helpText={reducedMotion
-    ? $LL.settings.parallaxDisabledHelp()
-    : parallax
-    ? $LL.settings.parallaxZoomHelp()
-    : $LL.settings.turnOnParallax()}
-  controlId={`${background.type}-parallax-zoom`}
-  disabled={zoomDisabled}
-  value={background.parallaxZoom ?? defaults.parallaxZoom}
-  min={1}
-  max={4}
-  step={0.25}
-  format={value => `${Number(value.toFixed(2))}x`}
-  onchange={parallaxZoom => onchange({ parallaxZoom })}
-/>
+<Field.Field orientation='horizontal'>
+  <Field.Content>
+    <Field.Title id={`${background.type}-parallax-zoom-title`}>
+      {$LL.settings.background.display.parallax.zoom()}
+    </Field.Title>
+    <Field.Description id={`${background.type}-parallax-zoom-help`}>
+      {reducedMotion
+        ? $LL.settings.background.display.parallax.disabledHelp()
+        : parallax
+        ? $LL.settings.background.display.parallax.zoomHelp()
+        : $LL.settings.background.display.parallax.turnOn()}
+    </Field.Description>
+  </Field.Content>
+  <div class='flex items-center gap-3'>
+    <span class='w-10 text-right text-sm tabular-nums'>
+      {Number(parallaxZoom.draft.toFixed(2))}x
+    </span>
+    <div class='flex w-32 flex-col gap-1'>
+      <Slider
+        id={`${background.type}-parallax-zoom`}
+        aria-labelledby={`${background.type}-parallax-zoom-title`}
+        aria-describedby={`${background.type}-parallax-zoom-help`}
+        class='w-full'
+        type='single'
+        value={parallaxZoom.draft}
+        min={1}
+        max={4}
+        step={0.25}
+        disabled={zoomDisabled}
+        onValueChange={parallaxZoom.change}
+        onValueCommit={parallaxZoom.finish}
+      />
+      <div class='flex justify-between text-xs text-(--muted-foreground)' aria-hidden='true'>
+        <span>1x</span>
+        <span>4x</span>
+      </div>
+    </div>
+  </div>
+</Field.Field>

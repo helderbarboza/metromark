@@ -41,12 +41,12 @@
       {shaderBenchmark.running
         ? $LL.dialogs.cancel()
         : shaderBenchmark.hasResults()
-        ? $LL.settings.rerunBenchmark()
-        : $LL.settings.runBenchmark()}
+        ? $LL.settings.background.shader.benchmark.rerun()
+        : $LL.settings.background.shader.benchmark.run()}
     </Button>
   </div>
   <p class='mt-1.5 px-4 text-xs/relaxed text-(--muted-foreground)'>
-    {$LL.settings.benchmarkDescription()}
+    {$LL.settings.background.shader.benchmark.description()}
   </p>
   <div
     class='
@@ -63,13 +63,13 @@
   </div>
   <div aria-live='polite' class='px-4 pb-3 text-xs text-(--muted-foreground)'>
     {#if shaderBenchmark.running && currentBenchmarkName !== null}
-      {$LL.settings.benchmarkTesting({
+      {$LL.settings.background.shader.benchmark.testing({
         current: shaderBenchmark.done + 1,
         total: shaderBenchmark.total,
         name: currentBenchmarkName,
       })}
     {:else if shaderBenchmark.cancelled}
-      {$LL.settings.benchmarkCancelled()}
+      {$LL.settings.background.shader.benchmark.cancelled()}
     {:else if shaderBenchmark.failure !== null}
       <span class='text-(--destructive)'>{shaderBenchmark.failure}</span>
     {/if}
