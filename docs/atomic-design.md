@@ -58,10 +58,6 @@ Stories stay in `src/lib/stories/`. Story `title` matches the level directory, f
 | `molecules/GroupInsertionRail.svelte` | Drop rail between groups. Registers one droppable. |
 | `molecules/ContextMenuHeading.svelte` | Context-menu title and subtitle heading. |
 | `molecules/DropdownMenuHeading.svelte` | Dropdown-menu title and subtitle heading. |
-| `molecules/SettingsRow.svelte` | Settings line with label and control. |
-| `molecules/SettingsSlider.svelte` | Settings line with a throttled slider and value label. |
-| `molecules/SettingsCard.svelte` | Settings card container. |
-| `molecules/CollapsibleSection.svelte` | Collapsible settings section. |
 | `molecules/DialogError.svelte` | Dialog error message. |
 | `molecules/DialogFormFooter.svelte` | Dialog cancel and submit footer. |
 | `molecules/TileSizeGrid.svelte` | Tile size picker. |
