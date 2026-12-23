@@ -1,6 +1,7 @@
 import type { BookmarkNode, GroupView, Snapshot } from '$lib/types'
 import { FOLDER_PREVIEW, isLayoutable, orderByLayout, toPreviewCell } from '$lib/folder-preview'
 import { effectiveTileSize, reconcileLayout, rowsForGridView, sizeOf } from '$lib/layout-constants'
+import { getT } from '$lib/locale'
 import { tileFor, tileForFolder } from '$lib/tile'
 
 export const isBookmark = (node: BookmarkNode) => typeof node.url === 'string' && node.type !== 'separator'
@@ -60,7 +61,7 @@ export function projectGroups(snapshot: Snapshot): GroupView[] {
     const walk = (node: BookmarkNode, path: string[], rootId: string): void => {
       if (!isFolder(node))
         return
-      const currentPath = [...path, node.title || 'Untitled folder']
+      const currentPath = [...path, node.title || getT().app.untitledFolder()]
       const layoutable = (node.children ?? [])
         .filter(child => isLayoutable(child, marks, marks[node.id] === true))
       const layout = reconcileLayout(layoutable, snapshot.layouts[node.id], snapshot.appearance, rows)

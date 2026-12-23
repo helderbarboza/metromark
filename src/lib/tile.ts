@@ -1,5 +1,6 @@
 import type { Appearance, BookmarkNode, BookmarkTileView, FolderTileView } from '$lib/types'
 import { APPEARANCE_DEFAULTS } from '$lib/config'
+import { getT } from '$lib/locale'
 import { hashColorIndex, website } from '$lib/tree-utils.js'
 import { canModify } from '$lib/tree.js'
 
@@ -24,7 +25,7 @@ export function tileForFolder(node: BookmarkNode, appearance: Appearance = {}, t
   return {
     id: node.id,
     kind: 'folder',
-    title: node.title || 'Untitled folder',
+    title: node.title || getT().app.untitledFolder(),
     size: appearance.size ?? APPEARANCE_DEFAULTS.size,
     writable: tree
       ? canModify(node, tree)

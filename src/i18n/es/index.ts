@@ -19,7 +19,7 @@ const es: Translation = {
     sampleRestored: 'Marcadores de ejemplo restaurados.',
     bookmarkBoard: 'Tablero de mosaicos de marcadores',
     tilesIn: 'Mosaicos en {path}',
-    unnamedGroup: 'Grupo sin nombre',
+    untitledFolder: 'Carpeta sin título',
     renameGroup: 'Cambiar nombre del grupo {title}',
     reorderGroup: 'Reordenar grupo {title}',
     ungroupedBookmarks: 'Marcadores',

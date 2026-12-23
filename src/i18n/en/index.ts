@@ -19,7 +19,7 @@ const en = {
     sampleRestored: 'Sample bookmarks restored.',
     bookmarkBoard: 'Bookmark tile board',
     tilesIn: 'Tiles in {path}',
-    unnamedGroup: 'Unnamed group',
+    untitledFolder: 'Untitled folder',
     renameGroup: 'Rename group {title}',
     reorderGroup: 'Reorder group {title}',
     ungroupedBookmarks: 'Bookmarks',

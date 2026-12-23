@@ -19,7 +19,7 @@ const de: Translation = {
     sampleRestored: 'Beispiel-Lesezeichen wiederhergestellt.',
     bookmarkBoard: 'Lesezeichen-Kachelboard',
     tilesIn: 'Kacheln in {path}',
-    unnamedGroup: 'Unbenannte Gruppe',
+    untitledFolder: 'Unbenannter Ordner',
     renameGroup: 'Gruppe {title} umbenennen',
     reorderGroup: 'Gruppe {title} neu anordnen',
     ungroupedBookmarks: 'Lesezeichen',

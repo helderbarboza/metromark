@@ -87,7 +87,6 @@
       id='folder-name'
       data-initial-focus
       bind:value={name}
-      required
       maxlength={2048}
       placeholder={$LL.dialogs.folderNamePlaceholder()}
       autocomplete='off'

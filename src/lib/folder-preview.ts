@@ -1,4 +1,5 @@
 import type { Appearance, BookmarkNode, GroupMarks, Layout, PreviewCell, TileSize } from '$lib/types'
+import { getT } from '$lib/locale'
 import { isBookmark, isFolder } from '$lib/tree'
 import { website } from '$lib/tree-utils'
 
@@ -46,7 +47,7 @@ export function orderByLayout(nodes: BookmarkNode[], layout: Layout): BookmarkNo
 
 export function toPreviewCell(node: BookmarkNode, appearance: Record<string, Appearance>): PreviewCell {
   if (isFolder(node))
-    return { id: node.id, kind: 'folder', title: node.title || 'Untitled folder' }
+    return { id: node.id, kind: 'folder', title: node.title || getT().app.untitledFolder() }
   const site = website(node.url ?? '')
   const own = appearance[node.id]
   return {

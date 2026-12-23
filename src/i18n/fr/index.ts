@@ -19,7 +19,7 @@ const fr: Translation = {
     sampleRestored: 'Favoris d’exemple restaurés.',
     bookmarkBoard: 'Tableau de tuiles de favoris',
     tilesIn: 'Tuiles dans {path}',
-    unnamedGroup: 'Groupe sans nom',
+    untitledFolder: 'Dossier sans titre',
     renameGroup: 'Renommer le groupe {title}',
     reorderGroup: 'Réorganiser le groupe {title}',
     ungroupedBookmarks: 'Favoris',

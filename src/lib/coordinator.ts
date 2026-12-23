@@ -406,12 +406,15 @@ export class BookmarkCoordinator {
     return node
   }
 
-  private title(value: string): string {
-    if (typeof value !== 'string' || !value.trim())
+  private title(value: string, { allowEmpty = false } = {}): string {
+    if (typeof value !== 'string')
+      throw new TypeError(getT().errors.giveName())
+    const title = value.trim()
+    if (!title && !allowEmpty)
       throw new Error(getT().errors.giveName())
     if (value.length > 2048)
       throw new Error(getT().errors.nameTooLong())
-    return value.trim()
+    return title
   }
 
   private checkMove(node: BookmarkNode, parentId: string) {
@@ -774,7 +777,7 @@ export class BookmarkCoordinator {
         const appearance = checkedAppearance(command)
         const created = await this.bookmarks.create({
           parentId: command.parentId,
-          title: this.title(command.title),
+          title: this.title(command.title, { allowEmpty: true }),
         })
         if (Object.keys(appearance).length > 0) {
           this.data.appearance[created.id] = {
@@ -793,7 +796,9 @@ export class BookmarkCoordinator {
       case 'node.update': {
         const node = this.editable(command.id)
         const after = {
-          title: this.title(command.title),
+          title: this.title(command.title, {
+            allowEmpty: isFolder(node),
+          }),
           url: node.url,
         }
         if (command.url !== undefined) {

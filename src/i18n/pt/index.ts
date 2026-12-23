@@ -19,7 +19,7 @@ const pt: Translation = {
     sampleRestored: 'Favoritos de exemplo restaurados.',
     bookmarkBoard: 'Quadro de blocos de favoritos',
     tilesIn: 'Blocos em {path}',
-    unnamedGroup: 'Grupo sem nome',
+    untitledFolder: 'Pasta sem título',
     renameGroup: 'Renomear grupo {title}',
     reorderGroup: 'Reordenar grupo {title}',
     ungroupedBookmarks: 'Favoritos',

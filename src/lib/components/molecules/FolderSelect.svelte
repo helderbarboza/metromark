@@ -41,7 +41,7 @@
     '
   >
     {#each folders as folder (folder.id)}
-      <option value={folder.id}>{folder.path.join(' / ') || $LL.app.unnamedGroup()}</option>
+      <option value={folder.id}>{folder.path.join(' / ') || $LL.app.untitledFolder()}</option>
     {/each}
   </select>
   {#if hint}

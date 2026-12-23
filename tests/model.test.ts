@@ -1,6 +1,7 @@
 import type { Snapshot } from '$lib/types'
 import { normalizeTree } from '$lib/adapters/memory'
 import { demoData, demoTree } from '$lib/demo'
+import { plainChildFolders } from '$lib/group-sequence'
 import { buildExtensionFaviconUrl, clampFaviconSize, isFaviconEligible } from '$lib/icon-sources'
 import { DOCK_ROWS, effectiveTileSize, overlaps, reconcileLayout, ROWS, usedCols, validateLayout } from '$lib/layout'
 import { canAddTo, canModify, flatten, indexTree, isBookmark, projectGroups } from '$lib/tree'
@@ -33,6 +34,16 @@ describe('bookmark tree projection', () => {
     ])
     expect(groups.find(group => group.id === 'tools')?.path).toEqual(['Bookmarks bar', 'Learning', 'Tools'])
     expect(groups.find(group => group.id === 'bar')?.layout).toHaveLength(8)
+  })
+  it('uses one label for an untitled folder everywhere', () => {
+    const state = fixture()
+    indexTree(state.tree).get('work')!.title = ''
+    const groups = projectGroups(state)
+    const work = groups.find(group => group.id === 'work')!
+    const bar = groups.find(group => group.id === 'bar')!
+    expect(work.path.at(-1)).toBe('Untitled folder')
+    expect(bar.tiles.work?.title).toBe('Untitled folder')
+    expect(plainChildFolders(bar)).toContainEqual({ id: 'work', title: 'Untitled folder' })
   })
   it('retains empty folders', () => {
     expect(projectGroups(fixture()).find(group => group.id === 'mobile')?.layout).toEqual([])

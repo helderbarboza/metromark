@@ -291,6 +291,29 @@ describe('folder creation', () => {
     const created = flatten(result.snapshot.tree).find(node => node.title === 'Example folder')!
     expect(result.snapshot.appearance[created.id]).toBeUndefined()
   })
+  it('creates a folder with an empty name', async () => {
+    const { coordinator, bookmarks } = fixture()
+    const create = vi.spyOn(bookmarks, 'create')
+    await coordinator.execute({
+      type: 'folder.create',
+      parentId: 'bar',
+      title: '   ',
+    })
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ parentId: 'bar', title: '' }))
+  })
+  it('renames a folder to an empty name', async () => {
+    const { coordinator } = fixture()
+    const result = await coordinator.execute({ type: 'node.update', id: 'work', title: '' })
+    expect(indexTree(result.snapshot.tree).get('work')?.title).toBe('')
+  })
+  it('still requires a bookmark name', async () => {
+    const { coordinator } = fixture()
+    await expect(coordinator.execute({
+      type: 'node.update',
+      id: 'steam',
+      title: '   ',
+    })).rejects.toThrow('Give this bookmark or folder a name')
+  })
   it('rejects an invalid color before creating the folder', async () => {
     const { coordinator, bookmarks } = fixture()
     const create = vi.spyOn(bookmarks, 'create')

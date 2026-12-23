@@ -105,12 +105,14 @@
       menuOpen = false
     },
   })
+  const activeLocale = $derived($locale)
   let groupsCache: {
     tree: Snapshot['tree']
     appearance: Snapshot['appearance']
     layouts: Snapshot['layouts']
     marks: Snapshot['groups']
     gridView: Snapshot['settings']['gridView']
+    locale: string
     groups: GroupView[]
   } | undefined
   const groups = $derived.by(() => {
@@ -124,6 +126,7 @@
       && groupsCache.layouts === snapshot.layouts
       && groupsCache.marks === snapshot.groups
       && groupsCache.gridView === gridView
+      && groupsCache.locale === activeLocale
     ) {
       return groupsCache.groups
     }
@@ -134,6 +137,7 @@
       layouts: snapshot.layouts,
       marks: snapshot.groups,
       gridView,
+      locale: activeLocale,
       groups: projected,
     }
     return projected
@@ -199,7 +203,7 @@
     for (const crumb of breadcrumbs) {
       segments.push({
         id: crumb.id,
-        title: crumb.title || $LL.app.unnamedGroup(),
+        title: crumb.title || $LL.app.untitledFolder(),
         navigable: currentFolderId !== crumb.id && marks[crumb.id] !== true,
         options: plainChildFolders(groups.find(group => group.id === crumb.id)),
       })
@@ -810,7 +814,7 @@
     }
     if (menuTarget?.target === 'group') {
       return {
-        title: contextGroup?.title || $LL.app.unnamedGroup(),
+        title: contextGroup?.title || $LL.app.untitledFolder(),
         subtitle: contextGroup?.path.join(' / '),
       }
     }
@@ -898,7 +902,7 @@
               />
             {/if}
 
-            <header class='shrink-0 px-40 pt-8 max-lg:px-9 max-md:px-6 max-md:pt-6'>
+            <header class='group/header shrink-0 px-40 pt-8 max-lg:px-9 max-md:px-6 max-md:pt-6'>
               <div class='flex min-h-8 items-center pb-2'>
                 {#if snapshot}
                   <div class='min-w-0 flex-1'>
@@ -1004,7 +1008,7 @@
         aria-label={menuTarget?.target === 'tile'
           ? $LL.app.actionsFor({ title: contextTile?.title ?? $LL.app.tile() })
           : menuTarget?.target === 'group'
-          ? $LL.app.actionsFor({ title: contextGroup?.title || $LL.app.unnamedGroup() })
+          ? $LL.app.actionsFor({ title: contextGroup?.title || $LL.app.untitledFolder() })
           : $LL.app.boardActions()}
         onOpenAutoFocus={event => focusFirstMenuItem(event, menuContentEl)}
         onCloseAutoFocus={handleMenuCloseAutoFocus}

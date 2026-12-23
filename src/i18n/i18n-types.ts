@@ -90,9 +90,9 @@ type RootTranslation = {
 		 */
 		tilesIn: RequiredParams<'path'>
 		/**
-		 * U​n​n​a​m​e​d​ ​g​r​o​u​p
+		 * U​n​t​i​t​l​e​d​ ​f​o​l​d​e​r
 		 */
-		unnamedGroup: string
+		untitledFolder: string
 		/**
 		 * R​e​n​a​m​e​ ​g​r​o​u​p​ ​{​t​i​t​l​e​}
 		 * @param {unknown} title
@@ -1759,9 +1759,9 @@ export type TranslationFunctions = {
 		 */
 		tilesIn: (arg: { path: unknown }) => LocalizedString
 		/**
-		 * Unnamed group
+		 * Untitled folder
 		 */
-		unnamedGroup: () => LocalizedString
+		untitledFolder: () => LocalizedString
 		/**
 		 * Rename group {title}
 		 */

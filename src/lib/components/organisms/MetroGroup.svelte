@@ -450,7 +450,7 @@
           <input
             bind:this={titleEl}
             bind:value={draft}
-            aria-label={$LL.app.renameGroup({ title: group.title || $LL.app.unnamedGroup() })}
+            aria-label={$LL.app.renameGroup({ title: group.title || $LL.app.untitledFolder() })}
             spellcheck='false'
             class='bg-background text-foreground'
             onblur={commitTitle}
@@ -474,7 +474,7 @@
             '
             aria-hidden='true'
           >
-            {$LL.app.unnamedGroup()}
+            {$LL.app.untitledFolder()}
           </span>
         {/if}
       </div>
@@ -489,7 +489,7 @@
             focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/50
             pointer-coarse:opacity-100
           '
-          aria-label={$LL.app.reorderGroup({ title: group.title || $LL.app.unnamedGroup() })}
+          aria-label={$LL.app.reorderGroup({ title: group.title || $LL.app.untitledFolder() })}
           onpointerdown={startReorder}
           onpointermove={moveReorder}
           onpointerup={endReorder}
@@ -534,7 +534,7 @@
       style:top='{ghost.top}px'
       aria-hidden='true'
     >
-      {group.title || $LL.app.unnamedGroup()}
+      {group.title || $LL.app.untitledFolder()}
     </div>
   {/if}
   <div
