@@ -393,31 +393,33 @@
           onCheckedChange={originalFavicons => setting({ originalFavicons })}
         />
       </SettingsCard>
-      <SettingsCard
-        icon='arrowReset'
-        title={$LL.settings.resetLayouts()}
-        helpText={layoutsHelp}
-        helpTextLive={confirmReset}
-        controlId='reset-layouts'
-      >
-        {#if confirmReset}
-          <Button id='reset-layouts-cancel' onclick={cancelConfirmation}>
-            {$LL.dialogs.cancel()}
-          </Button>
-          <Button
-            variant='default'
-            disabled={command.busy}
-            aria-describedby='reset-layouts-help'
-            onclick={() => send({ type: 'layout.reset' })}
-          >
-            {$LL.settings.resetLayouts()}
-          </Button>
-        {:else}
-          <Button id='reset-layouts' onclick={() => (confirmReset = true)}>
-            {$LL.settings.resetLayouts()}
-          </Button>
-        {/if}
-      </SettingsCard>
+      <div class='mt-3 border-t border-(--border) pt-3'>
+        <SettingsCard
+          icon='arrowReset'
+          title={$LL.settings.resetLayouts()}
+          helpText={layoutsHelp}
+          helpTextLive={confirmReset}
+          controlId='reset-layouts'
+        >
+          {#if confirmReset}
+            <Button id='reset-layouts-cancel' onclick={cancelConfirmation}>
+              {$LL.dialogs.cancel()}
+            </Button>
+            <Button
+              variant='default'
+              disabled={command.busy}
+              aria-describedby='reset-layouts-help'
+              onclick={() => send({ type: 'layout.reset' })}
+            >
+              {$LL.settings.resetLayouts()}
+            </Button>
+          {:else}
+            <Button id='reset-layouts' onclick={() => (confirmReset = true)}>
+              {$LL.settings.resetLayouts()}
+            </Button>
+          {/if}
+        </SettingsCard>
+      </div>
     </Tabs.Content>
     <Tabs.Content value='background'>
       <BackgroundSettings />
@@ -430,35 +432,37 @@
           background: patchBackground(settings.background, patch),
         })}
       />
-      <SettingsCard
-        icon='buildingFactory'
-        title={$LL.settings.factoryReset()}
-        helpText={factoryHelp}
-        helpTextLive={confirmFactory}
-        controlId='factory-reset'
-      >
-        {#if confirmFactory}
-          <Button id='factory-reset-cancel' disabled={command.busy} onclick={cancelConfirmation}>
-            {$LL.dialogs.cancel()}
-          </Button>
-          <Button
-            variant='destructive'
-            disabled={command.busy}
-            aria-describedby='factory-reset-help'
-            onclick={() => send({ type: 'factory.reset' })}
-          >
-            {$LL.settings.factoryReset()}
-          </Button>
-        {:else}
-          <Button
-            id='factory-reset'
-            disabled={command.busy}
-            onclick={() => (confirmFactory = true)}
-          >
-            {$LL.settings.factoryReset()}
-          </Button>
-        {/if}
-      </SettingsCard>
+      <div class='mt-3 border-t border-(--border) pt-3'>
+        <SettingsCard
+          icon='buildingFactory'
+          title={$LL.settings.factoryReset()}
+          helpText={factoryHelp}
+          helpTextLive={confirmFactory}
+          controlId='factory-reset'
+        >
+          {#if confirmFactory}
+            <Button id='factory-reset-cancel' disabled={command.busy} onclick={cancelConfirmation}>
+              {$LL.dialogs.cancel()}
+            </Button>
+            <Button
+              variant='destructive'
+              disabled={command.busy}
+              aria-describedby='factory-reset-help'
+              onclick={() => send({ type: 'factory.reset' })}
+            >
+              {$LL.settings.factoryReset()}
+            </Button>
+          {:else}
+            <Button
+              id='factory-reset'
+              disabled={command.busy}
+              onclick={() => (confirmFactory = true)}
+            >
+              {$LL.settings.factoryReset()}
+            </Button>
+          {/if}
+        </SettingsCard>
+      </div>
     </Tabs.Content>
   </div>
 </Tabs.Root>
