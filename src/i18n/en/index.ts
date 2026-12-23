@@ -182,7 +182,6 @@ const en = {
     noFoldersDetail: 'Create a writable browser bookmark folder to get started.',
   },
   settings: {
-    makeYourselfAtHome: 'MAKE YOURSELF AT HOME',
     settings: 'Settings',
     closeSettings: 'Close settings',
     tabGeneral: 'General',

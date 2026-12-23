@@ -182,7 +182,6 @@ const es: Translation = {
     noFoldersDetail: 'Crea una carpeta de marcadores con permisos de escritura en el navegador para empezar.',
   },
   settings: {
-    makeYourselfAtHome: 'SIÉNTETE COMO EN CASA',
     settings: 'Configuración',
     closeSettings: 'Cerrar configuración',
     tabGeneral: 'General',

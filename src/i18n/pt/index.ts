@@ -182,7 +182,6 @@ const pt: Translation = {
     noFoldersDetail: 'Crie uma pasta de favoritos gravável no navegador para começar.',
   },
   settings: {
-    makeYourselfAtHome: 'SINTA-SE EM CASA',
     settings: 'Configurações',
     closeSettings: 'Fechar configurações',
     tabGeneral: 'Geral',

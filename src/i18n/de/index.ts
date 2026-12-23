@@ -182,7 +182,6 @@ const de: Translation = {
     noFoldersDetail: 'Erstelle einen beschreibbaren Lesezeichen-Ordner im Browser, um loszulegen.',
   },
   settings: {
-    makeYourselfAtHome: 'MACH ES DIR GEMÜTLICH',
     settings: 'Einstellungen',
     closeSettings: 'Einstellungen schließen',
     tabGeneral: 'Allgemein',

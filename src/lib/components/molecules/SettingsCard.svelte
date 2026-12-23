@@ -53,7 +53,7 @@
       {#if helpText}
         <Field.Description
           id={`${controlId}-help`}
-          class='mt-0.5 text-xs/4 text-(--muted-foreground) last:mt-0.5'
+          class='mt-0.5 text-[13px]/4 text-(--muted-foreground) last:mt-0.5'
         >
           {helpText}
         </Field.Description>

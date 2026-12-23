@@ -692,10 +692,6 @@ type RootTranslation = {
 	}
 	settings: {
 		/**
-		 * M​A​K​E​ ​Y​O​U​R​S​E​L​F​ ​A​T​ ​H​O​M​E
-		 */
-		makeYourselfAtHome: string
-		/**
 		 * S​e​t​t​i​n​g​s
 		 */
 		settings: string
@@ -2338,10 +2334,6 @@ export type TranslationFunctions = {
 		noFoldersDetail: () => LocalizedString
 	}
 	settings: {
-		/**
-		 * MAKE YOURSELF AT HOME
-		 */
-		makeYourselfAtHome: () => LocalizedString
 		/**
 		 * Settings
 		 */

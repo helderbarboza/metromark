@@ -148,9 +148,9 @@
     '
   >
     {#each tabs as { value, label, icon } (value)}
-      <Tabs.Trigger {value} id={`settings-tab-${value}`} class='grow-0 text-xs after:-left-1'>
+      <Tabs.Trigger {value} id={`settings-tab-${value}`} class='grow-0 text-[13px] after:-left-1'>
         <Icon name={icon} />
-        {label}
+        <span class='max-sm:sr-only'>{label}</span>
       </Tabs.Trigger>
     {/each}
   </Tabs.List>
@@ -424,8 +424,8 @@
 
 {#if isPreview}
   <div class='shrink-0 rounded-sm border-t-border bg-background p-4'>
-    <span class='text-[0.5rem] tracking-widest text-(--muted-foreground)'>{$LL.settings.demoWorkspace()}</span>
-    <p class='mt-2.25 mb-3.25 text-[10px] leading-relaxed text-(--muted-foreground)'>
+    <span class='text-xs tracking-widest text-(--muted-foreground)'>{$LL.settings.demoWorkspace()}</span>
+    <p class='mt-2.25 mb-3.25 text-xs/relaxed text-(--muted-foreground)'>
       {$LL.settings.demoWorkspaceText()}
     </p>
     {#if confirmPreview}
@@ -434,7 +434,7 @@
       </Button>
     {:else}
       <button
-        class='bg-transparent p-0 text-[10px] text-(--primary)'
+        class='bg-transparent p-0 text-xs text-(--primary)'
         onclick={() => (confirmPreview = true)}
       >
         {$LL.settings.restoreSample()}

@@ -107,7 +107,7 @@
       aria-label={$LL.settings.animatedBackgroundPerformance()}
     >
       <div class='rounded-sm border border-(--border) p-2'>
-        <div class='text-[9px] text-(--muted-foreground)'>{$LL.settings.metricFps()}</div>
+        <div class='text-xs text-(--muted-foreground)'>{$LL.settings.metricFps()}</div>
         <div
           class='font-mono tabular-nums {metrics.level === 'frozen'
             ? 'text-(--destructive)'
@@ -123,7 +123,7 @@
         </div>
       </div>
       <div class='rounded-sm border border-(--border) p-2'>
-        <div class='text-[9px] text-(--muted-foreground)'>{$LL.settings.metricFrame()}</div>
+        <div class='text-xs text-(--muted-foreground)'>{$LL.settings.metricFrame()}</div>
         <div
           class='font-mono tabular-nums {levelFrame(metrics.frameMs, metrics.nominalMs) === 'danger'
             ? 'text-(--destructive)'
@@ -135,7 +135,7 @@
         </div>
       </div>
       <div class='rounded-sm border border-(--border) p-2'>
-        <div class='text-[9px] text-(--muted-foreground)'>{$LL.settings.metricWorst()}</div>
+        <div class='text-xs text-(--muted-foreground)'>{$LL.settings.metricWorst()}</div>
         <div
           class='font-mono tabular-nums {levelWorst(metrics.worstMs, metrics.nominalMs) === 'danger'
             ? 'text-(--destructive)'
@@ -147,7 +147,7 @@
         </div>
       </div>
       <div class='rounded-sm border border-(--border) p-2'>
-        <div class='text-[9px] text-(--muted-foreground)'>{$LL.settings.metricPriority()}</div>
+        <div class='text-xs text-(--muted-foreground)'>{$LL.settings.metricPriority()}</div>
         <div
           class='font-mono tabular-nums {metrics.level === 'frozen'
             ? 'text-(--destructive)'
@@ -162,7 +162,7 @@
       </div>
     </div>
   {:else}
-    <p class='p-4 text-[10px] leading-relaxed text-(--muted-foreground)'>
+    <p class='p-4 text-xs/relaxed text-(--muted-foreground)'>
       {$LL.settings.noAnimatedBackground()}
     </p>
   {/if}

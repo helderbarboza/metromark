@@ -265,11 +265,7 @@
   </ToggleGroup.Root>
 
   {#if sourceTab === 'upload'}
-    <p
-      class='
-        mt-4 mb-2 text-[0.5rem] font-semibold tracking-widest text-(--muted-foreground)
-      '
-    >
+    <p class='mt-4 mb-2 text-xs font-semibold tracking-widest text-(--muted-foreground)'>
       {$LL.settings.imageFile()}
     </p>
     <button
@@ -317,9 +313,7 @@
     <Field.Field class='mt-4 gap-2'>
       <Field.Label
         for='image-url'
-        class='
-          block text-[0.5rem] font-semibold tracking-widest text-(--muted-foreground)
-        '
+        class='block text-xs font-semibold tracking-widest text-(--muted-foreground)'
       >
         {$LL.settings.imageUrl()}
       </Field.Label>

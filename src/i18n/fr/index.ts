@@ -182,7 +182,6 @@ const fr: Translation = {
     noFoldersDetail: 'Crée un dossier de favoris du navigateur accessible en écriture pour commencer.',
   },
   settings: {
-    makeYourselfAtHome: 'FAIS COMME CHEZ TOI',
     settings: 'Paramètres',
     closeSettings: 'Fermer les paramètres',
     tabGeneral: 'Général',

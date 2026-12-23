@@ -53,7 +53,7 @@
   <Field.Field class='mt-1 gap-2'>
     <Field.Label
       for='youtube-url'
-      class='block text-[0.5rem] font-semibold tracking-widest text-(--muted-foreground)'
+      class='block text-xs font-semibold tracking-widest text-(--muted-foreground)'
     >
       {$LL.settings.youtubeUrl()}
     </Field.Label>

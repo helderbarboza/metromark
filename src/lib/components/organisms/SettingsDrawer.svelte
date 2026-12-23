@@ -38,14 +38,9 @@
         pt-7.25 pb-5
       '
     >
-      <div>
-        <div class='mb-2 text-[0.5rem] tracking-[0.5em] text-(--muted-foreground)'>
-          {$LL.settings.makeYourselfAtHome()}
-        </div>
-        <h2 class='m-0 text-2xl font-normal tracking-tighter'>
-          {$LL.settings.settings()}
-        </h2>
-      </div>
+      <h2 class='m-0 text-2xl font-normal tracking-tighter'>
+        {$LL.settings.settings()}
+      </h2>
       <Button
         class='-mr-1.75'
         size='icon'

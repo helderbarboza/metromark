@@ -45,12 +45,12 @@
         : $LL.settings.runBenchmark()}
     </Button>
   </div>
-  <p class='mt-1.5 px-4 text-[10px] leading-relaxed text-(--muted-foreground)'>
+  <p class='mt-1.5 px-4 text-xs/relaxed text-(--muted-foreground)'>
     {$LL.settings.benchmarkDescription()}
   </p>
   <div
     class='
-      mx-4 mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 pb-2 text-[10px]
+      mx-4 mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 pb-2 text-xs
       text-(--muted-foreground)
     '
   >
@@ -61,7 +61,7 @@
       </span>
     {/each}
   </div>
-  <div aria-live='polite' class='px-4 pb-3 text-[10px] text-(--muted-foreground)'>
+  <div aria-live='polite' class='px-4 pb-3 text-xs text-(--muted-foreground)'>
     {#if shaderBenchmark.running && currentBenchmarkName !== null}
       {$LL.settings.benchmarkTesting({
         current: shaderBenchmark.done + 1,
