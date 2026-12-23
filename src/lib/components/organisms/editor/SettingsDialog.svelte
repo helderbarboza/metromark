@@ -276,12 +276,7 @@
           aria-describedby='app-mode-help'
         >
           {#each modes as mode (mode)}
-            <ToggleGroup.Item
-              value={mode}
-              class={mode === 'system'
-                ? 'grow'
-                : 'grow capitalize'}
-            >
+            <ToggleGroup.Item value={mode} class='grow capitalize'>
               {mode === 'system'
                 ? $LL.settings.systemMode({ mode: systemsCaption })
                 : $LL.settings[mode]()}
