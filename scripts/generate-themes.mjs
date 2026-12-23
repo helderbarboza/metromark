@@ -55,6 +55,10 @@ function mixHex(fg, bg, t) {
   return `#${channels.map(v => v.toString(16).padStart(2, '0')).join('')}`
 }
 
+function foreground(theme) {
+  return theme.foregroundOverride ?? theme.base05
+}
+
 function mutedForeground(theme) {
   if (contrastRatio(theme.base05, theme.base00) < 4.5)
     throw new Error(`Theme ${theme.name}: foreground does not reach 4.5:1 against its background`)
@@ -79,7 +83,7 @@ function themeBlock(theme) {
     `  --card: ${theme.base01};`,
     `  --accent: ${theme.base02};`,
     `  --border: ${theme.base02};`,
-    `  --foreground: ${theme.base05};`,
+    `  --foreground: ${foreground(theme)};`,
     `  --muted-foreground: ${mutedForeground(theme)};`,
     `  --primary: ${theme.base0D};`,
     `  --primary-foreground: ${theme.base00};`,

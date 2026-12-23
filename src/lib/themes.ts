@@ -25,6 +25,7 @@ export interface Theme {
   base0D: string
   base0E: string
   base0F: string
+  foregroundOverride?: string
 }
 
 export const THEMES = [
@@ -116,6 +117,7 @@ export const THEMES = [
     name: 'solarized-light',
     mode: 'light',
     label: 'Solarized Light',
+    foregroundOverride: '#073642',
     base00: '#fdf6e3',
     base01: '#eee8d5',
     base02: '#93a1a1',
