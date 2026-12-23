@@ -1,3 +1,7 @@
+<script module lang='ts'>
+  let lastTab = 'general'
+</script>
+
 <script lang='ts'>
   import type { IconName } from '$lib/icons'
   import type { GridView } from '$lib/layout'
@@ -60,7 +64,11 @@
     await save({ type: 'settings.update', patch })
   }
 
-  let activeTab = $state('general')
+  let activeTab = $state(lastTab)
+
+  $effect(() => {
+    lastTab = activeTab
+  })
 
   async function focusTab(tab: string) {
     activeTab = tab
