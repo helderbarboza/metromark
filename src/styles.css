@@ -105,7 +105,7 @@
   --accent: #d2d4d8;
   --border: #d2d4d8;
   --foreground: #5c6166;
-  --muted-foreground: #6f7378;
+  --muted-foreground: #696d72;
   --primary: #399ee6;
   --primary-foreground: #f8f9fa;
   --base00: #f8f9fa;
@@ -133,7 +133,7 @@
   --accent: #ccd0da;
   --border: #ccd0da;
   --foreground: #4c4f69;
-  --muted-foreground: #6a6d82;
+  --muted-foreground: #65687e;
   --primary: #1e66f5;
   --primary-foreground: #eff1f5;
   --base00: #eff1f5;
@@ -161,7 +161,7 @@
   --accent: #d1d9e0;
   --border: #d1d9e0;
   --foreground: #454c54;
-  --muted-foreground: #72777e;
+  --muted-foreground: #6d7379;
   --primary: #0969da;
   --primary-foreground: #ffffff;
   --base00: #ffffff;
@@ -189,7 +189,7 @@
   --accent: #e5e5e6;
   --border: #e5e5e6;
   --foreground: #383a42;
-  --muted-foreground: #727379;
+  --muted-foreground: #6c6d74;
   --primary: #4078f2;
   --primary-foreground: #fafafa;
   --base00: #fafafa;
@@ -217,7 +217,7 @@
   --accent: #93a1a1;
   --border: #93a1a1;
   --foreground: #073642;
-  --muted-foreground: #60757a;
+  --muted-foreground: #506e70;
   --primary: #268bd2;
   --primary-foreground: #fdf6e3;
   --base00: #fdf6e3;
@@ -245,7 +245,7 @@
   --accent: #dfe0e5;
   --border: #dfe0e5;
   --foreground: #343b59;
-  --muted-foreground: #575c75;
+  --muted-foreground: #505670;
   --primary: #34548a;
   --primary-foreground: #d5d6db;
   --base00: #d5d6db;
@@ -273,7 +273,7 @@
   --accent: #202229;
   --border: #202229;
   --foreground: #e6e1cf;
-  --muted-foreground: #7c7a74;
+  --muted-foreground: #80807b;
   --primary: #59c2ff;
   --primary-foreground: #0b0e14;
   --base00: #0b0e14;
@@ -301,7 +301,7 @@
   --accent: #323844;
   --border: #323844;
   --foreground: #cccac2;
-  --muted-foreground: #8a8b8a;
+  --muted-foreground: #8f908f;
   --primary: #73d0ff;
   --primary-foreground: #1f2430;
   --base00: #1f2430;
@@ -329,7 +329,7 @@
   --accent: #181818;
   --border: #181818;
   --foreground: #cccccc;
-  --muted-foreground: #757575;
+  --muted-foreground: #7b7b7b;
   --primary: #888888;
   --primary-foreground: #000000;
   --base00: #000000;
@@ -469,7 +469,7 @@
   --accent: #2f3742;
   --border: #2f3742;
   --foreground: #d1d7e0;
-  --muted-foreground: #777c83;
+  --muted-foreground: #7d838b;
   --primary: #58a6ff;
   --primary-foreground: #0d1117;
   --base00: #0d1117;
@@ -497,7 +497,7 @@
   --accent: #5a496e;
   --border: #5a496e;
   --foreground: #bdb6c5;
-  --muted-foreground: #837691;
+  --muted-foreground: #9b91a8;
   --primary: #bd0152;
   --primary-foreground: #190134;
   --base00: #190134;
@@ -525,7 +525,7 @@
   --accent: #314549;
   --border: #314549;
   --foreground: #eeffff;
-  --muted-foreground: #8b9a9c;
+  --muted-foreground: #96a6a9;
   --primary: #82aaff;
   --primary-foreground: #263238;
   --base00: #263238;
@@ -553,7 +553,7 @@
   --accent: #3e4451;
   --border: #3e4451;
   --foreground: #abb2bf;
-  --muted-foreground: #8c939e;
+  --muted-foreground: #9ea4b1;
   --primary: #61afef;
   --primary-foreground: #282c34;
   --base00: #282c34;
@@ -581,7 +581,7 @@
   --accent: #586e75;
   --border: #586e75;
   --foreground: #93a1a1;
-  --muted-foreground: #7e9192;
+  --muted-foreground: #8c9b9c;
   --primary: #268bd2;
   --primary-foreground: #002b36;
   --base00: #002b36;
@@ -637,7 +637,7 @@
   --accent: #3c3f4c;
   --border: #3c3f4c;
   --foreground: #8b9cbe;
-  --muted-foreground: #74819e;
+  --muted-foreground: #7d8dab;
   --primary: #00eaff;
   --primary-foreground: #17191e;
   --base00: #17191e;
@@ -665,7 +665,7 @@
   --accent: #535353;
   --border: #535353;
   --foreground: #cccccc;
-  --muted-foreground: #7a7a7a;
+  --muted-foreground: #969696;
   --primary: #3b78ff;
   --primary-foreground: #0c0c0c;
   --base00: #0c0c0c;
@@ -693,7 +693,7 @@
   --accent: #4d4d4c;
   --border: #4d4d4c;
   --foreground: #d6d6d6;
-  --muted-foreground: #858686;
+  --muted-foreground: #909092;
   --primary: #4271ae;
   --primary-foreground: #1d1f21;
   --base00: #1d1f21;
@@ -721,7 +721,7 @@
   --accent: #65737e;
   --border: #65737e;
   --foreground: #dfe1e8;
-  --muted-foreground: #a1a6ad;
+  --muted-foreground: #cdd0d7;
   --primary: #81a2be;
   --primary-foreground: #343d46;
   --base00: #343d46;

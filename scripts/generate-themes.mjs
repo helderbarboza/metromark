@@ -55,26 +55,80 @@ function mixHex(fg, bg, t) {
   return `#${channels.map(v => v.toString(16).padStart(2, '0')).join('')}`
 }
 
+const MIN_CONTRAST = 4.5
+
 function foreground(theme) {
   return theme.foregroundOverride ?? theme.base05
 }
 
-function mutedForeground(theme) {
-  if (contrastRatio(theme.base05, theme.base00) < 4.5)
-    throw new Error(`Theme ${theme.name}: foreground does not reach 4.5:1 against its background`)
+function surfaces(theme) {
+  return [theme.base00, theme.base01]
+}
+
+function passesContrast(color, surfaceList) {
+  return surfaceList.every(surface => contrastRatio(color, surface) >= MIN_CONTRAST)
+}
+
+function assertContrast(color, surfaceList, role, themeName) {
+  if (!passesContrast(color, surfaceList)) {
+    const worst = Math.min(...surfaceList.map(surface => contrastRatio(color, surface)))
+    throw new Error(`Theme ${themeName}: ${role} reaches only ${worst.toFixed(2)}:1 against a surface, below ${MIN_CONTRAST}:1`)
+  }
+}
+
+function searchToward(base, target, surfaceList) {
   let lo = 0
   let hi = 1
   for (let i = 0; i < 40; i++) {
     const mid = (lo + hi) / 2
-    if (contrastRatio(mixHex(theme.base05, theme.base00, mid), theme.base00) >= 4.5)
+    if (passesContrast(mixHex(base, target, mid), surfaceList))
       lo = mid
     else
       hi = mid
   }
-  return mixHex(theme.base05, theme.base00, lo)
+  return {
+    color: mixHex(base, target, lo),
+    distance: lo,
+  }
+}
+
+function searchAway(base, extreme, surfaceList) {
+  if (!passesContrast(mixHex(base, extreme, 1), surfaceList))
+    return null
+  let lo = 0
+  let hi = 1
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2
+    if (passesContrast(mixHex(base, extreme, mid), surfaceList))
+      hi = mid
+    else
+      lo = mid
+  }
+  return {
+    color: mixHex(base, extreme, hi),
+    distance: hi,
+  }
+}
+
+function mutedForeground(base, surfaceList, themeName) {
+  const nearestSurface = surfaceList.reduce((a, b) => contrastRatio(base, a) <= contrastRatio(base, b)
+    ? a
+    : b)
+  if (passesContrast(base, surfaceList))
+    return searchToward(base, nearestSurface, surfaceList).color
+  const candidates = ['#000000', '#ffffff']
+    .map(extreme => searchAway(base, extreme, surfaceList))
+    .filter(candidate => candidate !== null)
+    .sort((a, b) => a.distance - b.distance)
+  if (candidates.length === 0)
+    throw new Error(`Theme ${themeName}: muted foreground cannot reach ${MIN_CONTRAST}:1 against every surface`)
+  return candidates[0].color
 }
 
 function themeBlock(theme) {
+  const surfaceList = surfaces(theme)
+  const text = foreground(theme)
+  assertContrast(text, surfaceList, 'foreground', theme.name)
   const selector = theme.mode === 'light'
     ? `:root[data-theme='${theme.name}'],\n.theme-preview[data-theme='${theme.name}'] {`
     : `.dark[data-theme='${theme.name}'],\n.theme-preview.dark[data-theme='${theme.name}'] {`
@@ -83,8 +137,8 @@ function themeBlock(theme) {
     `  --card: ${theme.base01};`,
     `  --accent: ${theme.base02};`,
     `  --border: ${theme.base02};`,
-    `  --foreground: ${foreground(theme)};`,
-    `  --muted-foreground: ${mutedForeground(theme)};`,
+    `  --foreground: ${text};`,
+    `  --muted-foreground: ${mutedForeground(text, surfaceList, theme.name)};`,
     `  --primary: ${theme.base0D};`,
     `  --primary-foreground: ${theme.base00};`,
     ...BASE_SLOTS.map(slot => `  --base${slot}: ${theme[`base${slot}`]};`),
