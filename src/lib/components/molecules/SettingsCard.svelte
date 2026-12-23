@@ -35,7 +35,10 @@
 <Field.Field
   orientation='horizontal'
   class={cn(
-    `flex min-h-16 items-center justify-between gap-4 rounded-sm bg-muted/25 px-4 py-3`,
+    `
+      flex min-h-16 min-w-0 flex-wrap items-center justify-between gap-4 rounded-sm
+      bg-muted/25 px-4 py-3
+    `,
     className,
   )}
   {...rest}
@@ -63,7 +66,7 @@
       {/if}
     </div>
   </div>
-  <div class='inline-flex shrink-0 items-center justify-end gap-2'>
+  <div class='inline-flex min-w-0 items-center justify-end gap-2'>
     {@render children()}
   </div>
 </Field.Field>

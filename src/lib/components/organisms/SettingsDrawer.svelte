@@ -43,6 +43,7 @@
   class={[
     `flex h-dvh w-(--settings-width) shrink-0 flex-col overflow-hidden
     border-l border-(--border) bg-(--card) text-(--foreground) shadow-(--shadow)
+    max-sm:w-full
     transition-[margin-right,opacity] duration-300
     will-change-[margin-right,opacity] motion-reduce:transition-none`,
     !open && '-mr-(--settings-width) opacity-0 pointer-events-none',

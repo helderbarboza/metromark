@@ -32,8 +32,8 @@
   orientation='horizontal'
   class={cn(
     `
-      flex min-h-14 items-center justify-between gap-4 border-border px-4 py-3
-      text-foreground
+      flex min-h-14 min-w-0 flex-wrap items-center justify-between gap-4 border-border
+      px-4 py-3 text-foreground
       not-first:border-t
     `,
     disabled && 'text-(--muted-foreground)',
@@ -74,7 +74,7 @@
       </Field.Description>
     {/if}
   </div>
-  <div class='flex shrink-0 items-center gap-2.5'>
+  <div class='flex min-w-0 items-center gap-2.5'>
     {@render children()}
   </div>
 </Field.Field>

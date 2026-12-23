@@ -184,13 +184,13 @@
 
 <svelte:window onkeydowncapture={handleKeydown} />
 
-<Tabs.Root bind:value={activeTab} orientation='vertical' class='relative ml-4 min-h-0 flex-1 gap-0 divide-x'>
+<Tabs.Root bind:value={activeTab} orientation='vertical' class='relative ml-4 min-h-0 flex-1 gap-0 divide-x max-sm:ml-0'>
 
   <Tabs.List
     variant='line'
     class='
       h-full! min-w-35 shrink-0 scrollbar-thin justify-start overflow-y-auto py-2 pr-2
-      max-sm:min-w-20
+      max-sm:min-w-11
     '
   >
     {#each tabs as { value, label, icon } (value)}
@@ -229,7 +229,7 @@
         >
           <Select.Trigger
             id='language'
-            class='w-full max-w-42'
+            class='max-w-full'
             aria-labelledby='language-title'
             aria-describedby='language-help'
           >
