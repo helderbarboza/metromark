@@ -91,7 +91,7 @@
   {/if}
   <span class='flex w-full items-center justify-between gap-1 px-0.5'>
     <span class='truncate text-xs'>
-      {shader?.name ?? $LL.settings.shaderNone()}
+      {shader?.name ?? $LL.settings.background.shader.status.none()}
     </span>
   </span>
 </Button>

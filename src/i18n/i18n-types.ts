@@ -694,542 +694,652 @@ type RootTranslation = {
 		/**
 		 * S​e​t​t​i​n​g​s
 		 */
-		settings: string
+		title: string
 		/**
 		 * C​l​o​s​e​ ​s​e​t​t​i​n​g​s
 		 */
-		closeSettings: string
-		/**
-		 * G​e​n​e​r​a​l
-		 */
-		tabGeneral: string
-		/**
-		 * A​p​p​e​a​r​a​n​c​e
-		 */
-		tabAppearance: string
-		/**
-		 * T​i​l​e​s
-		 */
-		tabTiles: string
-		/**
-		 * B​a​c​k​g​r​o​u​n​d
-		 */
-		tabBackground: string
-		/**
-		 * A​d​v​a​n​c​e​d
-		 */
-		tabAdvanced: string
-		/**
-		 * M​o​d​e
-		 */
-		mode: string
-		/**
-		 * L​i​g​h​t​,​ ​d​a​r​k​,​ ​o​r​ ​m​a​t​c​h​ ​t​h​e​ ​s​y​s​t​e​m
-		 */
-		modeHelp: string
-		/**
-		 * S​y​s​t​e​m​ ​(​{​m​o​d​e​}​)
-		 * @param {unknown} mode
-		 */
-		systemMode: RequiredParams<'mode'>
-		/**
-		 * L​i​g​h​t
-		 */
-		light: string
-		/**
-		 * D​a​r​k
-		 */
-		dark: string
-		/**
-		 * T​h​e​m​e​s
-		 */
-		themes: string
-		/**
-		 * P​i​c​k​ ​t​h​e​ ​c​o​l​o​r​s​ ​u​s​e​d​ ​i​n​ ​l​i​g​h​t​ ​a​n​d​ ​d​a​r​k​ ​m​o​d​e
-		 */
-		themesHelp: string
-		/**
-		 * l​i​g​h​t​ ​t​h​e​m​e
-		 */
-		lightTheme: string
-		/**
-		 * d​a​r​k​ ​t​h​e​m​e
-		 */
-		darkTheme: string
-		/**
-		 * L​a​n​g​u​a​g​e
-		 */
-		language: string
-		/**
-		 * C​h​o​o​s​e​ ​t​h​e​ ​l​a​n​g​u​a​g​e​ ​M​e​t​r​o​M​a​r​k​ ​u​s​e​s​ ​f​o​r​ ​i​t​s​ ​i​n​t​e​r​f​a​c​e
-		 */
-		languageHelp: string
-		/**
-		 * S​y​s​t​e​m​ ​(​{​l​a​n​g​u​a​g​e​}​)
-		 * @param {unknown} language
-		 */
-		systemLanguage: RequiredParams<'language'>
-		/**
-		 * G​r​i​d​ ​v​i​e​w
-		 */
-		gridView: string
-		/**
-		 * C​l​a​s​s​i​c​ ​s​p​r​e​a​d​s​ ​t​i​l​e​s​ ​a​c​r​o​s​s​ ​t​h​e​ ​b​o​a​r​d​;​ ​D​o​c​k​ ​p​a​c​k​s​ ​t​h​e​m​ ​a​l​o​n​g​ ​t​h​e​ ​b​o​t​t​o​m​ ​e​d​g​e
-		 */
-		gridViewHelp: string
-		/**
-		 * C​l​a​s​s​i​c
-		 */
-		classic: string
-		/**
-		 * D​o​c​k
-		 */
-		dock: string
-		/**
-		 * T​i​l​e​ ​d​e​n​s​i​t​y
-		 */
-		tileDensity: string
-		/**
-		 * C​o​m​f​o​r​t​a​b​l​e​ ​a​d​d​s​ ​s​p​a​c​e​;​ ​c​o​m​p​a​c​t​ ​f​i​t​s​ ​m​o​r​e​ ​t​i​l​e​s
-		 */
-		tileDensityHelp: string
-		/**
-		 * C​o​m​f​o​r​t​a​b​l​e
-		 */
-		comfortable: string
-		/**
-		 * C​o​m​p​a​c​t
-		 */
-		compact: string
-		/**
-		 * S​h​o​w​ ​w​e​b​s​i​t​e​ ​a​d​d​r​e​s​s​e​s
-		 */
-		showAddresses: string
-		/**
-		 * S​h​o​w​ ​t​h​e​ ​d​o​m​a​i​n​ ​u​n​d​e​r​ ​e​a​c​h​ ​t​i​l​e​ ​t​i​t​l​e
-		 */
-		showAddressesHelp: string
-		/**
-		 * O​r​i​g​i​n​a​l​ ​f​a​v​i​c​o​n​s
-		 */
-		originalFavicons: string
-		/**
-		 * S​h​o​w​ ​t​h​e​ ​f​u​l​l​-​c​o​l​o​r​ ​f​a​v​i​c​o​n​ ​i​n​s​t​e​a​d​ ​o​f​ ​a​ ​s​i​n​g​l​e​-​c​o​l​o​r​ ​M​e​t​r​o​ ​g​l​y​p​h
-		 */
-		originalFaviconsHelp: string
-		/**
-		 * R​e​s​e​t​ ​l​a​y​o​u​t​s
-		 */
-		resetLayouts: string
-		/**
-		 * R​e​s​e​t​ ​p​o​s​i​t​i​o​n​s​ ​t​o​ ​b​r​o​w​s​e​r​ ​b​o​o​k​m​a​r​k​ ​o​r​d​e​r​.​ ​Y​o​u​r​ ​c​o​l​o​r​s​,​ ​s​i​z​e​s​,​ ​a​n​d​ ​b​o​o​k​m​a​r​k​s​ ​s​t​a​y​ ​i​n​t​a​c​t​.
-		 */
-		layoutsHelp: string
-		/**
-		 * R​e​s​e​t​ ​l​a​y​o​u​t​s​ ​f​o​r​ ​e​v​e​r​y​ ​f​o​l​d​e​r​?
-		 */
-		confirmResetHelp: string
-		/**
-		 * F​a​c​t​o​r​y​ ​r​e​s​e​t
-		 */
-		factoryReset: string
-		/**
-		 * R​e​s​e​t​ ​t​i​l​e​ ​c​o​l​o​r​s​,​ ​s​i​z​e​s​,​ ​p​l​a​c​e​m​e​n​t​s​,​ ​a​n​d​ ​d​i​s​p​l​a​y​ ​o​p​t​i​o​n​s​.​ ​T​h​i​s​ ​a​l​s​o​ ​r​e​s​e​t​s​ ​y​o​u​r​ ​t​h​e​m​e​ ​a​n​d​ ​m​o​d​e​ ​a​n​d​ ​c​l​e​a​r​s​ ​U​n​d​o​ ​h​i​s​t​o​r​y​.​ ​Y​o​u​r​ ​b​o​o​k​m​a​r​k​s​ ​s​t​a​y​.​ ​T​h​i​s​ ​c​a​n​n​o​t​ ​b​e​ ​u​n​d​o​n​e​.
-		 */
-		factoryHelp: string
-		/**
-		 * F​a​c​t​o​r​y​ ​r​e​s​e​t​ ​M​e​t​r​o​M​a​r​k​?
-		 */
-		confirmFactoryHelp: string
-		/**
-		 * D​E​M​O​ ​W​O​R​K​S​P​A​C​E
-		 */
-		demoWorkspace: string
-		/**
-		 * T​h​i​s​ ​p​r​e​v​i​e​w​ ​u​s​e​s​ ​s​a​m​p​l​e​ ​b​o​o​k​m​a​r​k​s​,​ ​n​o​t​ ​y​o​u​r​ ​r​e​a​l​ ​b​r​o​w​s​e​r​ ​d​a​t​a​.
-		 */
-		demoWorkspaceText: string
-		/**
-		 * C​o​n​f​i​r​m​ ​d​e​m​o​ ​r​e​s​e​t
-		 */
-		confirmDemoReset: string
-		/**
-		 * R​e​s​t​o​r​e​ ​s​a​m​p​l​e​ ​b​o​o​k​m​a​r​k​s
-		 */
-		restoreSample: string
-		/**
-		 * B​a​c​k​g​r​o​u​n​d​ ​t​y​p​e
-		 */
-		backgroundType: string
-		/**
-		 * C​h​o​o​s​e​ ​w​h​a​t​ ​r​e​n​d​e​r​s​ ​b​e​h​i​n​d​ ​y​o​u​r​ ​t​i​l​e​s
-		 */
-		backgroundTypeHelp: string
-		/**
-		 * C​o​l​o​r
-		 */
-		color: string
-		/**
-		 * I​m​a​g​e
-		 */
-		image: string
-		/**
-		 * S​h​a​d​e​r
-		 */
-		shader: string
-		/**
-		 * Y​o​u​T​u​b​e
-		 */
-		youtube: string
-		/**
-		 * B​a​c​k​g​r​o​u​n​d​ ​c​o​l​o​r
-		 */
-		backgroundColor: string
-		/**
-		 * S​h​o​w​s​ ​b​e​h​i​n​d​ ​t​h​e​ ​b​a​c​k​g​r​o​u​n​d​ ​w​h​e​n​ ​i​t​ ​d​o​e​s​ ​n​o​t​ ​c​o​v​e​r​ ​t​h​e​ ​s​c​r​e​e​n​ ​o​r​ ​O​p​a​c​i​t​y​ ​i​s​ ​b​e​l​o​w​ ​1​0​0​%​.
-		 */
-		backgroundColorHelp: string
-		/**
-		 * A​u​t​o
-		 */
-		auto: string
-		/**
-		 * C​u​s​t​o​m
-		 */
-		custom: string
-		/**
-		 * C​u​s​t​o​m​ ​c​o​l​o​r
-		 */
-		customColor: string
-		/**
-		 * T​h​e​ ​c​o​l​o​r​ ​u​s​e​d​ ​a​s​ ​t​h​e​ ​b​a​c​k​g​r​o​u​n​d
-		 */
-		customColorHelp: string
-		/**
-		 * S​h​a​d​e​r​ ​o​p​t​i​o​n​s
-		 */
-		shaderOptions: string
-		/**
-		 * R​u​n​ ​b​e​n​c​h​m​a​r​k
-		 */
-		runBenchmark: string
-		/**
-		 * R​e​-​r​u​n​ ​b​e​n​c​h​m​a​r​k
-		 */
-		rerunBenchmark: string
-		/**
-		 * Y​o​u​r​ ​G​P​U​ ​r​e​-​r​e​n​d​e​r​s​ ​t​h​e​ ​b​a​c​k​g​r​o​u​n​d​ ​o​n​ ​e​v​e​r​y​ ​n​e​w​ ​t​a​b​,​ ​a​n​d​ ​s​h​a​d​e​r​ ​c​o​s​t​ ​d​i​f​f​e​r​s​ ​a​ ​l​o​t​ ​b​e​t​w​e​e​n​ ​s​h​a​d​e​r​s​.​ ​T​h​i​s​ ​t​e​s​t​ ​r​e​n​d​e​r​s​ ​e​a​c​h​ ​s​h​a​d​e​r​ ​o​f​f​s​c​r​e​e​n​ ​a​t​ ​a​ ​f​i​x​e​d​ ​s​i​z​e​ ​o​n​ ​t​h​i​s​ ​P​C​ ​a​n​d​ ​m​e​a​s​u​r​e​s​ ​t​h​e​ ​f​r​a​m​e​ ​t​i​m​e​,​ ​s​o​ ​y​o​u​ ​c​a​n​ ​p​i​c​k​ ​o​n​e​ ​t​h​a​t​ ​k​e​e​p​s​ ​y​o​u​r​ ​n​e​w​ ​t​a​b​ ​f​a​s​t​.​ ​R​e​s​u​l​t​s​ ​a​r​e​ ​k​e​p​t​ ​i​n​ ​m​e​m​o​r​y​ ​a​n​d​ ​d​i​s​a​p​p​e​a​r​ ​o​n​ ​r​e​l​o​a​d​.
-		 */
-		benchmarkDescription: string
-		/**
-		 * T​e​s​t​i​n​g​ ​{​c​u​r​r​e​n​t​}​ ​o​f​ ​{​t​o​t​a​l​}​:​ ​{​n​a​m​e​}​…
-		 * @param {unknown} current
-		 * @param {unknown} name
-		 * @param {unknown} total
-		 */
-		benchmarkTesting: RequiredParams<'current' | 'name' | 'total'>
-		/**
-		 * B​e​n​c​h​m​a​r​k​ ​c​a​n​c​e​l​l​e​d​.
-		 */
-		benchmarkCancelled: string
-		/**
-		 * P​e​r​f​o​r​m​a​n​c​e​ ​p​r​i​o​r​i​t​y
-		 */
-		performancePriority: string
-		/**
-		 * P​r​i​o​r​i​t​i​z​e​ ​f​r​a​m​e​ ​r​a​t​e​ ​o​r​ ​r​e​n​d​e​r​ ​r​e​s​o​l​u​t​i​o​n
-		 */
-		performancePriorityHelp: string
-		/**
-		 * F​r​a​m​e​ ​r​a​t​e
-		 */
-		frameRate: string
-		/**
-		 * R​e​s​o​l​u​t​i​o​n
-		 */
-		resolution: string
-		/**
-		 * S​h​a​d​e​r​ ​s​p​e​e​d
-		 */
-		shaderSpeed: string
-		/**
-		 * H​o​w​ ​f​a​s​t​ ​t​h​e​ ​s​h​a​d​e​r​ ​a​n​i​m​a​t​e​s
-		 */
-		shaderSpeedHelp: string
-		/**
-		 * M​a​x​i​m​u​m​ ​F​P​S
-		 */
-		maximumFps: string
-		/**
-		 * C​a​p​ ​f​r​a​m​e​s​ ​p​e​r​ ​s​e​c​o​n​d​.​ ​A​u​t​o​ ​r​e​m​o​v​e​s​ ​t​h​e​ ​c​a​p
-		 */
-		maximumFpsHelp: string
-		/**
-		 * O​p​a​c​i​t​y
-		 */
-		opacity: string
-		/**
-		 * H​o​w​ ​v​i​s​i​b​l​e​ ​t​h​e​ ​b​a​c​k​g​r​o​u​n​d​ ​i​s
-		 */
-		opacityHelp: string
-		/**
-		 * I​m​a​g​e​ ​s​o​u​r​c​e
-		 */
-		imageSource: string
-		/**
-		 * M​a​x​i​m​u​m​ ​r​e​n​d​e​r​ ​s​c​a​l​e
-		 */
-		maximumRenderScale: string
-		/**
-		 * R​e​n​d​e​r​ ​b​e​l​o​w​ ​d​i​s​p​l​a​y​ ​r​e​s​o​l​u​t​i​o​n​ ​t​o​ ​s​a​v​e​ ​G​P​U
-		 */
-		maximumRenderScaleHelp: string
-		/**
-		 * M​o​u​s​e​ ​i​n​t​e​r​a​c​t​i​o​n
-		 */
-		mouseInteraction: string
-		/**
-		 * L​e​t​ ​t​h​e​ ​s​h​a​d​e​r​ ​f​o​l​l​o​w​ ​y​o​u​r​ ​p​o​i​n​t​e​r
-		 */
-		mouseInteractionHelp: string
-		/**
-		 * P​a​u​s​e​ ​a​n​i​m​a​t​e​d​ ​b​a​c​k​g​r​o​u​n​d
-		 */
-		pauseAnimatedBackground: string
-		/**
-		 * F​r​e​e​z​e​ ​t​h​e​ ​b​a​c​k​g​r​o​u​n​d​ ​o​n​ ​t​h​e​ ​c​u​r​r​e​n​t​ ​f​r​a​m​e
-		 */
-		pauseAnimatedBackgroundHelp: string
-		/**
-		 * N​o​ ​a​n​i​m​a​t​e​d​ ​b​a​c​k​g​r​o​u​n​d​ ​i​s​ ​r​u​n​n​i​n​g​.
-		 */
-		noAnimatedBackground: string
-		/**
-		 * N​o​n​e
-		 */
-		shaderNone: string
-		/**
-		 * W​e​b​G​L​ ​i​s​ ​u​n​a​v​a​i​l​a​b​l​e​;​ ​t​h​e​ ​s​h​a​d​e​r​s​ ​c​a​n​n​o​t​ ​b​e​ ​b​e​n​c​h​m​a​r​k​e​d​ ​o​n​ ​t​h​i​s​ ​d​e​v​i​c​e​.
-		 */
-		benchmarkUnavailable: string
-		/**
-		 * A​n​i​m​a​t​e​d​ ​b​a​c​k​g​r​o​u​n​d​ ​p​e​r​f​o​r​m​a​n​c​e
-		 */
-		animatedBackgroundPerformance: string
-		/**
-		 * F​P​S
-		 */
-		metricFps: string
-		/**
-		 * F​r​a​m​e
-		 */
-		metricFrame: string
-		/**
-		 * W​o​r​s​t
-		 */
-		metricWorst: string
-		/**
-		 * P​r​i​o​r​i​t​y
-		 */
-		metricPriority: string
-		/**
-		 * U​p​l​o​a​d
-		 */
-		upload: string
-		/**
-		 * F​r​o​m​ ​U​R​L
-		 */
-		fromUrl: string
-		/**
-		 * I​M​A​G​E​ ​F​I​L​E
-		 */
-		imageFile: string
-		/**
-		 * R​e​a​d​i​n​g​…
-		 */
-		reading: string
-		/**
-		 * C​l​i​c​k​ ​t​o​ ​b​r​o​w​s​e​ ​o​r​ ​d​r​o​p​ ​a​n​ ​i​m​a​g​e
-		 */
-		clickToBrowse: string
-		/**
-		 * P​N​G​,​ ​J​P​G​,​ ​W​e​b​P​,​ ​G​I​F​ ​o​r​ ​S​V​G​ ​·​ ​m​a​x​ ​2​5​ ​M​B
-		 */
-		imageUploadHelp: string
-		/**
-		 * I​M​A​G​E​ ​U​R​L
-		 */
-		imageUrl: string
-		/**
-		 * U​p​l​o​a​d​e​d​ ​i​m​a​g​e​ ​i​n​ ​u​s​e
-		 */
-		uploadedImageInUse: string
-		/**
-		 * h​t​t​p​s​:​/​/​e​x​a​m​p​l​e​.​c​o​m​/​p​h​o​t​o​.​j​p​g
-		 */
-		imageUrlPlaceholder: string
-		/**
-		 * C​h​e​c​k​i​n​g​…
-		 */
-		checking: string
-		/**
-		 * A​p​p​l​y
-		 */
-		apply: string
-		/**
-		 * A​n​ ​a​d​d​r​e​s​s​ ​t​h​a​t​ ​p​o​i​n​t​s​ ​d​i​r​e​c​t​l​y​ ​a​t​ ​a​n​ ​i​m​a​g​e​ ​f​i​l​e
-		 */
-		imageAddressHelp: string
-		/**
-		 * F​i​t
-		 */
-		fit: string
-		/**
-		 * H​o​w​ ​t​h​e​ ​b​a​c​k​g​r​o​u​n​d​ ​f​i​l​l​s​ ​t​h​e​ ​p​a​g​e
-		 */
-		fitHelp: string
-		/**
-		 * C​o​v​e​r
-		 */
-		fitCover: string
-		/**
-		 * C​o​n​t​a​i​n
-		 */
-		fitContain: string
-		/**
-		 * F​i​l​l
-		 */
-		fitFill: string
-		/**
-		 * P​a​r​a​l​l​a​x
-		 */
-		parallax: string
-		/**
-		 * N​u​d​g​e​ ​t​h​e​ ​b​a​c​k​g​r​o​u​n​d​ ​a​s​ ​y​o​u​ ​s​c​r​o​l​l
-		 */
-		parallaxHelp: string
-		/**
-		 * D​i​s​a​b​l​e​d​ ​b​e​c​a​u​s​e​ ​r​e​d​u​c​e​d​ ​m​o​t​i​o​n​ ​i​s​ ​o​n
-		 */
-		parallaxDisabledHelp: string
-		/**
-		 * P​a​r​a​l​l​a​x​ ​z​o​o​m
-		 */
-		parallaxZoom: string
-		/**
-		 * M​o​r​e​ ​z​o​o​m​ ​g​i​v​e​s​ ​t​h​e​ ​b​a​c​k​g​r​o​u​n​d​ ​r​o​o​m​ ​t​o​ ​s​h​i​f​t
-		 */
-		parallaxZoomHelp: string
-		/**
-		 * B​a​c​k​g​r​o​u​n​d​ ​p​l​a​c​e​m​e​n​t
-		 */
-		backgroundModeTitle: string
-		/**
-		 * I​n​ ​t​i​l​e​s
-		 */
-		tileBackground: string
-		/**
-		 * F​u​l​l​ ​s​c​r​e​e​n
-		 */
-		fullScreenBackground: string
-		/**
-		 * W​h​e​r​e​ ​t​h​e​ ​b​a​c​k​g​r​o​u​n​d​ ​a​p​p​e​a​r​s​.​ ​I​n​ ​t​i​l​e​s​ ​f​i​t​s​ ​i​t​ ​i​n​t​o​ ​e​a​c​h​ ​t​i​l​e​;​ ​F​u​l​l​ ​s​c​r​e​e​n​ ​s​p​r​e​a​d​s​ ​o​n​e​ ​b​a​c​k​g​r​o​u​n​d​ ​a​c​r​o​s​s​ ​t​h​e​ ​p​a​g​e​.
-		 */
-		backgroundModeHelp: string
-		/**
-		 * R​e​m​o​v​e​ ​i​m​a​g​e
-		 */
-		removeImage: string
-		/**
-		 * R​e​m​o​v​e​s​ ​t​h​e​ ​i​m​a​g​e​ ​f​r​o​m​ ​t​h​e​ ​b​a​c​k​g​r​o​u​n​d
-		 */
-		removeImageHelp: string
-		/**
-		 * Y​O​U​T​U​B​E​ ​U​R​L
-		 */
-		youtubeUrl: string
-		/**
-		 * h​t​t​p​s​:​/​/​w​w​w​.​y​o​u​t​u​b​e​.​c​o​m​/​w​a​t​c​h​?​v​=​d​Q​w​4​w​9​W​g​X​c​Q
-		 */
-		youtubeUrlPlaceholder: string
-		/**
-		 * A​ ​Y​o​u​T​u​b​e​ ​a​d​d​r​e​s​s​,​ ​a​ ​v​i​d​e​o​ ​o​r​ ​a​ ​p​l​a​y​l​i​s​t​.​ ​I​t​ ​p​l​a​y​s​ ​m​u​t​e​d
-		 */
-		youtubeAddressHelp: string
-		/**
-		 * P​l​a​y​b​a​c​k​ ​s​p​e​e​d
-		 */
-		playbackSpeed: string
-		/**
-		 * H​o​w​ ​f​a​s​t​ ​t​h​e​ ​v​i​d​e​o​ ​p​l​a​y​s
-		 */
-		playbackSpeedHelp: string
-		/**
-		 * P​l​a​y​l​i​s​t​ ​o​r​d​e​r
-		 */
-		playlistOrder: string
-		/**
-		 * H​o​w​ ​t​h​e​ ​p​l​a​y​l​i​s​t​ ​p​i​c​k​s​ ​a​ ​v​i​d​e​o​ ​w​h​e​n​ ​a​ ​n​e​w​ ​t​a​b​ ​o​p​e​n​s​.​ ​S​h​u​f​f​l​e​ ​p​i​c​k​s​ ​a​t​ ​r​a​n​d​o​m​;​ ​i​n​ ​o​r​d​e​r​ ​p​l​a​y​s​ ​e​a​c​h​ ​v​i​d​e​o​ ​i​n​ ​t​u​r​n​,​ ​t​h​e​n​ ​s​t​a​r​t​s​ ​o​v​e​r​.​ ​A​p​p​l​i​e​s​ ​t​o​ ​p​l​a​y​l​i​s​t​ ​a​d​d​r​e​s​s​e​s
-		 */
-		playlistOrderHelp: string
-		/**
-		 * S​h​u​f​f​l​e
-		 */
-		playlistOrderShuffle: string
-		/**
-		 * I​n​ ​o​r​d​e​r
-		 */
-		playlistOrderInOrder: string
-		/**
-		 * S​o​u​r​c​e
-		 */
-		source: string
-		/**
-		 * C​o​n​t​e​n​t​ ​f​o​r​ ​t​h​e​ ​s​e​l​e​c​t​e​d​ ​b​a​c​k​g​r​o​u​n​d​ ​t​y​p​e​.
-		 */
-		sourceHelp: string
-		/**
-		 * D​i​s​p​l​a​y
-		 */
-		display: string
-		/**
-		 * S​h​a​r​e​d​ ​c​o​n​t​r​o​l​s​ ​f​o​r​ ​I​m​a​g​e​,​ ​S​h​a​d​e​r​ ​a​n​d​ ​Y​o​u​T​u​b​e​ ​b​a​c​k​g​r​o​u​n​d​s​.
-		 */
-		displayHelp: string
-		/**
-		 * P​l​a​y​b​a​c​k
-		 */
-		playback: string
-		/**
-		 * C​o​n​t​r​o​l​s​ ​f​o​r​ ​a​n​i​m​a​t​e​d​ ​b​a​c​k​g​r​o​u​n​d​s​.
-		 */
-		playbackHelp: string
-		/**
-		 * R​u​n​n​i​n​g​ ​a​t​ ​{​f​p​s​}​ ​F​P​S​ ​·​ ​{​q​u​a​l​i​t​y​}
-		 * @param {unknown} fps
-		 * @param {unknown} quality
-		 */
-		shaderStatus: RequiredParams<'fps' | 'quality'>
-		/**
-		 * P​a​u​s​e​d​ ​·​ ​R​e​d​u​c​e​ ​m​o​t​i​o​n​ ​i​s​ ​o​n
-		 */
-		shaderStatusPaused: string
-		/**
-		 * M​a​n​a​g​e
-		 */
-		manage: string
-		/**
-		 * T​u​r​n​ ​o​n​ ​p​a​r​a​l​l​a​x​ ​t​o​ ​a​d​j​u​s​t​ ​z​o​o​m​.
-		 */
-		turnOnParallax: string
-		/**
-		 * A​p​p​l​i​e​s​ ​t​o​ ​t​h​e​ ​S​h​a​d​e​r​ ​b​a​c​k​g​r​o​u​n​d​.
-		 */
-		appliesToShader: string
-		/**
-		 * R​e​s​e​t​ ​s​p​e​e​d
-		 */
-		resetSpeed: string
+		close: string
+		tabs: {
+			/**
+			 * G​e​n​e​r​a​l
+			 */
+			general: string
+			/**
+			 * A​p​p​e​a​r​a​n​c​e
+			 */
+			appearance: string
+			/**
+			 * T​i​l​e​s
+			 */
+			tiles: string
+			/**
+			 * B​a​c​k​g​r​o​u​n​d
+			 */
+			background: string
+			/**
+			 * A​d​v​a​n​c​e​d
+			 */
+			advanced: string
+		}
+		common: {
+			/**
+			 * A​p​p​l​y
+			 */
+			apply: string
+		}
+		general: {
+			language: {
+				/**
+				 * L​a​n​g​u​a​g​e
+				 */
+				label: string
+				/**
+				 * C​h​o​o​s​e​ ​t​h​e​ ​l​a​n​g​u​a​g​e​ ​M​e​t​r​o​M​a​r​k​ ​u​s​e​s​ ​f​o​r​ ​i​t​s​ ​i​n​t​e​r​f​a​c​e
+				 */
+				help: string
+				/**
+				 * S​y​s​t​e​m​ ​(​{​l​a​n​g​u​a​g​e​}​)
+				 * @param {unknown} language
+				 */
+				system: RequiredParams<'language'>
+			}
+		}
+		appearance: {
+			mode: {
+				/**
+				 * M​o​d​e
+				 */
+				label: string
+				/**
+				 * L​i​g​h​t​,​ ​d​a​r​k​,​ ​o​r​ ​m​a​t​c​h​ ​t​h​e​ ​s​y​s​t​e​m
+				 */
+				help: string
+				/**
+				 * S​y​s​t​e​m​ ​(​{​m​o​d​e​}​)
+				 * @param {unknown} mode
+				 */
+				system: RequiredParams<'mode'>
+				/**
+				 * L​i​g​h​t
+				 */
+				light: string
+				/**
+				 * D​a​r​k
+				 */
+				dark: string
+			}
+			themes: {
+				/**
+				 * T​h​e​m​e​s
+				 */
+				label: string
+				/**
+				 * P​i​c​k​ ​t​h​e​ ​c​o​l​o​r​s​ ​u​s​e​d​ ​i​n​ ​l​i​g​h​t​ ​a​n​d​ ​d​a​r​k​ ​m​o​d​e
+				 */
+				help: string
+				/**
+				 * l​i​g​h​t​ ​t​h​e​m​e
+				 */
+				light: string
+				/**
+				 * d​a​r​k​ ​t​h​e​m​e
+				 */
+				dark: string
+			}
+		}
+		tiles: {
+			gridView: {
+				/**
+				 * G​r​i​d​ ​v​i​e​w
+				 */
+				label: string
+				/**
+				 * C​l​a​s​s​i​c​ ​s​p​r​e​a​d​s​ ​t​i​l​e​s​ ​a​c​r​o​s​s​ ​t​h​e​ ​b​o​a​r​d​;​ ​D​o​c​k​ ​p​a​c​k​s​ ​t​h​e​m​ ​a​l​o​n​g​ ​t​h​e​ ​b​o​t​t​o​m​ ​e​d​g​e
+				 */
+				help: string
+				/**
+				 * C​l​a​s​s​i​c
+				 */
+				classic: string
+				/**
+				 * S​p​r​e​a​d​s​ ​t​i​l​e​s​ ​a​c​r​o​s​s​ ​t​h​e​ ​w​h​o​l​e​ ​b​o​a​r​d
+				 */
+				classicHelp: string
+				/**
+				 * D​o​c​k
+				 */
+				dock: string
+				/**
+				 * P​a​c​k​s​ ​t​i​l​e​s​ ​a​l​o​n​g​ ​t​h​e​ ​b​o​t​t​o​m​ ​e​d​g​e
+				 */
+				dockHelp: string
+			}
+			density: {
+				/**
+				 * T​i​l​e​ ​d​e​n​s​i​t​y
+				 */
+				label: string
+				/**
+				 * C​o​m​f​o​r​t​a​b​l​e​ ​a​d​d​s​ ​s​p​a​c​e​;​ ​c​o​m​p​a​c​t​ ​f​i​t​s​ ​m​o​r​e​ ​t​i​l​e​s
+				 */
+				help: string
+				/**
+				 * C​o​m​f​o​r​t​a​b​l​e
+				 */
+				comfortable: string
+				/**
+				 * A​d​d​s​ ​s​p​a​c​e​ ​a​r​o​u​n​d​ ​e​a​c​h​ ​t​i​l​e
+				 */
+				comfortableHelp: string
+				/**
+				 * C​o​m​p​a​c​t
+				 */
+				compact: string
+				/**
+				 * F​i​t​s​ ​m​o​r​e​ ​t​i​l​e​s​ ​o​n​ ​t​h​e​ ​s​c​r​e​e​n
+				 */
+				compactHelp: string
+			}
+			showAddresses: {
+				/**
+				 * S​h​o​w​ ​w​e​b​s​i​t​e​ ​a​d​d​r​e​s​s​e​s
+				 */
+				label: string
+				/**
+				 * S​h​o​w​ ​t​h​e​ ​d​o​m​a​i​n​ ​u​n​d​e​r​ ​e​a​c​h​ ​t​i​l​e​ ​t​i​t​l​e
+				 */
+				help: string
+			}
+			originalFavicons: {
+				/**
+				 * O​r​i​g​i​n​a​l​ ​f​a​v​i​c​o​n​s
+				 */
+				label: string
+				/**
+				 * S​h​o​w​ ​t​h​e​ ​f​u​l​l​-​c​o​l​o​r​ ​f​a​v​i​c​o​n​ ​i​n​s​t​e​a​d​ ​o​f​ ​a​ ​s​i​n​g​l​e​-​c​o​l​o​r​ ​M​e​t​r​o​ ​g​l​y​p​h
+				 */
+				help: string
+			}
+			resetLayouts: {
+				/**
+				 * R​e​s​e​t​ ​l​a​y​o​u​t​s
+				 */
+				label: string
+				/**
+				 * R​e​s​e​t​ ​p​o​s​i​t​i​o​n​s​ ​t​o​ ​b​r​o​w​s​e​r​ ​b​o​o​k​m​a​r​k​ ​o​r​d​e​r​.​ ​Y​o​u​r​ ​c​o​l​o​r​s​,​ ​s​i​z​e​s​,​ ​a​n​d​ ​b​o​o​k​m​a​r​k​s​ ​s​t​a​y​ ​i​n​t​a​c​t​.
+				 */
+				help: string
+				/**
+				 * R​e​s​e​t​ ​l​a​y​o​u​t​s​ ​f​o​r​ ​e​v​e​r​y​ ​f​o​l​d​e​r​?
+				 */
+				confirmHelp: string
+			}
+		}
+		background: {
+			type: {
+				/**
+				 * B​a​c​k​g​r​o​u​n​d​ ​t​y​p​e
+				 */
+				label: string
+				/**
+				 * C​h​o​o​s​e​ ​w​h​a​t​ ​r​e​n​d​e​r​s​ ​b​e​h​i​n​d​ ​y​o​u​r​ ​t​i​l​e​s
+				 */
+				help: string
+				/**
+				 * C​o​l​o​r
+				 */
+				color: string
+				/**
+				 * I​m​a​g​e
+				 */
+				image: string
+				/**
+				 * S​h​a​d​e​r
+				 */
+				shader: string
+				/**
+				 * Y​o​u​T​u​b​e
+				 */
+				youtube: string
+			}
+			placement: {
+				/**
+				 * B​a​c​k​g​r​o​u​n​d​ ​p​l​a​c​e​m​e​n​t
+				 */
+				label: string
+				/**
+				 * W​h​e​r​e​ ​t​h​e​ ​b​a​c​k​g​r​o​u​n​d​ ​a​p​p​e​a​r​s​.​ ​I​n​ ​t​i​l​e​s​ ​f​i​t​s​ ​i​t​ ​i​n​t​o​ ​e​a​c​h​ ​t​i​l​e​;​ ​F​u​l​l​ ​s​c​r​e​e​n​ ​s​p​r​e​a​d​s​ ​o​n​e​ ​b​a​c​k​g​r​o​u​n​d​ ​a​c​r​o​s​s​ ​t​h​e​ ​p​a​g​e​.
+				 */
+				help: string
+				/**
+				 * I​n​ ​t​i​l​e​s
+				 */
+				tiles: string
+				/**
+				 * F​u​l​l​ ​s​c​r​e​e​n
+				 */
+				fullScreen: string
+			}
+			source: {
+				/**
+				 * S​o​u​r​c​e
+				 */
+				label: string
+				/**
+				 * C​o​n​t​e​n​t​ ​f​o​r​ ​t​h​e​ ​s​e​l​e​c​t​e​d​ ​b​a​c​k​g​r​o​u​n​d​ ​t​y​p​e​.
+				 */
+				help: string
+			}
+			image: {
+				/**
+				 * I​m​a​g​e​ ​s​o​u​r​c​e
+				 */
+				source: string
+				/**
+				 * U​p​l​o​a​d
+				 */
+				upload: string
+				/**
+				 * F​r​o​m​ ​U​R​L
+				 */
+				fromUrl: string
+				/**
+				 * I​M​A​G​E​ ​F​I​L​E
+				 */
+				file: string
+				/**
+				 * R​e​a​d​i​n​g​…
+				 */
+				reading: string
+				/**
+				 * C​l​i​c​k​ ​t​o​ ​b​r​o​w​s​e​ ​o​r​ ​d​r​o​p​ ​a​n​ ​i​m​a​g​e
+				 */
+				browse: string
+				/**
+				 * P​N​G​,​ ​J​P​G​,​ ​W​e​b​P​,​ ​G​I​F​ ​o​r​ ​S​V​G​ ​·​ ​m​a​x​ ​2​5​ ​M​B
+				 */
+				uploadHelp: string
+				/**
+				 * I​M​A​G​E​ ​U​R​L
+				 */
+				url: string
+				/**
+				 * U​p​l​o​a​d​e​d​ ​i​m​a​g​e​ ​i​n​ ​u​s​e
+				 */
+				uploadedInUse: string
+				/**
+				 * h​t​t​p​s​:​/​/​e​x​a​m​p​l​e​.​c​o​m​/​p​h​o​t​o​.​j​p​g
+				 */
+				urlPlaceholder: string
+				/**
+				 * C​h​e​c​k​i​n​g​…
+				 */
+				checking: string
+				/**
+				 * A​n​ ​a​d​d​r​e​s​s​ ​t​h​a​t​ ​p​o​i​n​t​s​ ​d​i​r​e​c​t​l​y​ ​a​t​ ​a​n​ ​i​m​a​g​e​ ​f​i​l​e
+				 */
+				addressHelp: string
+				/**
+				 * R​e​m​o​v​e​ ​i​m​a​g​e
+				 */
+				remove: string
+				/**
+				 * R​e​m​o​v​e​s​ ​t​h​e​ ​i​m​a​g​e​ ​f​r​o​m​ ​t​h​e​ ​b​a​c​k​g​r​o​u​n​d
+				 */
+				removeHelp: string
+			}
+			display: {
+				/**
+				 * D​i​s​p​l​a​y
+				 */
+				label: string
+				/**
+				 * S​h​a​r​e​d​ ​c​o​n​t​r​o​l​s​ ​f​o​r​ ​I​m​a​g​e​,​ ​S​h​a​d​e​r​ ​a​n​d​ ​Y​o​u​T​u​b​e​ ​b​a​c​k​g​r​o​u​n​d​s​.
+				 */
+				help: string
+				fit: {
+					/**
+					 * F​i​t
+					 */
+					label: string
+					/**
+					 * H​o​w​ ​t​h​e​ ​b​a​c​k​g​r​o​u​n​d​ ​f​i​l​l​s​ ​t​h​e​ ​p​a​g​e
+					 */
+					help: string
+					/**
+					 * C​o​v​e​r
+					 */
+					cover: string
+					/**
+					 * C​o​n​t​a​i​n
+					 */
+					contain: string
+					/**
+					 * F​i​l​l
+					 */
+					fill: string
+				}
+				opacity: {
+					/**
+					 * O​p​a​c​i​t​y
+					 */
+					label: string
+					/**
+					 * H​o​w​ ​v​i​s​i​b​l​e​ ​t​h​e​ ​b​a​c​k​g​r​o​u​n​d​ ​i​s
+					 */
+					help: string
+				}
+				parallax: {
+					/**
+					 * P​a​r​a​l​l​a​x
+					 */
+					label: string
+					/**
+					 * N​u​d​g​e​ ​t​h​e​ ​b​a​c​k​g​r​o​u​n​d​ ​a​s​ ​y​o​u​ ​s​c​r​o​l​l
+					 */
+					help: string
+					/**
+					 * D​i​s​a​b​l​e​d​ ​b​e​c​a​u​s​e​ ​r​e​d​u​c​e​d​ ​m​o​t​i​o​n​ ​i​s​ ​o​n
+					 */
+					disabledHelp: string
+					/**
+					 * P​a​r​a​l​l​a​x​ ​z​o​o​m
+					 */
+					zoom: string
+					/**
+					 * M​o​r​e​ ​z​o​o​m​ ​g​i​v​e​s​ ​t​h​e​ ​b​a​c​k​g​r​o​u​n​d​ ​r​o​o​m​ ​t​o​ ​s​h​i​f​t
+					 */
+					zoomHelp: string
+					/**
+					 * T​u​r​n​ ​o​n​ ​p​a​r​a​l​l​a​x​ ​t​o​ ​a​d​j​u​s​t​ ​z​o​o​m​.
+					 */
+					turnOn: string
+				}
+			}
+			youtube: {
+				/**
+				 * Y​O​U​T​U​B​E​ ​U​R​L
+				 */
+				url: string
+				/**
+				 * h​t​t​p​s​:​/​/​w​w​w​.​y​o​u​t​u​b​e​.​c​o​m​/​w​a​t​c​h​?​v​=​d​Q​w​4​w​9​W​g​X​c​Q
+				 */
+				urlPlaceholder: string
+				/**
+				 * A​ ​Y​o​u​T​u​b​e​ ​a​d​d​r​e​s​s​,​ ​a​ ​v​i​d​e​o​ ​o​r​ ​a​ ​p​l​a​y​l​i​s​t​.​ ​I​t​ ​p​l​a​y​s​ ​m​u​t​e​d
+				 */
+				addressHelp: string
+			}
+			playback: {
+				/**
+				 * P​l​a​y​b​a​c​k
+				 */
+				label: string
+				/**
+				 * C​o​n​t​r​o​l​s​ ​f​o​r​ ​a​n​i​m​a​t​e​d​ ​b​a​c​k​g​r​o​u​n​d​s​.
+				 */
+				help: string
+				speed: {
+					/**
+					 * P​l​a​y​b​a​c​k​ ​s​p​e​e​d
+					 */
+					label: string
+					/**
+					 * H​o​w​ ​f​a​s​t​ ​t​h​e​ ​v​i​d​e​o​ ​p​l​a​y​s
+					 */
+					help: string
+				}
+				playlistOrder: {
+					/**
+					 * P​l​a​y​l​i​s​t​ ​o​r​d​e​r
+					 */
+					label: string
+					/**
+					 * H​o​w​ ​t​h​e​ ​p​l​a​y​l​i​s​t​ ​p​i​c​k​s​ ​a​ ​v​i​d​e​o​ ​w​h​e​n​ ​a​ ​n​e​w​ ​t​a​b​ ​o​p​e​n​s​.​ ​S​h​u​f​f​l​e​ ​p​i​c​k​s​ ​a​t​ ​r​a​n​d​o​m​;​ ​i​n​ ​o​r​d​e​r​ ​p​l​a​y​s​ ​e​a​c​h​ ​v​i​d​e​o​ ​i​n​ ​t​u​r​n​,​ ​t​h​e​n​ ​s​t​a​r​t​s​ ​o​v​e​r​.​ ​A​p​p​l​i​e​s​ ​t​o​ ​p​l​a​y​l​i​s​t​ ​a​d​d​r​e​s​s​e​s
+					 */
+					help: string
+					/**
+					 * S​h​u​f​f​l​e
+					 */
+					shuffle: string
+					/**
+					 * I​n​ ​o​r​d​e​r
+					 */
+					inOrder: string
+				}
+				/**
+				 * R​e​s​e​t​ ​s​p​e​e​d
+				 */
+				resetSpeed: string
+			}
+			color: {
+				/**
+				 * B​a​c​k​g​r​o​u​n​d​ ​c​o​l​o​r
+				 */
+				label: string
+				/**
+				 * S​h​o​w​s​ ​b​e​h​i​n​d​ ​t​h​e​ ​b​a​c​k​g​r​o​u​n​d​ ​w​h​e​n​ ​i​t​ ​d​o​e​s​ ​n​o​t​ ​c​o​v​e​r​ ​t​h​e​ ​s​c​r​e​e​n​ ​o​r​ ​O​p​a​c​i​t​y​ ​i​s​ ​b​e​l​o​w​ ​1​0​0​%​.
+				 */
+				help: string
+				/**
+				 * A​u​t​o
+				 */
+				auto: string
+				/**
+				 * C​u​s​t​o​m
+				 */
+				custom: string
+				/**
+				 * C​u​s​t​o​m​ ​c​o​l​o​r
+				 */
+				customColor: string
+				/**
+				 * T​h​e​ ​c​o​l​o​r​ ​u​s​e​d​ ​a​s​ ​t​h​e​ ​b​a​c​k​g​r​o​u​n​d
+				 */
+				customColorHelp: string
+			}
+			shader: {
+				speed: {
+					/**
+					 * S​h​a​d​e​r​ ​s​p​e​e​d
+					 */
+					label: string
+					/**
+					 * H​o​w​ ​f​a​s​t​ ​t​h​e​ ​s​h​a​d​e​r​ ​a​n​i​m​a​t​e​s
+					 */
+					help: string
+				}
+				mouse: {
+					/**
+					 * M​o​u​s​e​ ​i​n​t​e​r​a​c​t​i​o​n
+					 */
+					label: string
+					/**
+					 * L​e​t​ ​t​h​e​ ​s​h​a​d​e​r​ ​f​o​l​l​o​w​ ​y​o​u​r​ ​p​o​i​n​t​e​r
+					 */
+					help: string
+				}
+				pause: {
+					/**
+					 * P​a​u​s​e​ ​a​n​i​m​a​t​e​d​ ​b​a​c​k​g​r​o​u​n​d
+					 */
+					label: string
+					/**
+					 * F​r​e​e​z​e​ ​t​h​e​ ​b​a​c​k​g​r​o​u​n​d​ ​o​n​ ​t​h​e​ ​c​u​r​r​e​n​t​ ​f​r​a​m​e
+					 */
+					help: string
+				}
+				status: {
+					/**
+					 * R​u​n​n​i​n​g​ ​a​t​ ​{​f​p​s​}​ ​F​P​S​ ​·​ ​{​q​u​a​l​i​t​y​}
+					 * @param {unknown} fps
+					 * @param {unknown} quality
+					 */
+					running: RequiredParams<'fps' | 'quality'>
+					/**
+					 * P​a​u​s​e​d​ ​·​ ​R​e​d​u​c​e​ ​m​o​t​i​o​n​ ​i​s​ ​o​n
+					 */
+					paused: string
+					/**
+					 * M​a​n​a​g​e
+					 */
+					manage: string
+					/**
+					 * N​o​n​e
+					 */
+					none: string
+				}
+				benchmark: {
+					/**
+					 * R​u​n​ ​b​e​n​c​h​m​a​r​k
+					 */
+					run: string
+					/**
+					 * R​e​-​r​u​n​ ​b​e​n​c​h​m​a​r​k
+					 */
+					rerun: string
+					/**
+					 * Y​o​u​r​ ​G​P​U​ ​r​e​-​r​e​n​d​e​r​s​ ​t​h​e​ ​b​a​c​k​g​r​o​u​n​d​ ​o​n​ ​e​v​e​r​y​ ​n​e​w​ ​t​a​b​,​ ​a​n​d​ ​s​h​a​d​e​r​ ​c​o​s​t​ ​d​i​f​f​e​r​s​ ​a​ ​l​o​t​ ​b​e​t​w​e​e​n​ ​s​h​a​d​e​r​s​.​ ​T​h​i​s​ ​t​e​s​t​ ​r​e​n​d​e​r​s​ ​e​a​c​h​ ​s​h​a​d​e​r​ ​o​f​f​s​c​r​e​e​n​ ​a​t​ ​a​ ​f​i​x​e​d​ ​s​i​z​e​ ​o​n​ ​t​h​i​s​ ​P​C​ ​a​n​d​ ​m​e​a​s​u​r​e​s​ ​t​h​e​ ​f​r​a​m​e​ ​t​i​m​e​,​ ​s​o​ ​y​o​u​ ​c​a​n​ ​p​i​c​k​ ​o​n​e​ ​t​h​a​t​ ​k​e​e​p​s​ ​y​o​u​r​ ​n​e​w​ ​t​a​b​ ​f​a​s​t​.​ ​R​e​s​u​l​t​s​ ​a​r​e​ ​k​e​p​t​ ​i​n​ ​m​e​m​o​r​y​ ​a​n​d​ ​d​i​s​a​p​p​e​a​r​ ​o​n​ ​r​e​l​o​a​d​.
+					 */
+					description: string
+					/**
+					 * T​e​s​t​i​n​g​ ​{​c​u​r​r​e​n​t​}​ ​o​f​ ​{​t​o​t​a​l​}​:​ ​{​n​a​m​e​}​…
+					 * @param {unknown} current
+					 * @param {unknown} name
+					 * @param {unknown} total
+					 */
+					testing: RequiredParams<'current' | 'name' | 'total'>
+					/**
+					 * B​e​n​c​h​m​a​r​k​ ​c​a​n​c​e​l​l​e​d​.
+					 */
+					cancelled: string
+					/**
+					 * W​e​b​G​L​ ​i​s​ ​u​n​a​v​a​i​l​a​b​l​e​;​ ​t​h​e​ ​s​h​a​d​e​r​s​ ​c​a​n​n​o​t​ ​b​e​ ​b​e​n​c​h​m​a​r​k​e​d​ ​o​n​ ​t​h​i​s​ ​d​e​v​i​c​e​.
+					 */
+					unavailable: string
+				}
+			}
+		}
+		advanced: {
+			/**
+			 * S​h​a​d​e​r​ ​o​p​t​i​o​n​s
+			 */
+			shaderOptions: string
+			performance: {
+				priority: {
+					/**
+					 * P​e​r​f​o​r​m​a​n​c​e​ ​p​r​i​o​r​i​t​y
+					 */
+					label: string
+					/**
+					 * P​r​i​o​r​i​t​i​z​e​ ​f​r​a​m​e​ ​r​a​t​e​ ​o​r​ ​r​e​n​d​e​r​ ​r​e​s​o​l​u​t​i​o​n
+					 */
+					help: string
+					/**
+					 * F​r​a​m​e​ ​r​a​t​e
+					 */
+					frameRate: string
+					/**
+					 * S​m​o​o​t​h​e​r​ ​a​n​i​m​a​t​i​o​n​,​ ​l​o​w​e​r​ ​r​e​s​o​l​u​t​i​o​n
+					 */
+					frameRateHelp: string
+					/**
+					 * R​e​s​o​l​u​t​i​o​n
+					 */
+					resolution: string
+					/**
+					 * S​h​a​r​p​e​r​ ​i​m​a​g​e​,​ ​l​o​w​e​r​ ​f​r​a​m​e​ ​r​a​t​e
+					 */
+					resolutionHelp: string
+				}
+				maximumFps: {
+					/**
+					 * M​a​x​i​m​u​m​ ​F​P​S
+					 */
+					label: string
+					/**
+					 * C​a​p​ ​f​r​a​m​e​s​ ​p​e​r​ ​s​e​c​o​n​d​.​ ​A​u​t​o​ ​r​e​m​o​v​e​s​ ​t​h​e​ ​c​a​p
+					 */
+					help: string
+					/**
+					 * A​u​t​o
+					 */
+					auto: string
+				}
+				renderScale: {
+					/**
+					 * M​a​x​i​m​u​m​ ​r​e​n​d​e​r​ ​s​c​a​l​e
+					 */
+					label: string
+					/**
+					 * R​e​n​d​e​r​ ​b​e​l​o​w​ ​d​i​s​p​l​a​y​ ​r​e​s​o​l​u​t​i​o​n​ ​t​o​ ​s​a​v​e​ ​G​P​U
+					 */
+					help: string
+				}
+				metrics: {
+					/**
+					 * A​n​i​m​a​t​e​d​ ​b​a​c​k​g​r​o​u​n​d​ ​p​e​r​f​o​r​m​a​n​c​e
+					 */
+					title: string
+					/**
+					 * F​P​S
+					 */
+					fps: string
+					/**
+					 * F​r​a​m​e
+					 */
+					frame: string
+					/**
+					 * W​o​r​s​t
+					 */
+					worst: string
+					/**
+					 * P​r​i​o​r​i​t​y
+					 */
+					priority: string
+					/**
+					 * N​o​ ​a​n​i​m​a​t​e​d​ ​b​a​c​k​g​r​o​u​n​d​ ​i​s​ ​r​u​n​n​i​n​g​.
+					 */
+					none: string
+				}
+				/**
+				 * A​p​p​l​i​e​s​ ​t​o​ ​t​h​e​ ​S​h​a​d​e​r​ ​b​a​c​k​g​r​o​u​n​d​.
+				 */
+				appliesToShader: string
+			}
+			factoryReset: {
+				/**
+				 * F​a​c​t​o​r​y​ ​r​e​s​e​t
+				 */
+				label: string
+				/**
+				 * R​e​s​e​t​ ​t​i​l​e​ ​c​o​l​o​r​s​,​ ​s​i​z​e​s​,​ ​p​l​a​c​e​m​e​n​t​s​,​ ​a​n​d​ ​d​i​s​p​l​a​y​ ​o​p​t​i​o​n​s​.​ ​T​h​i​s​ ​a​l​s​o​ ​r​e​s​e​t​s​ ​y​o​u​r​ ​t​h​e​m​e​ ​a​n​d​ ​m​o​d​e​ ​a​n​d​ ​c​l​e​a​r​s​ ​U​n​d​o​ ​h​i​s​t​o​r​y​.​ ​Y​o​u​r​ ​b​o​o​k​m​a​r​k​s​ ​s​t​a​y​.​ ​T​h​i​s​ ​c​a​n​n​o​t​ ​b​e​ ​u​n​d​o​n​e​.
+				 */
+				help: string
+				/**
+				 * F​a​c​t​o​r​y​ ​r​e​s​e​t​ ​M​e​t​r​o​M​a​r​k​?
+				 */
+				confirmHelp: string
+			}
+		}
+		demo: {
+			/**
+			 * D​E​M​O​ ​W​O​R​K​S​P​A​C​E
+			 */
+			title: string
+			/**
+			 * T​h​i​s​ ​p​r​e​v​i​e​w​ ​u​s​e​s​ ​s​a​m​p​l​e​ ​b​o​o​k​m​a​r​k​s​,​ ​n​o​t​ ​y​o​u​r​ ​r​e​a​l​ ​b​r​o​w​s​e​r​ ​d​a​t​a​.
+			 */
+			text: string
+			/**
+			 * C​o​n​f​i​r​m​ ​d​e​m​o​ ​r​e​s​e​t
+			 */
+			confirm: string
+			/**
+			 * R​e​s​t​o​r​e​ ​s​a​m​p​l​e​ ​b​o​o​k​m​a​r​k​s
+			 */
+			restore: string
+		}
 	}
 	benchmarkLevels: {
 		/**
@@ -2313,535 +2423,645 @@ export type TranslationFunctions = {
 		/**
 		 * Settings
 		 */
-		settings: () => LocalizedString
+		title: () => LocalizedString
 		/**
 		 * Close settings
 		 */
-		closeSettings: () => LocalizedString
-		/**
-		 * General
-		 */
-		tabGeneral: () => LocalizedString
-		/**
-		 * Appearance
-		 */
-		tabAppearance: () => LocalizedString
-		/**
-		 * Tiles
-		 */
-		tabTiles: () => LocalizedString
-		/**
-		 * Background
-		 */
-		tabBackground: () => LocalizedString
-		/**
-		 * Advanced
-		 */
-		tabAdvanced: () => LocalizedString
-		/**
-		 * Mode
-		 */
-		mode: () => LocalizedString
-		/**
-		 * Light, dark, or match the system
-		 */
-		modeHelp: () => LocalizedString
-		/**
-		 * System ({mode})
-		 */
-		systemMode: (arg: { mode: unknown }) => LocalizedString
-		/**
-		 * Light
-		 */
-		light: () => LocalizedString
-		/**
-		 * Dark
-		 */
-		dark: () => LocalizedString
-		/**
-		 * Themes
-		 */
-		themes: () => LocalizedString
-		/**
-		 * Pick the colors used in light and dark mode
-		 */
-		themesHelp: () => LocalizedString
-		/**
-		 * light theme
-		 */
-		lightTheme: () => LocalizedString
-		/**
-		 * dark theme
-		 */
-		darkTheme: () => LocalizedString
-		/**
-		 * Language
-		 */
-		language: () => LocalizedString
-		/**
-		 * Choose the language MetroMark uses for its interface
-		 */
-		languageHelp: () => LocalizedString
-		/**
-		 * System ({language})
-		 */
-		systemLanguage: (arg: { language: unknown }) => LocalizedString
-		/**
-		 * Grid view
-		 */
-		gridView: () => LocalizedString
-		/**
-		 * Classic spreads tiles across the board; Dock packs them along the bottom edge
-		 */
-		gridViewHelp: () => LocalizedString
-		/**
-		 * Classic
-		 */
-		classic: () => LocalizedString
-		/**
-		 * Dock
-		 */
-		dock: () => LocalizedString
-		/**
-		 * Tile density
-		 */
-		tileDensity: () => LocalizedString
-		/**
-		 * Comfortable adds space; compact fits more tiles
-		 */
-		tileDensityHelp: () => LocalizedString
-		/**
-		 * Comfortable
-		 */
-		comfortable: () => LocalizedString
-		/**
-		 * Compact
-		 */
-		compact: () => LocalizedString
-		/**
-		 * Show website addresses
-		 */
-		showAddresses: () => LocalizedString
-		/**
-		 * Show the domain under each tile title
-		 */
-		showAddressesHelp: () => LocalizedString
-		/**
-		 * Original favicons
-		 */
-		originalFavicons: () => LocalizedString
-		/**
-		 * Show the full-color favicon instead of a single-color Metro glyph
-		 */
-		originalFaviconsHelp: () => LocalizedString
-		/**
-		 * Reset layouts
-		 */
-		resetLayouts: () => LocalizedString
-		/**
-		 * Reset positions to browser bookmark order. Your colors, sizes, and bookmarks stay intact.
-		 */
-		layoutsHelp: () => LocalizedString
-		/**
-		 * Reset layouts for every folder?
-		 */
-		confirmResetHelp: () => LocalizedString
-		/**
-		 * Factory reset
-		 */
-		factoryReset: () => LocalizedString
-		/**
-		 * Reset tile colors, sizes, placements, and display options. This also resets your theme and mode and clears Undo history. Your bookmarks stay. This cannot be undone.
-		 */
-		factoryHelp: () => LocalizedString
-		/**
-		 * Factory reset MetroMark?
-		 */
-		confirmFactoryHelp: () => LocalizedString
-		/**
-		 * DEMO WORKSPACE
-		 */
-		demoWorkspace: () => LocalizedString
-		/**
-		 * This preview uses sample bookmarks, not your real browser data.
-		 */
-		demoWorkspaceText: () => LocalizedString
-		/**
-		 * Confirm demo reset
-		 */
-		confirmDemoReset: () => LocalizedString
-		/**
-		 * Restore sample bookmarks
-		 */
-		restoreSample: () => LocalizedString
-		/**
-		 * Background type
-		 */
-		backgroundType: () => LocalizedString
-		/**
-		 * Choose what renders behind your tiles
-		 */
-		backgroundTypeHelp: () => LocalizedString
-		/**
-		 * Color
-		 */
-		color: () => LocalizedString
-		/**
-		 * Image
-		 */
-		image: () => LocalizedString
-		/**
-		 * Shader
-		 */
-		shader: () => LocalizedString
-		/**
-		 * YouTube
-		 */
-		youtube: () => LocalizedString
-		/**
-		 * Background color
-		 */
-		backgroundColor: () => LocalizedString
-		/**
-		 * Shows behind the background when it does not cover the screen or Opacity is below 100%.
-		 */
-		backgroundColorHelp: () => LocalizedString
-		/**
-		 * Auto
-		 */
-		auto: () => LocalizedString
-		/**
-		 * Custom
-		 */
-		custom: () => LocalizedString
-		/**
-		 * Custom color
-		 */
-		customColor: () => LocalizedString
-		/**
-		 * The color used as the background
-		 */
-		customColorHelp: () => LocalizedString
-		/**
-		 * Shader options
-		 */
-		shaderOptions: () => LocalizedString
-		/**
-		 * Run benchmark
-		 */
-		runBenchmark: () => LocalizedString
-		/**
-		 * Re-run benchmark
-		 */
-		rerunBenchmark: () => LocalizedString
-		/**
-		 * Your GPU re-renders the background on every new tab, and shader cost differs a lot between shaders. This test renders each shader offscreen at a fixed size on this PC and measures the frame time, so you can pick one that keeps your new tab fast. Results are kept in memory and disappear on reload.
-		 */
-		benchmarkDescription: () => LocalizedString
-		/**
-		 * Testing {current} of {total}: {name}…
-		 */
-		benchmarkTesting: (arg: { current: unknown, name: unknown, total: unknown }) => LocalizedString
-		/**
-		 * Benchmark cancelled.
-		 */
-		benchmarkCancelled: () => LocalizedString
-		/**
-		 * Performance priority
-		 */
-		performancePriority: () => LocalizedString
-		/**
-		 * Prioritize frame rate or render resolution
-		 */
-		performancePriorityHelp: () => LocalizedString
-		/**
-		 * Frame rate
-		 */
-		frameRate: () => LocalizedString
-		/**
-		 * Resolution
-		 */
-		resolution: () => LocalizedString
-		/**
-		 * Shader speed
-		 */
-		shaderSpeed: () => LocalizedString
-		/**
-		 * How fast the shader animates
-		 */
-		shaderSpeedHelp: () => LocalizedString
-		/**
-		 * Maximum FPS
-		 */
-		maximumFps: () => LocalizedString
-		/**
-		 * Cap frames per second. Auto removes the cap
-		 */
-		maximumFpsHelp: () => LocalizedString
-		/**
-		 * Opacity
-		 */
-		opacity: () => LocalizedString
-		/**
-		 * How visible the background is
-		 */
-		opacityHelp: () => LocalizedString
-		/**
-		 * Image source
-		 */
-		imageSource: () => LocalizedString
-		/**
-		 * Maximum render scale
-		 */
-		maximumRenderScale: () => LocalizedString
-		/**
-		 * Render below display resolution to save GPU
-		 */
-		maximumRenderScaleHelp: () => LocalizedString
-		/**
-		 * Mouse interaction
-		 */
-		mouseInteraction: () => LocalizedString
-		/**
-		 * Let the shader follow your pointer
-		 */
-		mouseInteractionHelp: () => LocalizedString
-		/**
-		 * Pause animated background
-		 */
-		pauseAnimatedBackground: () => LocalizedString
-		/**
-		 * Freeze the background on the current frame
-		 */
-		pauseAnimatedBackgroundHelp: () => LocalizedString
-		/**
-		 * No animated background is running.
-		 */
-		noAnimatedBackground: () => LocalizedString
-		/**
-		 * None
-		 */
-		shaderNone: () => LocalizedString
-		/**
-		 * WebGL is unavailable; the shaders cannot be benchmarked on this device.
-		 */
-		benchmarkUnavailable: () => LocalizedString
-		/**
-		 * Animated background performance
-		 */
-		animatedBackgroundPerformance: () => LocalizedString
-		/**
-		 * FPS
-		 */
-		metricFps: () => LocalizedString
-		/**
-		 * Frame
-		 */
-		metricFrame: () => LocalizedString
-		/**
-		 * Worst
-		 */
-		metricWorst: () => LocalizedString
-		/**
-		 * Priority
-		 */
-		metricPriority: () => LocalizedString
-		/**
-		 * Upload
-		 */
-		upload: () => LocalizedString
-		/**
-		 * From URL
-		 */
-		fromUrl: () => LocalizedString
-		/**
-		 * IMAGE FILE
-		 */
-		imageFile: () => LocalizedString
-		/**
-		 * Reading…
-		 */
-		reading: () => LocalizedString
-		/**
-		 * Click to browse or drop an image
-		 */
-		clickToBrowse: () => LocalizedString
-		/**
-		 * PNG, JPG, WebP, GIF or SVG · max 25 MB
-		 */
-		imageUploadHelp: () => LocalizedString
-		/**
-		 * IMAGE URL
-		 */
-		imageUrl: () => LocalizedString
-		/**
-		 * Uploaded image in use
-		 */
-		uploadedImageInUse: () => LocalizedString
-		/**
-		 * https://example.com/photo.jpg
-		 */
-		imageUrlPlaceholder: () => LocalizedString
-		/**
-		 * Checking…
-		 */
-		checking: () => LocalizedString
-		/**
-		 * Apply
-		 */
-		apply: () => LocalizedString
-		/**
-		 * An address that points directly at an image file
-		 */
-		imageAddressHelp: () => LocalizedString
-		/**
-		 * Fit
-		 */
-		fit: () => LocalizedString
-		/**
-		 * How the background fills the page
-		 */
-		fitHelp: () => LocalizedString
-		/**
-		 * Cover
-		 */
-		fitCover: () => LocalizedString
-		/**
-		 * Contain
-		 */
-		fitContain: () => LocalizedString
-		/**
-		 * Fill
-		 */
-		fitFill: () => LocalizedString
-		/**
-		 * Parallax
-		 */
-		parallax: () => LocalizedString
-		/**
-		 * Nudge the background as you scroll
-		 */
-		parallaxHelp: () => LocalizedString
-		/**
-		 * Disabled because reduced motion is on
-		 */
-		parallaxDisabledHelp: () => LocalizedString
-		/**
-		 * Parallax zoom
-		 */
-		parallaxZoom: () => LocalizedString
-		/**
-		 * More zoom gives the background room to shift
-		 */
-		parallaxZoomHelp: () => LocalizedString
-		/**
-		 * Background placement
-		 */
-		backgroundModeTitle: () => LocalizedString
-		/**
-		 * In tiles
-		 */
-		tileBackground: () => LocalizedString
-		/**
-		 * Full screen
-		 */
-		fullScreenBackground: () => LocalizedString
-		/**
-		 * Where the background appears. In tiles fits it into each tile; Full screen spreads one background across the page.
-		 */
-		backgroundModeHelp: () => LocalizedString
-		/**
-		 * Remove image
-		 */
-		removeImage: () => LocalizedString
-		/**
-		 * Removes the image from the background
-		 */
-		removeImageHelp: () => LocalizedString
-		/**
-		 * YOUTUBE URL
-		 */
-		youtubeUrl: () => LocalizedString
-		/**
-		 * https://www.youtube.com/watch?v=dQw4w9WgXcQ
-		 */
-		youtubeUrlPlaceholder: () => LocalizedString
-		/**
-		 * A YouTube address, a video or a playlist. It plays muted
-		 */
-		youtubeAddressHelp: () => LocalizedString
-		/**
-		 * Playback speed
-		 */
-		playbackSpeed: () => LocalizedString
-		/**
-		 * How fast the video plays
-		 */
-		playbackSpeedHelp: () => LocalizedString
-		/**
-		 * Playlist order
-		 */
-		playlistOrder: () => LocalizedString
-		/**
-		 * How the playlist picks a video when a new tab opens. Shuffle picks at random; in order plays each video in turn, then starts over. Applies to playlist addresses
-		 */
-		playlistOrderHelp: () => LocalizedString
-		/**
-		 * Shuffle
-		 */
-		playlistOrderShuffle: () => LocalizedString
-		/**
-		 * In order
-		 */
-		playlistOrderInOrder: () => LocalizedString
-		/**
-		 * Source
-		 */
-		source: () => LocalizedString
-		/**
-		 * Content for the selected background type.
-		 */
-		sourceHelp: () => LocalizedString
-		/**
-		 * Display
-		 */
-		display: () => LocalizedString
-		/**
-		 * Shared controls for Image, Shader and YouTube backgrounds.
-		 */
-		displayHelp: () => LocalizedString
-		/**
-		 * Playback
-		 */
-		playback: () => LocalizedString
-		/**
-		 * Controls for animated backgrounds.
-		 */
-		playbackHelp: () => LocalizedString
-		/**
-		 * Running at {fps} FPS · {quality}
-		 */
-		shaderStatus: (arg: { fps: unknown, quality: unknown }) => LocalizedString
-		/**
-		 * Paused · Reduce motion is on
-		 */
-		shaderStatusPaused: () => LocalizedString
-		/**
-		 * Manage
-		 */
-		manage: () => LocalizedString
-		/**
-		 * Turn on parallax to adjust zoom.
-		 */
-		turnOnParallax: () => LocalizedString
-		/**
-		 * Applies to the Shader background.
-		 */
-		appliesToShader: () => LocalizedString
-		/**
-		 * Reset speed
-		 */
-		resetSpeed: () => LocalizedString
+		close: () => LocalizedString
+		tabs: {
+			/**
+			 * General
+			 */
+			general: () => LocalizedString
+			/**
+			 * Appearance
+			 */
+			appearance: () => LocalizedString
+			/**
+			 * Tiles
+			 */
+			tiles: () => LocalizedString
+			/**
+			 * Background
+			 */
+			background: () => LocalizedString
+			/**
+			 * Advanced
+			 */
+			advanced: () => LocalizedString
+		}
+		common: {
+			/**
+			 * Apply
+			 */
+			apply: () => LocalizedString
+		}
+		general: {
+			language: {
+				/**
+				 * Language
+				 */
+				label: () => LocalizedString
+				/**
+				 * Choose the language MetroMark uses for its interface
+				 */
+				help: () => LocalizedString
+				/**
+				 * System ({language})
+				 */
+				system: (arg: { language: unknown }) => LocalizedString
+			}
+		}
+		appearance: {
+			mode: {
+				/**
+				 * Mode
+				 */
+				label: () => LocalizedString
+				/**
+				 * Light, dark, or match the system
+				 */
+				help: () => LocalizedString
+				/**
+				 * System ({mode})
+				 */
+				system: (arg: { mode: unknown }) => LocalizedString
+				/**
+				 * Light
+				 */
+				light: () => LocalizedString
+				/**
+				 * Dark
+				 */
+				dark: () => LocalizedString
+			}
+			themes: {
+				/**
+				 * Themes
+				 */
+				label: () => LocalizedString
+				/**
+				 * Pick the colors used in light and dark mode
+				 */
+				help: () => LocalizedString
+				/**
+				 * light theme
+				 */
+				light: () => LocalizedString
+				/**
+				 * dark theme
+				 */
+				dark: () => LocalizedString
+			}
+		}
+		tiles: {
+			gridView: {
+				/**
+				 * Grid view
+				 */
+				label: () => LocalizedString
+				/**
+				 * Classic spreads tiles across the board; Dock packs them along the bottom edge
+				 */
+				help: () => LocalizedString
+				/**
+				 * Classic
+				 */
+				classic: () => LocalizedString
+				/**
+				 * Spreads tiles across the whole board
+				 */
+				classicHelp: () => LocalizedString
+				/**
+				 * Dock
+				 */
+				dock: () => LocalizedString
+				/**
+				 * Packs tiles along the bottom edge
+				 */
+				dockHelp: () => LocalizedString
+			}
+			density: {
+				/**
+				 * Tile density
+				 */
+				label: () => LocalizedString
+				/**
+				 * Comfortable adds space; compact fits more tiles
+				 */
+				help: () => LocalizedString
+				/**
+				 * Comfortable
+				 */
+				comfortable: () => LocalizedString
+				/**
+				 * Adds space around each tile
+				 */
+				comfortableHelp: () => LocalizedString
+				/**
+				 * Compact
+				 */
+				compact: () => LocalizedString
+				/**
+				 * Fits more tiles on the screen
+				 */
+				compactHelp: () => LocalizedString
+			}
+			showAddresses: {
+				/**
+				 * Show website addresses
+				 */
+				label: () => LocalizedString
+				/**
+				 * Show the domain under each tile title
+				 */
+				help: () => LocalizedString
+			}
+			originalFavicons: {
+				/**
+				 * Original favicons
+				 */
+				label: () => LocalizedString
+				/**
+				 * Show the full-color favicon instead of a single-color Metro glyph
+				 */
+				help: () => LocalizedString
+			}
+			resetLayouts: {
+				/**
+				 * Reset layouts
+				 */
+				label: () => LocalizedString
+				/**
+				 * Reset positions to browser bookmark order. Your colors, sizes, and bookmarks stay intact.
+				 */
+				help: () => LocalizedString
+				/**
+				 * Reset layouts for every folder?
+				 */
+				confirmHelp: () => LocalizedString
+			}
+		}
+		background: {
+			type: {
+				/**
+				 * Background type
+				 */
+				label: () => LocalizedString
+				/**
+				 * Choose what renders behind your tiles
+				 */
+				help: () => LocalizedString
+				/**
+				 * Color
+				 */
+				color: () => LocalizedString
+				/**
+				 * Image
+				 */
+				image: () => LocalizedString
+				/**
+				 * Shader
+				 */
+				shader: () => LocalizedString
+				/**
+				 * YouTube
+				 */
+				youtube: () => LocalizedString
+			}
+			placement: {
+				/**
+				 * Background placement
+				 */
+				label: () => LocalizedString
+				/**
+				 * Where the background appears. In tiles fits it into each tile; Full screen spreads one background across the page.
+				 */
+				help: () => LocalizedString
+				/**
+				 * In tiles
+				 */
+				tiles: () => LocalizedString
+				/**
+				 * Full screen
+				 */
+				fullScreen: () => LocalizedString
+			}
+			source: {
+				/**
+				 * Source
+				 */
+				label: () => LocalizedString
+				/**
+				 * Content for the selected background type.
+				 */
+				help: () => LocalizedString
+			}
+			image: {
+				/**
+				 * Image source
+				 */
+				source: () => LocalizedString
+				/**
+				 * Upload
+				 */
+				upload: () => LocalizedString
+				/**
+				 * From URL
+				 */
+				fromUrl: () => LocalizedString
+				/**
+				 * IMAGE FILE
+				 */
+				file: () => LocalizedString
+				/**
+				 * Reading…
+				 */
+				reading: () => LocalizedString
+				/**
+				 * Click to browse or drop an image
+				 */
+				browse: () => LocalizedString
+				/**
+				 * PNG, JPG, WebP, GIF or SVG · max 25 MB
+				 */
+				uploadHelp: () => LocalizedString
+				/**
+				 * IMAGE URL
+				 */
+				url: () => LocalizedString
+				/**
+				 * Uploaded image in use
+				 */
+				uploadedInUse: () => LocalizedString
+				/**
+				 * https://example.com/photo.jpg
+				 */
+				urlPlaceholder: () => LocalizedString
+				/**
+				 * Checking…
+				 */
+				checking: () => LocalizedString
+				/**
+				 * An address that points directly at an image file
+				 */
+				addressHelp: () => LocalizedString
+				/**
+				 * Remove image
+				 */
+				remove: () => LocalizedString
+				/**
+				 * Removes the image from the background
+				 */
+				removeHelp: () => LocalizedString
+			}
+			display: {
+				/**
+				 * Display
+				 */
+				label: () => LocalizedString
+				/**
+				 * Shared controls for Image, Shader and YouTube backgrounds.
+				 */
+				help: () => LocalizedString
+				fit: {
+					/**
+					 * Fit
+					 */
+					label: () => LocalizedString
+					/**
+					 * How the background fills the page
+					 */
+					help: () => LocalizedString
+					/**
+					 * Cover
+					 */
+					cover: () => LocalizedString
+					/**
+					 * Contain
+					 */
+					contain: () => LocalizedString
+					/**
+					 * Fill
+					 */
+					fill: () => LocalizedString
+				}
+				opacity: {
+					/**
+					 * Opacity
+					 */
+					label: () => LocalizedString
+					/**
+					 * How visible the background is
+					 */
+					help: () => LocalizedString
+				}
+				parallax: {
+					/**
+					 * Parallax
+					 */
+					label: () => LocalizedString
+					/**
+					 * Nudge the background as you scroll
+					 */
+					help: () => LocalizedString
+					/**
+					 * Disabled because reduced motion is on
+					 */
+					disabledHelp: () => LocalizedString
+					/**
+					 * Parallax zoom
+					 */
+					zoom: () => LocalizedString
+					/**
+					 * More zoom gives the background room to shift
+					 */
+					zoomHelp: () => LocalizedString
+					/**
+					 * Turn on parallax to adjust zoom.
+					 */
+					turnOn: () => LocalizedString
+				}
+			}
+			youtube: {
+				/**
+				 * YOUTUBE URL
+				 */
+				url: () => LocalizedString
+				/**
+				 * https://www.youtube.com/watch?v=dQw4w9WgXcQ
+				 */
+				urlPlaceholder: () => LocalizedString
+				/**
+				 * A YouTube address, a video or a playlist. It plays muted
+				 */
+				addressHelp: () => LocalizedString
+			}
+			playback: {
+				/**
+				 * Playback
+				 */
+				label: () => LocalizedString
+				/**
+				 * Controls for animated backgrounds.
+				 */
+				help: () => LocalizedString
+				speed: {
+					/**
+					 * Playback speed
+					 */
+					label: () => LocalizedString
+					/**
+					 * How fast the video plays
+					 */
+					help: () => LocalizedString
+				}
+				playlistOrder: {
+					/**
+					 * Playlist order
+					 */
+					label: () => LocalizedString
+					/**
+					 * How the playlist picks a video when a new tab opens. Shuffle picks at random; in order plays each video in turn, then starts over. Applies to playlist addresses
+					 */
+					help: () => LocalizedString
+					/**
+					 * Shuffle
+					 */
+					shuffle: () => LocalizedString
+					/**
+					 * In order
+					 */
+					inOrder: () => LocalizedString
+				}
+				/**
+				 * Reset speed
+				 */
+				resetSpeed: () => LocalizedString
+			}
+			color: {
+				/**
+				 * Background color
+				 */
+				label: () => LocalizedString
+				/**
+				 * Shows behind the background when it does not cover the screen or Opacity is below 100%.
+				 */
+				help: () => LocalizedString
+				/**
+				 * Auto
+				 */
+				auto: () => LocalizedString
+				/**
+				 * Custom
+				 */
+				custom: () => LocalizedString
+				/**
+				 * Custom color
+				 */
+				customColor: () => LocalizedString
+				/**
+				 * The color used as the background
+				 */
+				customColorHelp: () => LocalizedString
+			}
+			shader: {
+				speed: {
+					/**
+					 * Shader speed
+					 */
+					label: () => LocalizedString
+					/**
+					 * How fast the shader animates
+					 */
+					help: () => LocalizedString
+				}
+				mouse: {
+					/**
+					 * Mouse interaction
+					 */
+					label: () => LocalizedString
+					/**
+					 * Let the shader follow your pointer
+					 */
+					help: () => LocalizedString
+				}
+				pause: {
+					/**
+					 * Pause animated background
+					 */
+					label: () => LocalizedString
+					/**
+					 * Freeze the background on the current frame
+					 */
+					help: () => LocalizedString
+				}
+				status: {
+					/**
+					 * Running at {fps} FPS · {quality}
+					 */
+					running: (arg: { fps: unknown, quality: unknown }) => LocalizedString
+					/**
+					 * Paused · Reduce motion is on
+					 */
+					paused: () => LocalizedString
+					/**
+					 * Manage
+					 */
+					manage: () => LocalizedString
+					/**
+					 * None
+					 */
+					none: () => LocalizedString
+				}
+				benchmark: {
+					/**
+					 * Run benchmark
+					 */
+					run: () => LocalizedString
+					/**
+					 * Re-run benchmark
+					 */
+					rerun: () => LocalizedString
+					/**
+					 * Your GPU re-renders the background on every new tab, and shader cost differs a lot between shaders. This test renders each shader offscreen at a fixed size on this PC and measures the frame time, so you can pick one that keeps your new tab fast. Results are kept in memory and disappear on reload.
+					 */
+					description: () => LocalizedString
+					/**
+					 * Testing {current} of {total}: {name}…
+					 */
+					testing: (arg: { current: unknown, name: unknown, total: unknown }) => LocalizedString
+					/**
+					 * Benchmark cancelled.
+					 */
+					cancelled: () => LocalizedString
+					/**
+					 * WebGL is unavailable; the shaders cannot be benchmarked on this device.
+					 */
+					unavailable: () => LocalizedString
+				}
+			}
+		}
+		advanced: {
+			/**
+			 * Shader options
+			 */
+			shaderOptions: () => LocalizedString
+			performance: {
+				priority: {
+					/**
+					 * Performance priority
+					 */
+					label: () => LocalizedString
+					/**
+					 * Prioritize frame rate or render resolution
+					 */
+					help: () => LocalizedString
+					/**
+					 * Frame rate
+					 */
+					frameRate: () => LocalizedString
+					/**
+					 * Smoother animation, lower resolution
+					 */
+					frameRateHelp: () => LocalizedString
+					/**
+					 * Resolution
+					 */
+					resolution: () => LocalizedString
+					/**
+					 * Sharper image, lower frame rate
+					 */
+					resolutionHelp: () => LocalizedString
+				}
+				maximumFps: {
+					/**
+					 * Maximum FPS
+					 */
+					label: () => LocalizedString
+					/**
+					 * Cap frames per second. Auto removes the cap
+					 */
+					help: () => LocalizedString
+					/**
+					 * Auto
+					 */
+					auto: () => LocalizedString
+				}
+				renderScale: {
+					/**
+					 * Maximum render scale
+					 */
+					label: () => LocalizedString
+					/**
+					 * Render below display resolution to save GPU
+					 */
+					help: () => LocalizedString
+				}
+				metrics: {
+					/**
+					 * Animated background performance
+					 */
+					title: () => LocalizedString
+					/**
+					 * FPS
+					 */
+					fps: () => LocalizedString
+					/**
+					 * Frame
+					 */
+					frame: () => LocalizedString
+					/**
+					 * Worst
+					 */
+					worst: () => LocalizedString
+					/**
+					 * Priority
+					 */
+					priority: () => LocalizedString
+					/**
+					 * No animated background is running.
+					 */
+					none: () => LocalizedString
+				}
+				/**
+				 * Applies to the Shader background.
+				 */
+				appliesToShader: () => LocalizedString
+			}
+			factoryReset: {
+				/**
+				 * Factory reset
+				 */
+				label: () => LocalizedString
+				/**
+				 * Reset tile colors, sizes, placements, and display options. This also resets your theme and mode and clears Undo history. Your bookmarks stay. This cannot be undone.
+				 */
+				help: () => LocalizedString
+				/**
+				 * Factory reset MetroMark?
+				 */
+				confirmHelp: () => LocalizedString
+			}
+		}
+		demo: {
+			/**
+			 * DEMO WORKSPACE
+			 */
+			title: () => LocalizedString
+			/**
+			 * This preview uses sample bookmarks, not your real browser data.
+			 */
+			text: () => LocalizedString
+			/**
+			 * Confirm demo reset
+			 */
+			confirm: () => LocalizedString
+			/**
+			 * Restore sample bookmarks
+			 */
+			restore: () => LocalizedString
+		}
 	}
 	benchmarkLevels: {
 		/**

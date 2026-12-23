@@ -48,7 +48,8 @@
     will-change-[margin-right,opacity] motion-reduce:transition-none`,
     !open && '-mr-(--settings-width) opacity-0 pointer-events-none',
   ].filter(Boolean).join(' ')}
-  aria-label={$LL.settings.settings()}
+  style='--settings-width: min(40rem, calc(100vw - 4rem))'
+  aria-label={$LL.settings.title()}
   aria-hidden={!open}
   inert={!open}
 >
@@ -61,14 +62,14 @@
       '
     >
       <h2 class='m-0 text-2xl font-normal tracking-tighter'>
-        {$LL.settings.settings()}
+        {$LL.settings.title()}
       </h2>
       <Button
         class='-mr-1.75'
         size='icon'
         variant='ghost'
-        title={$LL.settings.closeSettings()}
-        aria-label={$LL.settings.closeSettings()}
+        title={$LL.settings.close()}
+        aria-label={$LL.settings.close()}
         onclick={onclose}
       >
         <Icon name='close' size={18} />

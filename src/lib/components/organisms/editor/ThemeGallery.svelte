@@ -43,8 +43,8 @@
     <div>
       <h4 class={cn('mb-2.5 text-xs font-medium tracking-wider text-(--muted-foreground) uppercase')}>
         {mode === 'light'
-          ? $LL.settings.lightTheme()
-          : $LL.settings.darkTheme()}
+          ? $LL.settings.appearance.themes.light()
+          : $LL.settings.appearance.themes.dark()}
       </h4>
       <div class='grid grid-cols-3 gap-2'>
         {#each modeTheme as theme (theme)}

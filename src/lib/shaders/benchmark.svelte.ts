@@ -78,7 +78,7 @@ export async function runShaderBenchmarks(): Promise<void> {
   if (controller.signal.aborted)
     cancelled = true
   else if (failedCount === BENCHMARK_SHADERS.length)
-    failure = getT().settings.benchmarkUnavailable()
+    failure = getT().settings.background.shader.benchmark.unavailable()
   currentShaderId = null
   activeRun = null
   running = false
