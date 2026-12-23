@@ -17,7 +17,7 @@
   <nav aria-label={$LL.app.breadcrumbLabel()} class='min-w-0'>
     <ol
       class='
-        flex h-9 min-w-0 scrollbar-none flex-nowrap items-stretch gap-px overflow-x-auto
+        flex h-9 min-w-0 scrollbar-none flex-nowrap items-stretch gap-0.5 overflow-x-auto
         whitespace-nowrap text-foreground
       '
     >
@@ -25,15 +25,30 @@
         {@const isLast = index === segments.length - 1}
         <li class='flex h-full shrink-0 items-stretch'>
           {#if segment.id === currentId}
-            <span aria-current='page' class='flex items-center px-1.5 opacity-50'>
+            <button
+              type='button'
+              aria-current='page'
+              class='
+                flex items-center rounded-sm bg-background/30 px-1.5 backdrop-blur-lg
+                transition-colors outline-none
+                group-focus-within/header:bg-background
+                group-hover/header:bg-background
+                hover:bg-muted hover:text-foreground
+                focus-visible:ring-2 focus-visible:ring-ring/50
+              '
+              onclick={() => onnavigate(segment.id)}
+            >
               {segment.title}
-            </span>
+            </button>
           {:else if segment.navigable}
             <button
               type='button'
               class='
-                flex items-center rounded-sm px-1.5 transition-colors outline-none
-                hover:bg-muted/25 hover:text-foreground
+                flex items-center rounded-sm bg-background/30 px-1.5 backdrop-blur-lg
+                transition-colors outline-none
+                group-focus-within/header:bg-background
+                group-hover/header:bg-background
+                hover:bg-muted hover:text-foreground
                 focus-visible:ring-2 focus-visible:ring-ring/50
               '
               onclick={() => onnavigate(segment.id)}
@@ -41,16 +56,26 @@
               {segment.title}
             </button>
           {:else}
-            <span class='flex items-center px-1.5 opacity-50'>{segment.title}</span>
+            <span
+              class='
+                flex items-center bg-background/30 px-1.5 text-muted-foreground
+                backdrop-blur-lg transition-colors
+                group-focus-within/header:bg-background
+                group-hover/header:bg-background
+              '
+            >{segment.title}</span>
           {/if}
           {#if segment.options.length}
             <DropdownMenu.Root>
               <DropdownMenu.Trigger
                 class='
-                  inline-flex h-full items-center justify-center rounded-sm px-1
+                  inline-flex h-full items-center justify-center rounded-sm
+                  bg-background/30 px-1 backdrop-blur-lg
                   transition-[background-color,color,transform] outline-none
                   *:transition-transform
-                  hover:bg-muted/25 hover:text-foreground
+                  group-focus-within/header:bg-background
+                  group-hover/header:bg-background
+                  hover:bg-muted hover:text-foreground
                   focus-visible:ring-2 focus-visible:ring-ring/50
                   data-[state=open]:*:rotate-90
                 '
