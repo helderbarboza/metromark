@@ -49,6 +49,7 @@
     buildGroupMenuItems,
     buildTileMenuItems,
   } from '$lib/menus'
+  import { prefersReducedMotion } from '$lib/reduced-motion'
   import { rootLabel } from '$lib/root-label'
   import { SettingsDebouncer } from '$lib/settings-debounce'
   import { SmoothScroller } from '$lib/smooth-scroll.svelte'
@@ -66,7 +67,6 @@
   import { setWorkspace } from '$lib/workspace-context'
   import { onMount, tick } from 'svelte'
   import { toast } from 'svelte-sonner'
-  import { MediaQuery } from 'svelte/reactivity'
   import { fly } from 'svelte/transition'
 
   applyLocale(provisionalLanguageSetting(), { persist: false })
@@ -99,7 +99,7 @@
   let menuContentEl = $state<HTMLDivElement | null>(null)
   const smoothScroll = new SmoothScroller({
     getScroller: () => scroller,
-    isReducedMotion: () => snapshot?.settings.reducedMotion ?? SETTINGS_DEFAULTS.reducedMotion,
+    isReducedMotion: () => prefersReducedMotion.current,
     isMenuOpen: () => menuOpen,
     closeMenu: () => {
       menuOpen = false
@@ -309,10 +309,7 @@
     return insertions
   })
   const settingsOpen = $derived(snapshot !== null && dialog?.kind === 'settings')
-  const osReducedMotion = new MediaQuery('(prefers-reduced-motion: reduce)')
-  const reducedMotion = $derived(
-    snapshot?.settings.reducedMotion || osReducedMotion.current,
-  )
+  const reducedMotion = $derived(prefersReducedMotion.current)
   const originalFavicons = $derived(
     snapshot?.settings.originalFavicons ?? SETTINGS_DEFAULTS.originalFavicons,
   )
@@ -886,7 +883,7 @@
               relative flex h-dvh min-w-0 flex-1 flex-col overflow-hidden
               text-(--foreground)
             '
-            class:reduced={snapshot?.settings.reducedMotion}
+            class:reduced={reducedMotion}
             oncontextmenu={event => forwardContextMenu(props, event)}
           >
             {#if snapshot}

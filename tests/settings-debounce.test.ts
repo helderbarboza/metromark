@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 function patch(value: number): SettingsUpdate {
   return {
     type: 'settings.update',
-    patch: { reducedMotion: value % 2 === 0 },
+    patch: { showDomains: value % 2 === 0 },
   }
 }
 

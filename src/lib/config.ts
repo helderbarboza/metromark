@@ -77,7 +77,6 @@ const SettingsSchema = v.object({
   gridView: GridViewSchema,
   showDomains: v.boolean(),
   originalFavicons: v.boolean(),
-  reducedMotion: v.boolean(),
   language: LanguageSettingSchema,
   backgroundMode: v.optional(BackgroundModeSchema),
   background: v.variant('type', [
@@ -99,7 +98,6 @@ export const SETTINGS_DEFAULTS: Settings = {
   gridView: 'classic',
   showDomains: true,
   originalFavicons: true,
-  reducedMotion: false,
   language: 'auto',
   backgroundMode: 'fullScreen',
   background: {
@@ -189,10 +187,6 @@ export function loadSettings(env: Record<string, string | undefined> = import.me
   const originalFaviconsEnv = env[`${ENV_PREFIX}ORIGINAL_FAVICONS`]
   if (originalFaviconsEnv !== undefined) {
     fromEnv.originalFavicons = parseBooleanEnv(`${ENV_PREFIX}ORIGINAL_FAVICONS`, originalFaviconsEnv)
-  }
-  const reducedMotionEnv = env[`${ENV_PREFIX}REDUCED_MOTION`]
-  if (reducedMotionEnv !== undefined) {
-    fromEnv.reducedMotion = parseBooleanEnv(`${ENV_PREFIX}REDUCED_MOTION`, reducedMotionEnv)
   }
   const languageEnv = env[`${ENV_PREFIX}LANGUAGE`]
   if (languageEnv !== undefined) {

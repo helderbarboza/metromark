@@ -206,7 +206,6 @@ function validateSettingsPatch(patch: Partial<Settings>): void {
     throw new Error(getT().errors.invalidGridView())
   checkedOptionalBoolean(patch.showDomains, getT().errors.invalidDomainSetting())
   checkedOptionalBoolean(patch.originalFavicons, getT().errors.invalidFaviconSetting())
-  checkedOptionalBoolean(patch.reducedMotion, getT().errors.invalidMotionSetting())
   if (patch.language !== undefined && !v.is(LanguageSettingSchema, patch.language))
     throw new Error(getT().errors.invalidLanguage())
   if (patch.backgroundMode !== undefined

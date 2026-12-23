@@ -14,7 +14,6 @@ export const metromarkDefines = {
   'import.meta.env.METROMARK_GRIDVIEW': JSON.stringify(process.env.METROMARK_GRIDVIEW),
   'import.meta.env.METROMARK_SHOW_DOMAINS': JSON.stringify(process.env.METROMARK_SHOW_DOMAINS),
   'import.meta.env.METROMARK_ORIGINAL_FAVICONS': JSON.stringify(process.env.METROMARK_ORIGINAL_FAVICONS),
-  'import.meta.env.METROMARK_REDUCED_MOTION': JSON.stringify(process.env.METROMARK_REDUCED_MOTION),
   'import.meta.env.METROMARK_SHADER_ID': JSON.stringify(process.env.METROMARK_SHADER_ID),
   'import.meta.env.METROMARK_LANGUAGE': JSON.stringify(process.env.METROMARK_LANGUAGE),
 }

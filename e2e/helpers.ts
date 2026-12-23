@@ -13,7 +13,6 @@ const PRESENTATION_FALLBACK: AppData = {
     gridView: 'classic',
     showDomains: true,
     originalFavicons: false,
-    reducedMotion: false,
     language: 'auto',
     backgroundMode: 'fullScreen',
     background: { type: 'color', auto: true },

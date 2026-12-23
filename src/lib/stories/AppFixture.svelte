@@ -15,7 +15,6 @@
       ...SETTINGS_DEFAULTS,
       density,
       gridView,
-      reducedMotion: true,
     }),
   )
   let ready = $state(false)
@@ -27,7 +26,6 @@
       patch: {
         density: compact ? 'compact' : 'comfortable',
         gridView,
-        reducedMotion: true,
       },
     }).then(() => {
       if (!cancelled)

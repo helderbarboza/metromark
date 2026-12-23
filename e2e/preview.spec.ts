@@ -502,7 +502,6 @@ test('factory reset restores MetroMark defaults and keeps sample bookmarks', asy
     gridView: 'classic',
     showDomains: true,
     originalFavicons: true,
-    reducedMotion: false,
     language: 'auto',
     backgroundMode: 'fullScreen',
     background: {
@@ -799,11 +798,11 @@ test('shader tile background clips the live canvas to tile shapes', async ({ pag
 })
 
 test('reduced motion disables shader parallax', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await start(page)
   const data = await presentation(page)
   data.settings = {
     ...data.settings,
-    reducedMotion: true,
     background: {
       type: 'shader',
       shaderId: 'flow',

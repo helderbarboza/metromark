@@ -513,7 +513,6 @@ describe('durable Undo', () => {
       patch: {
         density: 'compact',
         showDomains: false,
-        reducedMotion: true,
         originalFavicons: true,
       },
     })

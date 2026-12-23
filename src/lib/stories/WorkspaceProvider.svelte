@@ -15,7 +15,7 @@
   setWorkspace(() => ({
     dragging: state.dragging ?? false,
     selectedId: state.selectedId ?? null,
-    reducedMotion: state.reducedMotion ?? SETTINGS_DEFAULTS.reducedMotion,
+    reducedMotion: state.reducedMotion ?? false,
     originalFavicons: state.originalFavicons ?? SETTINGS_DEFAULTS.originalFavicons,
     tileBackground: state.tileBackground ?? (SETTINGS_DEFAULTS.backgroundMode === 'tile'),
     sizes: state.sizes ?? TILE_SIZES,

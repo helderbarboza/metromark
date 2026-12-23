@@ -7,7 +7,7 @@
   import FaviconImage from '$lib/components/molecules/FaviconImage.svelte'
   import TileShell from '$lib/components/molecules/TileShell.svelte'
   import { tileVariants } from '$lib/components/tile-variants'
-  import { APPEARANCE_DEFAULTS, SETTINGS_DEFAULTS } from '$lib/config'
+  import { APPEARANCE_DEFAULTS } from '$lib/config'
   import { FOLDER_COLUMNS, FOLDER_PREVIEW, FOLDER_ROWS } from '$lib/folder-preview'
   import { gridPlacements, layoutPlacements, titleRect, ZERO_RECT } from '$lib/folder-tile-layout'
   import { resolveTileColors } from '$lib/theme-colors'
@@ -44,7 +44,7 @@
     ? getWorkspace()
     : undefined
   const reducedMotion = $derived(
-    readWorkspace?.().reducedMotion ?? SETTINGS_DEFAULTS.reducedMotion,
+    readWorkspace?.().reducedMotion ?? false,
   )
 
   const motionDuration = $derived(reducedMotion ? 0 : MOTION_MS)

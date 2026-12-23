@@ -9,12 +9,12 @@
   import MetroGroup from '$lib/components/organisms/MetroGroup.svelte'
   import { Scrollbar } from '$lib/components/ui/scroll-area'
   import { gridViewDef } from '$lib/layout'
+  import { prefersReducedMotion } from '$lib/reduced-motion'
   import { getSnapshot } from '$lib/snapshot-context'
   import { cn } from '$lib/utils.js'
   import { SnapGridGroup } from '@snapgridjs/svelte'
   import { ScrollArea as ScrollAreaPrimitive } from 'bits-ui'
   import { tick } from 'svelte'
-  import { MediaQuery } from 'svelte/reactivity'
 
   export interface GroupInsertion {
     afterGroupId: string | null
@@ -82,8 +82,7 @@
   const def = $derived(gridViewDef(view))
   const rows = $derived(def.rows)
   const leadingInsertion = $derived(insertions.find(item => item.afterGroupId === null))
-  const osReducedMotion = new MediaQuery('(prefers-reduced-motion: reduce)')
-  const reducedMotion = $derived(snapshot?.settings.reducedMotion || osReducedMotion.current)
+  const reducedMotion = $derived(prefersReducedMotion.current)
 
   let containerEl = $state<HTMLDivElement | null>(null)
   let previousRect: DOMRect | null = null

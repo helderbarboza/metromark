@@ -40,7 +40,6 @@
   import LL from '$i18n/i18n-svelte'
   import BookmarkTile from '$lib/components/organisms/BookmarkTile.svelte'
   import FolderTile from '$lib/components/organisms/FolderTile.svelte'
-  import { SETTINGS_DEFAULTS } from '$lib/config'
   import { advanceGesture, releaseOutcome, startGesture } from '$lib/interaction'
   import { inspectLaunchUrl } from '$lib/launch-url'
   import { layoutItemStyle, sizeOf } from '$lib/layout'
@@ -89,7 +88,7 @@
   const dragging = $derived(readWorkspace?.().dragging ?? false)
   const tileBackground = $derived(readWorkspace?.().tileBackground ?? false)
   const selected = $derived((readWorkspace?.().selectedId ?? null) === id)
-  const reducedMotion = $derived(readWorkspace?.().reducedMotion ?? SETTINGS_DEFAULTS.reducedMotion)
+  const reducedMotion = $derived(readWorkspace?.().reducedMotion ?? false)
   let gesture = $state<Gesture | null>(null)
   let swallowClick = false
   const revealed = $derived(!dragging && gesture?.state === 'armed')

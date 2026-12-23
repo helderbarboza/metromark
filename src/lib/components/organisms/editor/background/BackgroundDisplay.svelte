@@ -5,7 +5,6 @@
   import BaseColorMode from '$lib/components/molecules/BaseColorMode.svelte'
   import SettingsRow from '$lib/components/molecules/SettingsRow.svelte'
   import SettingsSlider from '$lib/components/molecules/SettingsSlider.svelte'
-  import { Button } from '$lib/components/ui/button'
   import { Switch } from '$lib/components/ui/switch'
   import * as ToggleGroup from '$lib/components/ui/toggle-group'
   import { BACKGROUND_DEFAULTS, BACKGROUND_FIT_VALUES } from '$lib/config'
@@ -17,10 +16,9 @@
     busy: boolean
     reducedMotion: boolean
     onchange: (patch: BackgroundPatch) => void
-    onreduceMotion: () => void
   }
 
-  const { background, busy, reducedMotion, onchange, onreduceMotion }: Props = $props()
+  const { background, busy, reducedMotion, onchange }: Props = $props()
 
   const defaults = $derived(BACKGROUND_DEFAULTS[background.type])
   const idPrefix = $derived(`${background.type}-background`)
@@ -117,16 +115,3 @@
   format={value => `${Number(value.toFixed(2))}x`}
   onchange={parallaxZoom => onchange({ parallaxZoom })}
 />
-
-{#if reducedMotion}
-  <div class='px-4 pb-3'>
-    <Button
-      variant='link'
-      size='sm'
-      class='h-auto p-0 text-xs'
-      onclick={onreduceMotion}
-    >
-      {$LL.settings.reducedMotionLink()}
-    </Button>
-  </div>
-{/if}

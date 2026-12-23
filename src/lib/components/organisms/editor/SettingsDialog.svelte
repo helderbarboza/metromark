@@ -201,21 +201,6 @@
           </Select.Content>
         </Select.Root>
       </SettingsCard>
-      <SettingsCard
-        icon='pause'
-        title={$LL.settings.reduceMotion()}
-        helpText={$LL.settings.reduceMotionHelp()}
-        controlId='reduce-motion'
-      >
-        <Switch
-          id='reduce-motion'
-          aria-labelledby='reduce-motion-title'
-          aria-describedby='reduce-motion-help'
-          checked={settings.reducedMotion}
-          disabled={command.busy}
-          onCheckedChange={reducedMotion => setting({ reducedMotion })}
-        />
-      </SettingsCard>
     </Tabs.Content>
 
     <Tabs.Content value='appearance'>

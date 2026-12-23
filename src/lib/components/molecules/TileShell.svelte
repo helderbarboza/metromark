@@ -8,7 +8,6 @@
   import { tileVariants } from '$lib/components/tile-variants'
   import { tilt } from '$lib/components/tilt'
   import Button from '$lib/components/ui/button/button.svelte'
-  import { SETTINGS_DEFAULTS } from '$lib/config'
   import { TILE_SIZES } from '$lib/layout'
   import { resolveTileColors } from '$lib/theme-colors'
   import { cn } from '$lib/utils.js'
@@ -78,7 +77,7 @@
     ? getWorkspace()
     : undefined
   const allowedSizes = $derived(readWorkspace?.().sizes ?? TILE_SIZES)
-  const reducedMotion = $derived(readWorkspace?.().reducedMotion ?? SETTINGS_DEFAULTS.reducedMotion)
+  const reducedMotion = $derived(readWorkspace?.().reducedMotion ?? false)
 
   const isLink = $derived(as === 'a')
   const launchHref = $derived(href ?? tile.url ?? '')

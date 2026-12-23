@@ -818,14 +818,6 @@ type RootTranslation = {
 		 */
 		originalFaviconsHelp: string
 		/**
-		 * R​e​d​u​c​e​ ​m​o​t​i​o​n
-		 */
-		reduceMotion: string
-		/**
-		 * D​i​s​a​b​l​e​s​ ​t​i​l​e​,​ ​m​e​n​u​,​ ​a​n​d​ ​b​a​c​k​g​r​o​u​n​d​ ​a​n​i​m​a​t​i​o​n​s
-		 */
-		reduceMotionHelp: string
-		/**
 		 * R​e​s​e​t​ ​t​i​l​e​ ​l​a​y​o​u​t​s
 		 */
 		resetLayouts: string
@@ -1239,10 +1231,6 @@ type RootTranslation = {
 		 */
 		turnOnParallax: string
 		/**
-		 * R​e​d​u​c​e​ ​m​o​t​i​o​n​ ​i​s​ ​o​n
-		 */
-		reducedMotionLink: string
-		/**
 		 * A​p​p​l​i​e​s​ ​t​o​ ​t​h​e​ ​S​h​a​d​e​r​ ​b​a​c​k​g​r​o​u​n​d​.
 		 */
 		appliesToShader: string
@@ -1553,10 +1541,6 @@ type RootTranslation = {
 		 * I​n​v​a​l​i​d​ ​f​a​v​i​c​o​n​ ​s​e​t​t​i​n​g​.
 		 */
 		invalidFaviconSetting: string
-		/**
-		 * I​n​v​a​l​i​d​ ​m​o​t​i​o​n​ ​s​e​t​t​i​n​g​.
-		 */
-		invalidMotionSetting: string
 		/**
 		 * I​n​v​a​l​i​d​ ​b​a​c​k​g​r​o​u​n​d​ ​m​o​d​e​.
 		 */
@@ -2459,14 +2443,6 @@ export type TranslationFunctions = {
 		 */
 		originalFaviconsHelp: () => LocalizedString
 		/**
-		 * Reduce motion
-		 */
-		reduceMotion: () => LocalizedString
-		/**
-		 * Disables tile, menu, and background animations
-		 */
-		reduceMotionHelp: () => LocalizedString
-		/**
 		 * Reset tile layouts
 		 */
 		resetLayouts: () => LocalizedString
@@ -2875,10 +2851,6 @@ export type TranslationFunctions = {
 		 */
 		turnOnParallax: () => LocalizedString
 		/**
-		 * Reduce motion is on
-		 */
-		reducedMotionLink: () => LocalizedString
-		/**
 		 * Applies to the Shader background.
 		 */
 		appliesToShader: () => LocalizedString
@@ -3180,10 +3152,6 @@ export type TranslationFunctions = {
 		 * Invalid favicon setting.
 		 */
 		invalidFaviconSetting: () => LocalizedString
-		/**
-		 * Invalid motion setting.
-		 */
-		invalidMotionSetting: () => LocalizedString
 		/**
 		 * Invalid background mode.
 		 */

@@ -14,6 +14,7 @@
     rememberBackground,
   } from '$lib/background-selection'
   import CollapsibleSection from '$lib/components/molecules/CollapsibleSection.svelte'
+  import { prefersReducedMotion } from '$lib/reduced-motion'
   import { getSettingsContext } from '$lib/settings-context'
   import { shaderBenchmark } from '$lib/shaders/benchmark.svelte'
   import BackgroundDisplay from './background/BackgroundDisplay.svelte'
@@ -30,7 +31,7 @@
   const ctx = getSettingsContext()
   const settings = $derived(ctx().settings)
   const busy = $derived(ctx().busy)
-  const reducedMotion = $derived(settings.reducedMotion)
+  const reducedMotion = $derived(prefersReducedMotion.current)
   const type = $derived(settings.background.type)
 
   let cache = $state<BackgroundCache>({})
@@ -72,10 +73,6 @@
     ctx().update({
       background: mergeBackgroundSelection(settings.background, next, updated),
     })
-  }
-
-  function focusMotion() {
-    ctx().focusTab('general')
   }
 
   function focusPerformance() {
@@ -134,7 +131,6 @@
       {busy}
       {reducedMotion}
       onchange={update}
-      onreduceMotion={focusMotion}
     />
   </CollapsibleSection>
 {/if}
