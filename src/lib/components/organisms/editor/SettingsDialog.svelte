@@ -402,7 +402,7 @@
             aria-describedby='reset-layouts-help'
             onclick={() => send({ type: 'layout.reset' })}
           >
-            {$LL.settings.resetWithUndo()}
+            {$LL.settings.resetLayouts()}
           </Button>
         {:else}
           <Button id='reset-layouts' onclick={() => (confirmReset = true)}>
@@ -439,7 +439,7 @@
             aria-describedby='factory-reset-help'
             onclick={() => send({ type: 'factory.reset' })}
           >
-            {$LL.settings.resetMetroMark()}
+            {$LL.settings.factoryReset()}
           </Button>
         {:else}
           <Button

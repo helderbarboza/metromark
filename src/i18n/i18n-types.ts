@@ -818,7 +818,7 @@ type RootTranslation = {
 		 */
 		originalFaviconsHelp: string
 		/**
-		 * R​e​s​e​t​ ​t​i​l​e​ ​l​a​y​o​u​t​s
+		 * R​e​s​e​t​ ​l​a​y​o​u​t​s
 		 */
 		resetLayouts: string
 		/**
@@ -826,13 +826,9 @@ type RootTranslation = {
 		 */
 		layoutsHelp: string
 		/**
-		 * R​e​s​e​t​ ​t​i​l​e​ ​l​a​y​o​u​t​s​ ​f​o​r​ ​e​v​e​r​y​ ​f​o​l​d​e​r​?
+		 * R​e​s​e​t​ ​l​a​y​o​u​t​s​ ​f​o​r​ ​e​v​e​r​y​ ​f​o​l​d​e​r​?
 		 */
 		confirmResetHelp: string
-		/**
-		 * R​e​s​e​t​ ​w​i​t​h​ ​U​n​d​o
-		 */
-		resetWithUndo: string
 		/**
 		 * F​a​c​t​o​r​y​ ​r​e​s​e​t
 		 */
@@ -842,13 +838,9 @@ type RootTranslation = {
 		 */
 		factoryHelp: string
 		/**
-		 * R​e​s​e​t​ ​M​e​t​r​o​M​a​r​k​ ​t​o​ ​f​a​c​t​o​r​y​ ​d​e​f​a​u​l​t​s​?
+		 * F​a​c​t​o​r​y​ ​r​e​s​e​t​ ​M​e​t​r​o​M​a​r​k​?
 		 */
 		confirmFactoryHelp: string
-		/**
-		 * R​e​s​e​t​ ​M​e​t​r​o​M​a​r​k
-		 */
-		resetMetroMark: string
 		/**
 		 * D​E​M​O​ ​W​O​R​K​S​P​A​C​E
 		 */
@@ -2443,7 +2435,7 @@ export type TranslationFunctions = {
 		 */
 		originalFaviconsHelp: () => LocalizedString
 		/**
-		 * Reset tile layouts
+		 * Reset layouts
 		 */
 		resetLayouts: () => LocalizedString
 		/**
@@ -2451,13 +2443,9 @@ export type TranslationFunctions = {
 		 */
 		layoutsHelp: () => LocalizedString
 		/**
-		 * Reset tile layouts for every folder?
+		 * Reset layouts for every folder?
 		 */
 		confirmResetHelp: () => LocalizedString
-		/**
-		 * Reset with Undo
-		 */
-		resetWithUndo: () => LocalizedString
 		/**
 		 * Factory reset
 		 */
@@ -2467,13 +2455,9 @@ export type TranslationFunctions = {
 		 */
 		factoryHelp: () => LocalizedString
 		/**
-		 * Reset MetroMark to factory defaults?
+		 * Factory reset MetroMark?
 		 */
 		confirmFactoryHelp: () => LocalizedString
-		/**
-		 * Reset MetroMark
-		 */
-		resetMetroMark: () => LocalizedString
 		/**
 		 * DEMO WORKSPACE
 		 */
