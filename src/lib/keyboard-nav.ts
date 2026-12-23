@@ -5,6 +5,7 @@ export interface KeyboardNavDeps {
   isMenuOpen: () => boolean
   getDialog: () => DialogSpec | null
   closeDialog: () => void
+  toggleSettings: () => void
   getQuery: () => string
   clearQuery: () => void
   getUndos: () => HistorySummary[]
@@ -40,6 +41,11 @@ export class KeyboardNav {
       = event.target instanceof Element
         && (['INPUT', 'SELECT', 'TEXTAREA'].includes(event.target.tagName)
           || (event.target instanceof HTMLElement && event.target.isContentEditable))
+    if ((event.metaKey || event.ctrlKey) && event.key === ',') {
+      event.preventDefault()
+      this.#deps.toggleSettings()
+      return
+    }
     if ((event.key === 'F10' && event.shiftKey) || event.key === 'ContextMenu')
       this.kbMenu = true
     const inMenu

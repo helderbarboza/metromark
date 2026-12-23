@@ -216,6 +216,11 @@
     closeDialog: () => {
       dialog = null
     },
+    toggleSettings: () => {
+      dialog = dialog?.kind === 'settings'
+        ? null
+        : { kind: 'settings' }
+    },
     getQuery: () => query,
     clearQuery: () => {
       query = ''
