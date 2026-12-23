@@ -51,6 +51,8 @@
   />
 </Field.Field>
 
+<Field.Separator />
+
 {#if background.type === 'shader'}
   <Field.Field orientation='horizontal'>
     <Field.Content>

@@ -86,6 +86,8 @@
     </RadioGroup.Root>
   </Field.Set>
 
+  <Field.Separator />
+
   <Field.Field orientation='responsive'>
     <Field.Content>
       <Field.Title id='shader-fps-title'>
@@ -115,6 +117,8 @@
       {/each}
     </ToggleGroup.Root>
   </Field.Field>
+
+  <Field.Separator />
 
   <Field.Field orientation='horizontal'>
     <Field.Content>
@@ -149,6 +153,8 @@
       </div>
     </div>
   </Field.Field>
+
+  <Field.Separator />
 
   {#if shaderMetrics.current}
     {@const metrics = shaderMetrics.current}

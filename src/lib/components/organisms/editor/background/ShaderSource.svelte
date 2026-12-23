@@ -51,6 +51,9 @@
     {/each}
   </div>
 </div>
+
+<Field.Separator />
+
 <Field.Field orientation='horizontal'>
   <Field.Content>
     <Field.Title id='shader-mouse-title'>

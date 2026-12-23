@@ -370,6 +370,7 @@
 </div>
 
 {#if (background.url ?? '') !== ''}
+  <Field.Separator />
   <Field.Field orientation='horizontal'>
     <Field.Content>
       <Field.Title id='image-remove-title'>{$LL.settings.background.image.remove()}</Field.Title>

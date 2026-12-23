@@ -105,6 +105,7 @@
 </div>
 
 {#if isPlaylist}
+  <Field.Separator />
   <Field.Field orientation='responsive'>
     <Field.Content>
       <Field.Title id='youtube-playlist-order-title'>

@@ -57,6 +57,7 @@
   </ToggleGroup.Root>
 </Field.Field>
 {#if !auto}
+  <Field.Separator />
   <Field.Field orientation='horizontal'>
     <Field.Content>
       <Field.Label for={`${idPrefix}-color`} id={`${idPrefix}-color-title`}>

@@ -72,6 +72,8 @@
       {/each}
     </ToggleGroup.Root>
   </Field.Field>
+
+  <Field.Separator />
 {/if}
 
 <BaseColorMode
@@ -81,6 +83,8 @@
   {idPrefix}
   onchange={(auto, color) => onchange({ auto, color })}
 />
+
+<Field.Separator />
 
 <Field.Field orientation='horizontal'>
   <Field.Content>
@@ -118,6 +122,8 @@
   </div>
 </Field.Field>
 
+<Field.Separator />
+
 <Field.Field orientation='horizontal'>
   <Field.Content>
     <Field.Title id={`${background.type}-parallax-title`}>
@@ -138,6 +144,8 @@
     onCheckedChange={value => onchange({ parallax: value })}
   />
 </Field.Field>
+
+<Field.Separator />
 
 <Field.Field orientation='horizontal'>
   <Field.Content>

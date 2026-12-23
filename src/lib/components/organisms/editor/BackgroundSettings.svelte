@@ -89,6 +89,8 @@
 
   <BackgroundTypePicker value={type} {busy} onchange={selectBackground} />
 
+  <Field.Separator />
+
   <Field.Set>
     <Field.Legend>{$LL.settings.background.source.label()}</Field.Legend>
     <Field.Description>{$LL.settings.background.source.help()}</Field.Description>
@@ -118,6 +120,7 @@
   </Field.Set>
 
   {#if mediaBackground && hasMedia}
+    <Field.Separator />
     <Field.Set>
       <Field.Legend>{$LL.settings.background.display.label()}</Field.Legend>
       <Field.Description>{$LL.settings.background.display.help()}</Field.Description>
@@ -131,6 +134,7 @@
   {/if}
 
   {#if animatedBackground && hasMedia}
+    <Field.Separator />
     <Field.Set>
       <Field.Legend>{$LL.settings.background.playback.label()}</Field.Legend>
       <Field.Description>{$LL.settings.background.playback.help()}</Field.Description>
