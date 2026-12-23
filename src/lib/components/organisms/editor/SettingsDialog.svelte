@@ -68,6 +68,50 @@
     document.getElementById(`settings-tab-${tab}`)?.focus()
   }
 
+  async function cancelConfirmation() {
+    const returnId = confirmReset
+      ? 'reset-layouts'
+      : confirmFactory
+      ? 'factory-reset'
+      : confirmPreview
+      ? 'restore-sample'
+      : null
+    confirmReset = false
+    confirmFactory = false
+    confirmPreview = false
+    await tick()
+    if (returnId)
+      document.getElementById(returnId)?.focus()
+  }
+
+  function handleKeydown(event: KeyboardEvent) {
+    if (event.key !== 'Escape')
+      return
+    if (!confirmReset && !confirmFactory && !confirmPreview)
+      return
+    event.preventDefault()
+    void cancelConfirmation()
+  }
+
+  $effect(() => {
+    void activeTab
+    confirmReset = false
+    confirmFactory = false
+    confirmPreview = false
+  })
+
+  $effect(() => {
+    const confirmId = confirmReset
+      ? 'reset-layouts-cancel'
+      : confirmFactory
+      ? 'factory-reset-cancel'
+      : confirmPreview
+      ? 'confirm-demo-reset'
+      : null
+    if (confirmId)
+      document.getElementById(confirmId)?.focus()
+  })
+
   setSettingsContext(() => ({
     settings,
     busy: command.busy,
@@ -137,6 +181,8 @@
       : $LL.settings.factoryHelp(),
   )
 </script>
+
+<svelte:window onkeydowncapture={handleKeydown} />
 
 <Tabs.Root bind:value={activeTab} orientation='vertical' class='relative ml-4 min-h-0 flex-1 gap-0 divide-x'>
 
@@ -343,10 +389,13 @@
         icon='arrowReset'
         title={$LL.settings.resetLayouts()}
         helpText={layoutsHelp}
+        helpTextLive={confirmReset}
         controlId='reset-layouts'
       >
         {#if confirmReset}
-          <Button onclick={() => (confirmReset = false)}>{$LL.dialogs.cancel()}</Button>
+          <Button id='reset-layouts-cancel' onclick={cancelConfirmation}>
+            {$LL.dialogs.cancel()}
+          </Button>
           <Button
             variant='default'
             disabled={command.busy}
@@ -377,10 +426,11 @@
         icon='buildingFactory'
         title={$LL.settings.factoryReset()}
         helpText={factoryHelp}
+        helpTextLive={confirmFactory}
         controlId='factory-reset'
       >
         {#if confirmFactory}
-          <Button disabled={command.busy} onclick={() => (confirmFactory = false)}>
+          <Button id='factory-reset-cancel' disabled={command.busy} onclick={cancelConfirmation}>
             {$LL.dialogs.cancel()}
           </Button>
           <Button
@@ -414,11 +464,12 @@
       {$LL.settings.demoWorkspaceText()}
     </p>
     {#if confirmPreview}
-      <Button disabled={command.busy} onclick={resetPreview}>
+      <Button id='confirm-demo-reset' disabled={command.busy} onclick={resetPreview}>
         {$LL.settings.confirmDemoReset()}
       </Button>
     {:else}
       <button
+        id='restore-sample'
         class='bg-transparent p-0 text-xs text-(--primary)'
         onclick={() => (confirmPreview = true)}
       >

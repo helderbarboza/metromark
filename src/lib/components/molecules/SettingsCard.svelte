@@ -9,6 +9,7 @@
   interface BaseProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children'> {
     icon: IconName
     helpText?: string
+    helpTextLive?: boolean
     controlId: string
     children: Snippet
   }
@@ -20,6 +21,7 @@
 
   const {
     helpText,
+    helpTextLive = false,
     icon,
     title,
     label,
@@ -53,6 +55,7 @@
       {#if helpText}
         <Field.Description
           id={`${controlId}-help`}
+          aria-live={helpTextLive ? 'polite' : undefined}
           class='mt-0.5 text-[13px]/4 text-(--muted-foreground) last:mt-0.5'
         >
           {helpText}
