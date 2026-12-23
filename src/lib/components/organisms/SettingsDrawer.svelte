@@ -69,6 +69,7 @@
         size='icon'
         variant='ghost'
         title={$LL.settings.closeSettings()}
+        aria-label={$LL.settings.closeSettings()}
         onclick={onclose}
       >
         <Icon name='close' size={18} />
