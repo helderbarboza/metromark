@@ -7,7 +7,6 @@
     'catppuccin-latte': '#eff1f5',
     'github': '#ffffff',
     'one-light': '#fafafa',
-    'solarized-light': '#fdf6e3',
     'tokyo-night-light': '#d5d6db',
     'ayu-dark': '#0b0e14',
     'ayu-mirage': '#1f2430',

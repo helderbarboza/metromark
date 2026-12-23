@@ -57,10 +57,6 @@ function mixHex(fg, bg, t) {
 
 const MIN_CONTRAST = 4.5
 
-function foreground(theme) {
-  return theme.foregroundOverride ?? theme.base05
-}
-
 function surfaces(theme) {
   return [theme.base00, theme.base01]
 }
@@ -127,7 +123,7 @@ function mutedForeground(base, surfaceList, themeName) {
 
 function themeBlock(theme) {
   const surfaceList = surfaces(theme)
-  const text = foreground(theme)
+  const text = theme.base05
   assertContrast(text, surfaceList, 'foreground', theme.name)
   const selector = theme.mode === 'light'
     ? `:root[data-theme='${theme.name}'],\n.theme-preview[data-theme='${theme.name}'] {`
