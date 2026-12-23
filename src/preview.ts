@@ -15,12 +15,6 @@ import './styles.css'
 
 const RELOAD_KEY = 'metromark.preview.rebooted'
 
-/**
- * Seed one seeded profile into an already-wiped storage. Best effort:
- * an unknown profile id or a storage error leaves the built-in demo defaults
- * in place. The caller always reloads when the wipe succeeded, so the
- * pre-paint script and every import-time store read the seeded storage.
- */
 function seedProfile() {
   try {
     const requested = new URLSearchParams(window.location.search).get('profile')
@@ -48,20 +42,12 @@ function seedProfile() {
   }
 }
 
-/**
- * The demo starts clean on every visit: localStorage is wiped and the
- * requested profile is seeded, then the page reloads once so the pre-paint
- * script and the import-time stores read the seeded storage. A sessionStorage
- * marker breaks the reload into exactly one extra navigation per visit.
- * Returns true when a reload is pending and the app must not mount.
- */
 function ensureFreshBoot(): boolean {
   let bootToken = 'default'
   try {
     bootToken = new URLSearchParams(window.location.search).get('profile') ?? 'default'
   }
   catch {
-    // An unreadable URL falls back to the default boot token.
   }
   try {
     if (sessionStorage.getItem(RELOAD_KEY) === bootToken) {
@@ -72,7 +58,6 @@ function ensureFreshBoot(): boolean {
     sessionStorage.setItem(RELOAD_KEY, bootToken)
   }
   catch {
-    // sessionStorage or localStorage unavailable: mount anyway.
     return false
   }
   seedProfile()
@@ -84,7 +69,6 @@ const reloadPending = ensureFreshBoot()
 
 if (!reloadPending) {
   const settings = loadSettings()
-  // Suppress the preview-only "Demo" badge for published captures (`&clean=1`).
   const hideDemoBadge = new URLSearchParams(window.location.search).get('clean') === '1'
   mount(App, {
     target: document.getElementById('app')!,

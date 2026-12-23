@@ -53,16 +53,12 @@
         catch (error) {
           console.warn('Bundled demo favicon lookup failed; using the default fallback.', error)
         }
-        // Host not in the bundle: resolve it live so edited demo bookmarks
-        // get their icon without re-running the favicon generator. The
-        // s2 endpoint always serves an image; Google sees only the host.
         if (isFaviconEligible(pageUrl)) {
           try {
             const host = new URL(pageUrl.trim()).hostname
             return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=128`
           }
           catch {
-          // Fall through to the default fallback.
           }
         }
       }

@@ -2,12 +2,16 @@ import type { BookmarkNode, Snapshot } from '$lib/types'
 import { BACKGROUND_DEFAULTS } from '$lib/config'
 import { DEMO_PROFILES, isDemoProfileId } from '$lib/demo-profiles'
 import { DEMO_PROFILE_SPECS } from '$lib/demo-spec'
-import { overlaps, ROWS, SIZES } from '$lib/layout'
+import { overlaps, ROWS, SIZES, usedCols } from '$lib/layout'
+import { THEMES } from '$lib/themes'
 import { projectGroups } from '$lib/tree'
 import { describe, expect, it } from 'vitest'
 
 function flattenTree(nodes: BookmarkNode[]): BookmarkNode[] {
-  return nodes.flatMap(node => [node, ...flattenTree(node.children ?? [])])
+  return nodes.flatMap(node => [
+    node,
+    ...flattenTree(node.children ?? []),
+  ])
 }
 
 function snapshotOf(profile: (typeof DEMO_PROFILES)[keyof typeof DEMO_PROFILES]): Snapshot {
@@ -17,6 +21,7 @@ function snapshotOf(profile: (typeof DEMO_PROFILES)[keyof typeof DEMO_PROFILES])
     revision: 0,
     mode: 'preview',
     undos: [],
+    redos: [],
   }
 }
 
@@ -118,6 +123,81 @@ describe('demo profile specs', () => {
       expect(profile.data().appearance).not.toBe(profile.data().appearance)
     }
   })
+
+  it('mark at least one real folder as a group per profile', () => {
+    for (const profile of Object.values(DEMO_PROFILES)) {
+      const snapshot = snapshotOf(profile)
+      const folderIds = new Set(flattenTree(snapshot.tree)
+        .filter(node => node.children !== undefined)
+        .map(node => node.id))
+      const marks = Object.keys(snapshot.groups)
+      expect(marks.length, `${profile.id} has a group`).toBeGreaterThan(0)
+      for (const id of marks)
+        expect(folderIds.has(id), `${profile.id} group ${id} is a folder`).toBe(true)
+    }
+  })
+
+  it('never mark a folder that sits inside another marked folder', () => {
+    for (const profile of Object.values(DEMO_PROFILES)) {
+      const snapshot = snapshotOf(profile)
+      const parentOf = new Map<string, string>()
+      const walk = (nodes: BookmarkNode[], parentId?: string): void => {
+        for (const node of nodes) {
+          if (parentId !== undefined)
+            parentOf.set(node.id, parentId)
+          walk(node.children ?? [], node.id)
+        }
+      }
+      walk(snapshot.tree)
+      const marks = new Set(Object.keys(snapshot.groups))
+      for (const id of marks) {
+        let ancestorId = parentOf.get(id)
+        while (ancestorId !== undefined) {
+          expect(marks.has(ancestorId), `${profile.id} group ${id} is inside group ${ancestorId}`).toBe(false)
+          ancestorId = parentOf.get(ancestorId)
+        }
+      }
+    }
+  })
+
+  it('match each profile mode to its theme mode', () => {
+    for (const spec of DEMO_PROFILE_SPECS) {
+      const theme = THEMES.find(candidate => candidate.name === spec.theme)
+      expect(theme, `${spec.id} theme ${spec.theme} exists`).toBeDefined()
+      expect(theme?.mode, spec.id).toBe(spec.mode)
+    }
+  })
+
+  it('pack every marked group without holes or ragged rows', () => {
+    const problems: string[] = []
+    for (const profile of Object.values(DEMO_PROFILES)) {
+      const snapshot = snapshotOf(profile)
+      for (const group of projectGroups(snapshot)) {
+        if (!group.marked)
+          continue
+        const name = `${profile.id}/${group.path.join('/')}`
+        const width = usedCols(group.layout)
+        const height = group.layout.reduce((max, item) => Math.max(max, item.y + item.h), 0)
+        if (width === 0)
+          problems.push(`${name} has no content`)
+        for (let row = 0; row < height; row++) {
+          const covered: boolean[] = Array.from<boolean>({ length: width }).fill(false)
+          for (const item of group.layout) {
+            if (item.y <= row && row < item.y + item.h) {
+              for (let column = item.x; column < item.x + item.w; column++)
+                covered[column] = true
+            }
+          }
+          const holes = covered.flatMap((filled, column) => filled
+            ? []
+            : [column])
+          if (holes.length > 0)
+            problems.push(`${name} row ${row} of ${width} holes at ${holes.join(',')}`)
+        }
+      }
+    }
+    expect(problems).toEqual([])
+  })
 })
 
 describe('demo profile backgrounds', () => {
@@ -126,7 +206,10 @@ describe('demo profile backgrounds', () => {
       const profile = DEMO_PROFILES[spec.id]
       const { background } = profile.data().settings
       expect(background.type, spec.id).toBe(spec.background.type)
-      expect({ ...BACKGROUND_DEFAULTS[background.type], ...spec.background }).toEqual(background)
+      expect({
+        ...BACKGROUND_DEFAULTS[background.type],
+        ...spec.background,
+      }).toEqual(background)
     }
   })
 

@@ -1,7 +1,3 @@
-// Fetches the real favicons of every host referenced in src/lib/demo-spec.ts
-// and rewrites src/lib/demo-favicons.ts with data URLs.
-// Run this when the demo bookmark list changes. Demo favicons are bundled so the
-// web preview renders real site icons with no network requests at runtime.
 import { Buffer } from 'node:buffer'
 import { writeFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -23,14 +19,17 @@ function* urlsOf(nodes) {
 function hostsFromSpecs(specs) {
   const hosts = new Set()
   for (const spec of specs) {
-    for (const url of [...urlsOf(spec.bar), ...urlsOf(spec.other), ...urlsOf(spec.mobile ?? [])]) {
+    for (const url of [
+      ...urlsOf(spec.bar),
+      ...urlsOf(spec.other),
+      ...urlsOf(spec.mobile ?? []),
+    ]) {
       try {
         const host = new URL(url).hostname.replace(/^www\./, '').toLowerCase()
         if (host)
           hosts.add(host)
       }
       catch {
-        // Skip URLs that do not parse; the demo data is validated by tests anyway.
       }
     }
   }
@@ -113,7 +112,7 @@ const totalKb = [
   ...results.values(),
 ].reduce((sum, url) => sum + url.length, 0) / 1024
 console.log(`\nWrote ${OUTPUT}`)
-console.log(`${entries.length} favicons, ${Math.round(totalKb)} KB total`)
+console.log(`${results.size} favicons, ${Math.round(totalKb)} KB total`)
 if (failures.length > 0)
   console.warn(`Missing (${failures.length}): ${failures.join(', ')}`)
 process.exit(0)

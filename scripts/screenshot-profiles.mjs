@@ -1,8 +1,3 @@
-// Captures one screenshot per seeded demo profile into release/screenshots/.
-// Output names mirror the profile ids. The directory is gitignored scratch output.
-// The script reuses a server on 127.0.0.1:5173 when one responds.
-// Otherwise it starts `vite` on that port and stops it on exit.
-// Profile ids come from the same spec the preview uses; nothing to keep in sync.
 import { spawn } from 'node:child_process'
 import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
@@ -75,7 +70,7 @@ try {
     page.on('pageerror', error => problems.push(`pageerror: ${error.message}`))
     page.on('console', (message) => {
       if (message.type() === 'error')
-        problems.push(`console.error: ${message.text()}`)
+        problems.push(`console.error: ${message.text()} (${message.location().url})`)
     })
     await page.goto(`${BASE_URL}/?profile=${id}&clean=1`, { waitUntil: 'load' })
     await page.waitForSelector('[data-testid="metro-group"]', { timeout: 15_000 })
