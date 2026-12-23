@@ -72,7 +72,7 @@
       <Field.Separator />
 
       <Field.Set>
-        <Field.Legend variant='label'>Themes</Field.Legend>
+        <Field.Legend>Themes</Field.Legend>
         <Field.Description>Pick the colors used in light and dark mode</Field.Description>
         <div class='grid grid-cols-3 gap-2'>
           {#each ['Metro', 'Nord', 'Solar'] as theme (theme)}
@@ -179,7 +179,7 @@
       <Field.Separator />
 
       <Field.Set>
-        <Field.Legend variant='label'>Source</Field.Legend>
+        <Field.Legend>Source</Field.Legend>
         <Field.Description>Content for the selected background type.</Field.Description>
         <Field.Field orientation='responsive'>
           <Field.Content>

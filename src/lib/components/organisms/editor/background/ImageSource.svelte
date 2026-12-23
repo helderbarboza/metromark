@@ -360,18 +360,14 @@
       <Field.Description id='image-url-help' class='text-xs text-(--muted-foreground)'>
         {$LL.settings.background.image.addressHelp()}
       </Field.Description>
+      {#if urlError !== ''}
+        <Field.Error id='image-url-error' class='text-xs text-(--destructive)'>
+          {urlError}
+        </Field.Error>
+      {/if}
     </Field.Field>
   {/if}
 </div>
-
-{#if urlError !== ''}
-  <Field.Error
-    id='image-url-error'
-    class='border-t border-(--border) px-4 py-2 text-xs text-(--destructive)'
-  >
-    {urlError}
-  </Field.Error>
-{/if}
 
 {#if (background.url ?? '') !== ''}
   <Field.Field orientation='horizontal'>

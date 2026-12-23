@@ -38,51 +38,53 @@
 {/if}
 
 <Field.Set>
-  <Field.Legend variant='label'>{$LL.settings.advanced.shaderOptions()}</Field.Legend>
+  <Field.Legend>{$LL.settings.advanced.shaderOptions()}</Field.Legend>
 
-  <Field.Legend variant='label' id='shader-quality-title'>
-    {$LL.settings.advanced.performance.priority.label()}
-  </Field.Legend>
-  <Field.Description id='shader-quality-help'>
-    {$LL.settings.advanced.performance.priority.help()}
-  </Field.Description>
-  <RadioGroup.Root
-    value={quality}
-    disabled={busy}
-    aria-labelledby='shader-quality-title'
-    aria-describedby='shader-quality-help'
-    onValueChange={(next) => {
-      const quality = SHADER_QUALITY_VALUES.find(item => item === next)
-      if (quality)
-        onchange({ quality })
-    }}
-  >
-    {#each SHADER_QUALITY_VALUES as option (option)}
-      <Field.Label for={`shader-quality-${option}`}>
-        <Field.Field orientation='horizontal'>
-          <Field.Content>
-            <Field.Title>
-              {option === 'motion'
+  <Field.Set>
+    <Field.Legend variant='label' id='shader-quality-title'>
+      {$LL.settings.advanced.performance.priority.label()}
+    </Field.Legend>
+    <Field.Description id='shader-quality-help'>
+      {$LL.settings.advanced.performance.priority.help()}
+    </Field.Description>
+    <RadioGroup.Root
+      value={quality}
+      disabled={busy}
+      aria-labelledby='shader-quality-title'
+      aria-describedby='shader-quality-help'
+      onValueChange={(next) => {
+        const quality = SHADER_QUALITY_VALUES.find(item => item === next)
+        if (quality)
+          onchange({ quality })
+      }}
+    >
+      {#each SHADER_QUALITY_VALUES as option (option)}
+        <Field.Label for={`shader-quality-${option}`}>
+          <Field.Field orientation='horizontal'>
+            <Field.Content>
+              <Field.Title>
+                {option === 'motion'
+                  ? $LL.settings.advanced.performance.priority.frameRate()
+                  : $LL.settings.advanced.performance.priority.resolution()}
+              </Field.Title>
+              <Field.Description class='text-(--foreground) opacity-80'>
+                {option === 'motion'
+                  ? $LL.settings.advanced.performance.priority.frameRateHelp()
+                  : $LL.settings.advanced.performance.priority.resolutionHelp()}
+              </Field.Description>
+            </Field.Content>
+            <RadioGroup.Item
+              value={option}
+              id={`shader-quality-${option}`}
+              aria-label={option === 'motion'
                 ? $LL.settings.advanced.performance.priority.frameRate()
                 : $LL.settings.advanced.performance.priority.resolution()}
-            </Field.Title>
-            <Field.Description class='text-(--foreground) opacity-80'>
-              {option === 'motion'
-                ? $LL.settings.advanced.performance.priority.frameRateHelp()
-                : $LL.settings.advanced.performance.priority.resolutionHelp()}
-            </Field.Description>
-          </Field.Content>
-          <RadioGroup.Item
-            value={option}
-            id={`shader-quality-${option}`}
-            aria-label={option === 'motion'
-              ? $LL.settings.advanced.performance.priority.frameRate()
-              : $LL.settings.advanced.performance.priority.resolution()}
-          />
-        </Field.Field>
-      </Field.Label>
-    {/each}
-  </RadioGroup.Root>
+            />
+          </Field.Field>
+        </Field.Label>
+      {/each}
+    </RadioGroup.Root>
+  </Field.Set>
 
   <Field.Field orientation='responsive'>
     <Field.Content>

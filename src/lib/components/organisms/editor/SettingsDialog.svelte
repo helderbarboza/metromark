@@ -311,7 +311,7 @@
         <Field.Separator />
 
         <Field.Set>
-          <Field.Legend variant='label'>{$LL.settings.appearance.themes.label()}</Field.Legend>
+          <Field.Legend>{$LL.settings.appearance.themes.label()}</Field.Legend>
           <Field.Description>{$LL.settings.appearance.themes.help()}</Field.Description>
           <ThemeGallery bind:themes />
         </Field.Set>

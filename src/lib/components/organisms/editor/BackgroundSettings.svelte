@@ -90,7 +90,7 @@
   <BackgroundTypePicker value={type} {busy} onchange={selectBackground} />
 
   <Field.Set>
-    <Field.Legend variant='label'>{$LL.settings.background.source.label()}</Field.Legend>
+    <Field.Legend>{$LL.settings.background.source.label()}</Field.Legend>
     <Field.Description>{$LL.settings.background.source.help()}</Field.Description>
     {#if settings.background.type === 'color'}
       <ColorSource
@@ -119,7 +119,7 @@
 
   {#if mediaBackground && hasMedia}
     <Field.Set>
-      <Field.Legend variant='label'>{$LL.settings.background.display.label()}</Field.Legend>
+      <Field.Legend>{$LL.settings.background.display.label()}</Field.Legend>
       <Field.Description>{$LL.settings.background.display.help()}</Field.Description>
       <BackgroundDisplay
         background={mediaBackground}
@@ -132,7 +132,7 @@
 
   {#if animatedBackground && hasMedia}
     <Field.Set>
-      <Field.Legend variant='label'>{$LL.settings.background.playback.label()}</Field.Legend>
+      <Field.Legend>{$LL.settings.background.playback.label()}</Field.Legend>
       <Field.Description>{$LL.settings.background.playback.help()}</Field.Description>
       <BackgroundPlayback background={animatedBackground} {busy} onchange={update} />
     </Field.Set>
