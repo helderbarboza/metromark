@@ -28,11 +28,11 @@
       void tick().then(() => {
         const selected = drawer?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
           ?? drawer?.querySelector<HTMLElement>('[role="tab"]')
-        selected?.focus()
+        selected?.focus({ preventScroll: true })
       })
     }
     else if (opener) {
-      opener.focus()
+      opener.focus({ preventScroll: true })
       opener = null
     }
   })
@@ -43,12 +43,11 @@
   class={[
     `flex h-dvh w-(--settings-width) shrink-0 flex-col overflow-hidden
     border-l border-(--border) bg-(--card) text-(--foreground) shadow-(--shadow)
-    max-sm:w-full
+    [--settings-width:min(40rem,calc(100vw_-_4rem))] max-sm:[--settings-width:100vw]
     transition-[margin-right,opacity] duration-300
     will-change-[margin-right,opacity] motion-reduce:transition-none`,
     !open && '-mr-(--settings-width) opacity-0 pointer-events-none',
   ].filter(Boolean).join(' ')}
-  style='--settings-width: min(40rem, calc(100vw - 4rem))'
   aria-label={$LL.settings.settings()}
   aria-hidden={!open}
   inert={!open}
