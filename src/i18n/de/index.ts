@@ -212,8 +212,8 @@ const de: Translation = {
       themes: {
         label: 'Themes',
         help: 'Wähle die Farben für den hellen und dunklen Modus',
-        light: 'helles Theme',
-        dark: 'dunkles Theme',
+        light: 'Helles Theme',
+        dark: 'Dunkles Theme',
       },
     },
     tiles: {

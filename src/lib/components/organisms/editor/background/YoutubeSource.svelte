@@ -7,6 +7,7 @@
   import * as ToggleGroup from '$lib/components/ui/toggle-group'
   import { BACKGROUND_DEFAULTS, PLAYLIST_ORDER_VALUES } from '$lib/config'
   import { getT } from '$lib/locale'
+  import { settingsRowClass } from '$lib/settings-field'
   import { parseYouTubeBackgroundTarget, validateYoutubeUrl } from '$lib/youtube'
 
   interface Props {
@@ -48,7 +49,7 @@
   }
 </script>
 
-<div class='px-4 py-3'>
+<div class='py-3'>
   <Field.Field class='mt-1 gap-2'>
     <Field.Label
       for='youtube-url'
@@ -105,8 +106,7 @@
 </div>
 
 {#if isPlaylist}
-  <Field.Separator />
-  <Field.Field orientation='responsive'>
+  <Field.Field orientation='responsive' class={settingsRowClass}>
     <Field.Content>
       <Field.Title id='youtube-playlist-order-title'>
         {$LL.settings.background.playback.playlistOrder.label()}

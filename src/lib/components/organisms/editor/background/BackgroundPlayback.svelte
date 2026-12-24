@@ -8,6 +8,7 @@
   import { Switch } from '$lib/components/ui/switch'
   import * as ToggleGroup from '$lib/components/ui/toggle-group'
   import { BACKGROUND_DEFAULTS, PLAYBACK_RATE_VALUES } from '$lib/config'
+  import { settingsRowClass } from '$lib/settings-field'
   import { createSliderCommit } from '$lib/slider-commit.svelte'
 
   interface Props {
@@ -32,7 +33,7 @@
   })
 </script>
 
-<Field.Field orientation='horizontal'>
+<Field.Field orientation='horizontal' class={settingsRowClass}>
   <Field.Content>
     <Field.Title id={`${background.type}-paused-title`}>
       {$LL.settings.background.shader.pause.label()}
@@ -51,10 +52,8 @@
   />
 </Field.Field>
 
-<Field.Separator />
-
 {#if background.type === 'shader'}
-  <Field.Field orientation='horizontal'>
+  <Field.Field orientation='horizontal' class={settingsRowClass}>
     <Field.Content>
       <Field.Title id='shader-speed-title'>
         {$LL.settings.background.shader.speed.label()}
@@ -97,7 +96,7 @@
     </div>
   </Field.Field>
 {:else}
-  <Field.Field orientation='responsive'>
+  <Field.Field orientation='responsive' class={settingsRowClass}>
     <Field.Content>
       <Field.Title id='youtube-speed-title'>
         {$LL.settings.background.playback.speed.label()}

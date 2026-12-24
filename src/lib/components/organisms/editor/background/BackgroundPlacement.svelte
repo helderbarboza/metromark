@@ -4,6 +4,7 @@
   import * as Field from '$lib/components/ui/field'
   import * as ToggleGroup from '$lib/components/ui/toggle-group'
   import { BACKGROUND_MODE_VALUES } from '$lib/config'
+  import { settingsRowClass } from '$lib/settings-field'
 
   type BackgroundMode = NonNullable<Settings['backgroundMode']>
 
@@ -18,7 +19,7 @@
   const selected = $derived(value ?? 'fullScreen')
 </script>
 
-<Field.Field orientation='responsive'>
+<Field.Field orientation='responsive' class={settingsRowClass}>
   <Field.Content>
     <Field.Title id='background-mode-title'>
       {$LL.settings.background.placement.label()}

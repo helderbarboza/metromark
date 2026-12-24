@@ -3,6 +3,7 @@
   import ColorInput from '$lib/components/atoms/ColorInput.svelte'
   import * as Field from '$lib/components/ui/field'
   import * as ToggleGroup from '$lib/components/ui/toggle-group'
+  import { settingsRowClass } from '$lib/settings-field'
 
   interface Props {
     auto: boolean
@@ -26,7 +27,7 @@
   }
 </script>
 
-<Field.Field orientation='responsive'>
+<Field.Field orientation='responsive' class={settingsRowClass}>
   <Field.Content>
     <Field.Title id={`${idPrefix}-source-title`}>
       {$LL.settings.background.color.label()}
@@ -57,8 +58,7 @@
   </ToggleGroup.Root>
 </Field.Field>
 {#if !auto}
-  <Field.Separator />
-  <Field.Field orientation='horizontal'>
+  <Field.Field orientation='horizontal' class={settingsRowClass}>
     <Field.Content>
       <Field.Label for={`${idPrefix}-color`} id={`${idPrefix}-color-title`}>
         {$LL.settings.background.color.customColor()}

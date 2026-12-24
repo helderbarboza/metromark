@@ -64,7 +64,7 @@ Stories stay in `src/lib/stories/`. Story `title` matches the level directory, f
 | `molecules/ColorSwatches.svelte` | Color swatch picker. |
 | `molecules/BaseColorMode.svelte` | Custom base color control. |
 | `molecules/FolderSelect.svelte` | Folder picker for commands. |
-| `molecules/ThemePreview.svelte` | Theme preview card. |
+| `molecules/ThemeSelect.svelte` | Light or dark theme select. |
 | `molecules/ShaderThumb.svelte` | Shader thumbnail. |
 
 ### Organisms
@@ -87,7 +87,6 @@ Stories stay in `src/lib/stories/`. Story `title` matches the level directory, f
 | `organisms/editor/PerformanceSettings.svelte` | Shader performance section in Advanced. |
 | `organisms/editor/background/*` | Presentational Background sections: placement, type, sources, display, playback and shader status. |
 | `organisms/SettingsDrawer.svelte` | Settings drawer. |
-| `organisms/editor/ThemeGallery.svelte` | Theme picker gallery. |
 | `organisms/editor/*Dialog.svelte` | Appearance, Bookmark, Copy, Delete, Destination and Folder dialogs, and the settings dialog. |
 
 ### Not in the hierarchy

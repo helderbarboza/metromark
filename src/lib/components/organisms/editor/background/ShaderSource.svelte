@@ -6,6 +6,7 @@
   import * as Field from '$lib/components/ui/field'
   import { Switch } from '$lib/components/ui/switch'
   import { BACKGROUND_DEFAULTS } from '$lib/config'
+  import { settingsRowClass } from '$lib/settings-field'
   import { NONE_SHADER_ID, shaderList } from '$lib/shaders'
 
   interface Props {
@@ -30,7 +31,7 @@
   const nonePressed = $derived(background.shaderId === NONE_SHADER_ID)
 </script>
 
-<div class='p-4'>
+<div class='py-3'>
   <div class='grid grid-cols-2 gap-2'>
     <ShaderThumb
       shader={null}
@@ -52,9 +53,7 @@
   </div>
 </div>
 
-<Field.Separator />
-
-<Field.Field orientation='horizontal'>
+<Field.Field orientation='horizontal' class={settingsRowClass}>
   <Field.Content>
     <Field.Title id='shader-mouse-title'>
       {$LL.settings.background.shader.mouse.label()}

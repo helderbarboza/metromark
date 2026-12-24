@@ -778,11 +778,11 @@ type RootTranslation = {
 				 */
 				help: string
 				/**
-				 * l​i​g​h​t​ ​t​h​e​m​e
+				 * L​i​g​h​t​ ​t​h​e​m​e
 				 */
 				light: string
 				/**
-				 * d​a​r​k​ ​t​h​e​m​e
+				 * D​a​r​k​ ​t​h​e​m​e
 				 */
 				dark: string
 			}
@@ -2505,11 +2505,11 @@ export type TranslationFunctions = {
 				 */
 				help: () => LocalizedString
 				/**
-				 * light theme
+				 * Light theme
 				 */
 				light: () => LocalizedString
 				/**
-				 * dark theme
+				 * Dark theme
 				 */
 				dark: () => LocalizedString
 			}

@@ -8,6 +8,7 @@
   import { Switch } from '$lib/components/ui/switch'
   import * as ToggleGroup from '$lib/components/ui/toggle-group'
   import { BACKGROUND_DEFAULTS, BACKGROUND_FIT_VALUES } from '$lib/config'
+  import { settingsRowClass } from '$lib/settings-field'
   import { createSliderCommit } from '$lib/slider-commit.svelte'
 
   type Fit = typeof BACKGROUND_FIT_VALUES[number]
@@ -45,7 +46,7 @@
 </script>
 
 {#if showFit && 'fit' in background}
-  <Field.Field orientation='horizontal'>
+  <Field.Field orientation='horizontal' class={settingsRowClass}>
     <Field.Content>
       <Field.Title id={`${background.type}-fit-title`}>
         {$LL.settings.background.display.fit.label()}
@@ -72,8 +73,6 @@
       {/each}
     </ToggleGroup.Root>
   </Field.Field>
-
-  <Field.Separator />
 {/if}
 
 <BaseColorMode
@@ -84,9 +83,7 @@
   onchange={(auto, color) => onchange({ auto, color })}
 />
 
-<Field.Separator />
-
-<Field.Field orientation='horizontal'>
+<Field.Field orientation='horizontal' class={settingsRowClass}>
   <Field.Content>
     <Field.Title id={`${background.type}-opacity-title`}>
       {$LL.settings.background.display.opacity.label()}
@@ -122,9 +119,7 @@
   </div>
 </Field.Field>
 
-<Field.Separator />
-
-<Field.Field orientation='horizontal'>
+<Field.Field orientation='horizontal' class={settingsRowClass}>
   <Field.Content>
     <Field.Title id={`${background.type}-parallax-title`}>
       {$LL.settings.background.display.parallax.label()}
@@ -145,9 +140,7 @@
   />
 </Field.Field>
 
-<Field.Separator />
-
-<Field.Field orientation='horizontal'>
+<Field.Field orientation='horizontal' class={settingsRowClass}>
   <Field.Content>
     <Field.Title id={`${background.type}-parallax-zoom-title`}>
       {$LL.settings.background.display.parallax.zoom()}

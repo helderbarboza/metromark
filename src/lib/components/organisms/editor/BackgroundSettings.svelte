@@ -16,6 +16,7 @@
   import * as Field from '$lib/components/ui/field'
   import { prefersReducedMotion } from '$lib/reduced-motion'
   import { getSettingsContext } from '$lib/settings-context'
+  import { settingsSetClass } from '$lib/settings-field'
   import { shaderBenchmark } from '$lib/shaders/benchmark.svelte'
   import BackgroundDisplay from './background/BackgroundDisplay.svelte'
   import BackgroundPlacement from './background/BackgroundPlacement.svelte'
@@ -81,17 +82,17 @@
 </script>
 
 <Field.Group>
-  <BackgroundPlacement
-    value={settings.backgroundMode}
-    {busy}
-    onchange={backgroundMode => ctx().update({ backgroundMode })}
-  />
+  <Field.Set class={settingsSetClass}>
+    <BackgroundPlacement
+      value={settings.backgroundMode}
+      {busy}
+      onchange={backgroundMode => ctx().update({ backgroundMode })}
+    />
 
-  <BackgroundTypePicker value={type} {busy} onchange={selectBackground} />
+    <BackgroundTypePicker value={type} {busy} onchange={selectBackground} />
+  </Field.Set>
 
-  <Field.Separator />
-
-  <Field.Set>
+  <Field.Set class={settingsSetClass}>
     <Field.Legend>{$LL.settings.background.source.label()}</Field.Legend>
     <Field.Description>{$LL.settings.background.source.help()}</Field.Description>
     {#if settings.background.type === 'color'}
@@ -120,8 +121,7 @@
   </Field.Set>
 
   {#if mediaBackground && hasMedia}
-    <Field.Separator />
-    <Field.Set>
+    <Field.Set class={settingsSetClass}>
       <Field.Legend>{$LL.settings.background.display.label()}</Field.Legend>
       <Field.Description>{$LL.settings.background.display.help()}</Field.Description>
       <BackgroundDisplay
@@ -134,8 +134,7 @@
   {/if}
 
   {#if animatedBackground && hasMedia}
-    <Field.Separator />
-    <Field.Set>
+    <Field.Set class={settingsSetClass}>
       <Field.Legend>{$LL.settings.background.playback.label()}</Field.Legend>
       <Field.Description>{$LL.settings.background.playback.help()}</Field.Description>
       <BackgroundPlayback background={animatedBackground} {busy} onchange={update} />

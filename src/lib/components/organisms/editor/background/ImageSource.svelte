@@ -16,6 +16,7 @@
   import { BACKGROUND_DEFAULTS } from '$lib/config'
   import { getT } from '$lib/locale'
   import { deleteBackgroundMedia, saveBackgroundMedia } from '$lib/media-store'
+  import { settingsRowClass } from '$lib/settings-field'
 
   type ImageSourceTab = 'upload' | 'url'
 
@@ -246,7 +247,7 @@
   }
 </script>
 
-<div class='px-4 py-3'>
+<div class='py-3'>
   <ToggleGroup.Root
     type='single'
     id='image-source'
@@ -370,8 +371,7 @@
 </div>
 
 {#if (background.url ?? '') !== ''}
-  <Field.Separator />
-  <Field.Field orientation='horizontal'>
+  <Field.Field orientation='horizontal' class={settingsRowClass}>
     <Field.Content>
       <Field.Title id='image-remove-title'>{$LL.settings.background.image.remove()}</Field.Title>
       <Field.Description id='image-remove-help'>

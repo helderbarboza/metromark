@@ -212,8 +212,8 @@ const en = {
       themes: {
         label: 'Themes',
         help: 'Pick the colors used in light and dark mode',
-        light: 'light theme',
-        dark: 'dark theme',
+        light: 'Light theme',
+        dark: 'Dark theme',
       },
     },
     tiles: {

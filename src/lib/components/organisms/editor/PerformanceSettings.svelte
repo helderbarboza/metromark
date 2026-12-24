@@ -7,6 +7,7 @@
   import { Slider } from '$lib/components/ui/slider'
   import * as ToggleGroup from '$lib/components/ui/toggle-group'
   import { BACKGROUND_DEFAULTS, SHADER_QUALITY_VALUES } from '$lib/config'
+  import { settingsRowClass, settingsSetClass } from '$lib/settings-field'
   import { shaderMetrics } from '$lib/shaders/metrics.svelte'
   import { levelFps, levelFrame, levelWorst } from '$lib/shaders/quality'
   import { createSliderCommit } from '$lib/slider-commit.svelte'
@@ -37,7 +38,7 @@
   </p>
 {/if}
 
-<Field.Set>
+<Field.Set class={settingsSetClass}>
   <Field.Legend>{$LL.settings.advanced.shaderOptions()}</Field.Legend>
 
   <Field.Set>
@@ -67,7 +68,7 @@
                   ? $LL.settings.advanced.performance.priority.frameRate()
                   : $LL.settings.advanced.performance.priority.resolution()}
               </Field.Title>
-              <Field.Description class='text-(--foreground) opacity-80'>
+              <Field.Description>
                 {option === 'motion'
                   ? $LL.settings.advanced.performance.priority.frameRateHelp()
                   : $LL.settings.advanced.performance.priority.resolutionHelp()}
@@ -86,9 +87,7 @@
     </RadioGroup.Root>
   </Field.Set>
 
-  <Field.Separator />
-
-  <Field.Field orientation='responsive'>
+  <Field.Field orientation='responsive' class={settingsRowClass}>
     <Field.Content>
       <Field.Title id='shader-fps-title'>
         {$LL.settings.advanced.performance.maximumFps.label()}
@@ -118,9 +117,7 @@
     </ToggleGroup.Root>
   </Field.Field>
 
-  <Field.Separator />
-
-  <Field.Field orientation='horizontal'>
+  <Field.Field orientation='horizontal' class={settingsRowClass}>
     <Field.Content>
       <Field.Title id='shader-render-scale-title'>
         {$LL.settings.advanced.performance.renderScale.label()}
@@ -153,8 +150,6 @@
       </div>
     </div>
   </Field.Field>
-
-  <Field.Separator />
 
   {#if shaderMetrics.current}
     {@const metrics = shaderMetrics.current}

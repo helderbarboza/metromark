@@ -6,6 +6,7 @@
   import * as RadioGroup from '$lib/components/ui/radio-group'
   import { Switch } from '$lib/components/ui/switch'
   import * as ToggleGroup from '$lib/components/ui/toggle-group'
+  import { settingsRowClass, settingsSetClass } from '$lib/settings-field'
   import { defineMeta } from '@storybook/addon-svelte-csf'
 
   const { Story } = defineMeta({
@@ -18,8 +19,8 @@
 <Story name='General tab'>
   <div class='w-180 max-w-full'>
     <Field.Group>
-      <Field.Set>
-        <Field.Field orientation='responsive'>
+      <Field.Set class={settingsSetClass}>
+        <Field.Field orientation='responsive' class={settingsRowClass}>
           <Field.Content>
             <Field.Label for='story-language' id='story-language-title'>Language</Field.Label>
             <Field.Description id='story-language-help'>
@@ -47,8 +48,8 @@
 <Story name='Appearance tab'>
   <div class='w-180 max-w-full'>
     <Field.Group>
-      <Field.Set>
-        <Field.Field orientation='responsive'>
+      <Field.Set class={settingsSetClass}>
+        <Field.Field orientation='responsive' class={settingsRowClass}>
           <Field.Content>
             <Field.Title id='story-mode-title'>Mode</Field.Title>
             <Field.Description id='story-mode-help'>
@@ -69,9 +70,7 @@
         </Field.Field>
       </Field.Set>
 
-      <Field.Separator />
-
-      <Field.Set>
+      <Field.Set class={settingsSetClass}>
         <Field.Legend>Themes</Field.Legend>
         <Field.Description>Pick the colors used in light and dark mode</Field.Description>
         <div class='grid grid-cols-3 gap-2'>
@@ -95,7 +94,7 @@
 <Story name='Tiles tab'>
   <div class='w-180 max-w-full'>
     <Field.Group>
-      <Field.Set>
+      <Field.Set class={settingsSetClass}>
         <Field.Legend variant='label' id='story-grid-title'>Grid view</Field.Legend>
         <Field.Description id='story-grid-help'>
           Classic spreads tiles across the board; Dock packs them along the bottom edge
@@ -110,10 +109,10 @@
             { value: 'dock', title: 'Dock', help: 'Packs tiles along the bottom edge' },
           ] as option (option.value)}
             <Field.Label for={`story-grid-${option.value}`}>
-              <Field.Field orientation='horizontal'>
+              <Field.Field orientation='horizontal' class={settingsRowClass}>
                 <Field.Content>
                   <Field.Title>{option.title}</Field.Title>
-                  <Field.Description class='text-(--foreground) opacity-80'>
+                  <Field.Description>
                     {option.help}
                   </Field.Description>
                 </Field.Content>
@@ -128,10 +127,8 @@
         </RadioGroup.Root>
       </Field.Set>
 
-      <Field.Separator />
-
-      <Field.Set>
-        <Field.Field orientation='horizontal'>
+      <Field.Set class={settingsSetClass}>
+        <Field.Field orientation='horizontal' class={settingsRowClass}>
           <Field.Content>
             <Field.Label for='story-domains' id='story-domains-title'>
               Show website addresses
@@ -155,8 +152,8 @@
 <Story name='Background tab'>
   <div class='w-180 max-w-full'>
     <Field.Group>
-      <Field.Set>
-        <Field.Field orientation='responsive'>
+      <Field.Set class={settingsSetClass}>
+        <Field.Field orientation='responsive' class={settingsRowClass}>
           <Field.Content>
             <Field.Title id='story-placement-title'>Background placement</Field.Title>
             <Field.Description id='story-placement-help'>
@@ -176,12 +173,10 @@
         </Field.Field>
       </Field.Set>
 
-      <Field.Separator />
-
-      <Field.Set>
+      <Field.Set class={settingsSetClass}>
         <Field.Legend>Source</Field.Legend>
         <Field.Description>Content for the selected background type.</Field.Description>
-        <Field.Field orientation='responsive'>
+        <Field.Field orientation='responsive' class={settingsRowClass}>
           <Field.Content>
             <Field.Title id='story-color-title'>Background color</Field.Title>
             <Field.Description id='story-color-help'>
@@ -206,7 +201,7 @@
 <Story name='Advanced tab'>
   <div class='w-180 max-w-full'>
     <Field.Group>
-      <Field.Set>
+      <Field.Set class={settingsSetClass}>
         <Field.Legend variant='label' id='story-quality-title'>Shader options</Field.Legend>
         <Field.Description id='story-quality-help'>
           Prioritize frame rate or render resolution
@@ -221,10 +216,10 @@
             { value: 'detail', title: 'Resolution', help: 'Sharper image, lower frame rate' },
           ] as option (option.value)}
             <Field.Label for={`story-quality-${option.value}`}>
-              <Field.Field orientation='horizontal'>
+              <Field.Field orientation='horizontal' class={settingsRowClass}>
                 <Field.Content>
                   <Field.Title>{option.title}</Field.Title>
-                  <Field.Description class='text-(--foreground) opacity-80'>
+                  <Field.Description>
                     {option.help}
                   </Field.Description>
                 </Field.Content>
@@ -239,10 +234,8 @@
         </RadioGroup.Root>
       </Field.Set>
 
-      <Field.Separator />
-
-      <Field.Set>
-        <Field.Field orientation='responsive'>
+      <Field.Set class={settingsSetClass}>
+        <Field.Field orientation='responsive' class={settingsRowClass}>
           <Field.Content>
             <Field.Title id='story-factory-title'>Factory reset</Field.Title>
             <Field.Description id='story-factory-help'>

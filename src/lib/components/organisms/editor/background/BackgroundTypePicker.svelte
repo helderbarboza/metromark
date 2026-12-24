@@ -6,6 +6,7 @@
   import Icon from '$lib/components/atoms/Icon.svelte'
   import * as Field from '$lib/components/ui/field'
   import * as Select from '$lib/components/ui/select'
+  import { settingsRowClass } from '$lib/settings-field'
 
   interface Props {
     value: BackgroundType
@@ -23,7 +24,7 @@
   }
 </script>
 
-<Field.Field orientation='responsive'>
+<Field.Field orientation='responsive' class={settingsRowClass}>
   <Field.Content>
     <Field.Label for='background-type' id='background-type-title'>
       {$LL.settings.background.type.label()}

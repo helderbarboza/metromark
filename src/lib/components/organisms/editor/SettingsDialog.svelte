@@ -6,14 +6,13 @@
   import type { IconName } from '$lib/icons'
   import type { GridView } from '$lib/layout'
   import type { LanguageSetting } from '$lib/locale'
-  import type { ThemeSelections } from '$lib/theme-picker'
   import type { Command, Settings } from '$lib/types'
   import LL from '$i18n/i18n-svelte'
   import { patchBackground } from '$lib/background-selection'
   import Icon from '$lib/components/atoms/Icon.svelte'
   import DialogError from '$lib/components/molecules/DialogError.svelte'
+  import ThemeSelect from '$lib/components/molecules/ThemeSelect.svelte'
   import { createDialogCommand } from '$lib/components/organisms/editor/dialog-command.svelte'
-  import ThemeGallery from '$lib/components/organisms/editor/ThemeGallery.svelte'
   import { Button } from '$lib/components/ui/button'
   import * as Field from '$lib/components/ui/field'
   import * as RadioGroup from '$lib/components/ui/radio-group'
@@ -25,7 +24,7 @@
   import { GRID_VIEW_IDS, isGridView } from '$lib/layout'
   import { APP_LOCALES, isLanguageSetting, LANGUAGE_NATIVE_NAMES, resolveLocale } from '$lib/locale'
   import { setSettingsContext } from '$lib/settings-context'
-  import { getThemeSelections } from '$lib/theme-picker'
+  import { settingsRowClass, settingsSetClass } from '$lib/settings-field'
   import { setMode, systemPrefersMode, userPrefersMode } from 'mode-watcher'
   import { tick } from 'svelte'
   import BackgroundSettings from './BackgroundSettings.svelte'
@@ -174,8 +173,6 @@
     },
   ])
 
-  let themes: ThemeSelections = $state(getThemeSelections())
-
   const systemsCaption = $derived(
     systemPrefersMode.current === 'dark'
       ? $LL.settings.appearance.mode.dark()
@@ -230,8 +227,8 @@
   >
     <Tabs.Content value='general'>
       <Field.Group>
-        <Field.Set>
-          <Field.Field orientation='responsive'>
+        <Field.Set class={settingsSetClass}>
+          <Field.Field orientation='responsive' class={settingsRowClass}>
             <Field.Content>
               <Field.Label for='language' id='language-title'>
                 {$LL.settings.general.language.label()}
@@ -277,8 +274,8 @@
 
     <Tabs.Content value='appearance'>
       <Field.Group>
-        <Field.Set>
-          <Field.Field orientation='responsive'>
+        <Field.Set class={settingsSetClass}>
+          <Field.Field orientation='responsive' class={settingsRowClass}>
             <Field.Content>
               <Field.Title id='app-mode-title'>{$LL.settings.appearance.mode.label()}</Field.Title>
               <Field.Description id='app-mode-help'>
@@ -308,19 +305,18 @@
           </Field.Field>
         </Field.Set>
 
-        <Field.Separator />
-
-        <Field.Set>
+        <Field.Set class={settingsSetClass}>
           <Field.Legend>{$LL.settings.appearance.themes.label()}</Field.Legend>
           <Field.Description>{$LL.settings.appearance.themes.help()}</Field.Description>
-          <ThemeGallery bind:themes />
+          <ThemeSelect mode='light' />
+          <ThemeSelect mode='dark' />
         </Field.Set>
       </Field.Group>
     </Tabs.Content>
 
     <Tabs.Content value='tiles'>
       <Field.Group>
-        <Field.Set>
+        <Field.Set class={settingsSetClass}>
           <Field.Legend variant='label' id='grid-view-title'>
             {$LL.settings.tiles.gridView.label()}
           </Field.Legend>
@@ -343,7 +339,7 @@
                 <Field.Field orientation='horizontal'>
                   <Field.Content>
                     <Field.Title>{gridViewLabels[view]()}</Field.Title>
-                    <Field.Description class='text-(--foreground) opacity-80'>
+                    <Field.Description>
                       {gridViewHelp[view]()}
                     </Field.Description>
                   </Field.Content>
@@ -358,9 +354,7 @@
           </RadioGroup.Root>
         </Field.Set>
 
-        <Field.Separator />
-
-        <Field.Set>
+        <Field.Set class={settingsSetClass}>
           <Field.Legend variant='label' id='tile-density-title'>
             {$LL.settings.tiles.density.label()}
           </Field.Legend>
@@ -384,7 +378,7 @@
                 <Field.Field orientation='horizontal'>
                   <Field.Content>
                     <Field.Title>{densityLabels[density]()}</Field.Title>
-                    <Field.Description class='text-(--foreground) opacity-80'>
+                    <Field.Description>
                       {densityHelp[density]()}
                     </Field.Description>
                   </Field.Content>
@@ -399,10 +393,8 @@
           </RadioGroup.Root>
         </Field.Set>
 
-        <Field.Separator />
-
-        <Field.Set>
-          <Field.Field orientation='horizontal'>
+        <Field.Set class={settingsSetClass}>
+          <Field.Field orientation='horizontal' class={settingsRowClass}>
             <Field.Content>
               <Field.Label for='show-domains' id='show-domains-title'>
                 {$LL.settings.tiles.showAddresses.label()}
@@ -420,7 +412,7 @@
               onCheckedChange={showDomains => setting({ showDomains })}
             />
           </Field.Field>
-          <Field.Field orientation='horizontal'>
+          <Field.Field orientation='horizontal' class={settingsRowClass}>
             <Field.Content>
               <Field.Label for='original-favicons' id='original-favicons-title'>
                 {$LL.settings.tiles.originalFavicons.label()}
@@ -440,10 +432,8 @@
           </Field.Field>
         </Field.Set>
 
-        <Field.Separator />
-
-        <Field.Set>
-          <Field.Field orientation='responsive'>
+        <Field.Set class={settingsSetClass}>
+          <Field.Field orientation='responsive' class={settingsRowClass}>
             <Field.Content>
               <Field.Title id='reset-layouts-title'>
                 {$LL.settings.tiles.resetLayouts.label()}
@@ -457,7 +447,7 @@
             </Field.Content>
             <div class='flex items-center gap-2'>
               {#if confirmReset}
-                <Button id='reset-layouts-cancel' onclick={cancelConfirmation}>
+                <Button variant='ghost' id='reset-layouts-cancel' onclick={cancelConfirmation}>
                   {$LL.dialogs.cancel()}
                 </Button>
                 <Button
@@ -469,7 +459,11 @@
                   {$LL.settings.tiles.resetLayouts.label()}
                 </Button>
               {:else}
-                <Button id='reset-layouts' onclick={() => (confirmReset = true)}>
+                <Button
+                  variant='secondary'
+                  id='reset-layouts'
+                  onclick={() => (confirmReset = true)}
+                >
                   {$LL.settings.tiles.resetLayouts.label()}
                 </Button>
               {/if}
@@ -493,10 +487,8 @@
           })}
         />
 
-        <Field.Separator />
-
-        <Field.Set>
-          <Field.Field orientation='responsive'>
+        <Field.Set class={settingsSetClass}>
+          <Field.Field orientation='responsive' class={settingsRowClass}>
             <Field.Content>
               <Field.Title id='factory-reset-title'>
                 {$LL.settings.advanced.factoryReset.label()}
@@ -511,6 +503,7 @@
             <div class='flex items-center gap-2'>
               {#if confirmFactory}
                 <Button
+                  variant='ghost'
                   id='factory-reset-cancel'
                   disabled={command.busy}
                   onclick={cancelConfirmation}
@@ -527,6 +520,7 @@
                 </Button>
               {:else}
                 <Button
+                  variant='secondary'
                   id='factory-reset'
                   disabled={command.busy}
                   onclick={() => (confirmFactory = true)}

@@ -212,8 +212,8 @@ const pt: Translation = {
       themes: {
         label: 'Temas',
         help: 'Escolha as cores usadas nos modos claro e escuro',
-        light: 'tema claro',
-        dark: 'tema escuro',
+        light: 'Tema claro',
+        dark: 'Tema escuro',
       },
     },
     tiles: {
