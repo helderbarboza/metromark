@@ -310,7 +310,7 @@
       onchange={handleUpload}
     />
   {:else}
-    <Field.Field class='mt-4 gap-2'>
+    <Field.Field class={`${settingsRowClass} mt-4 gap-2`}>
       <Field.Label
         for='image-url'
         class='block text-xs font-semibold tracking-widest text-(--muted-foreground)'

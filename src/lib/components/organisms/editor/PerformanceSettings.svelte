@@ -7,7 +7,7 @@
   import { Slider } from '$lib/components/ui/slider'
   import * as ToggleGroup from '$lib/components/ui/toggle-group'
   import { BACKGROUND_DEFAULTS, SHADER_QUALITY_VALUES } from '$lib/config'
-  import { settingsRowClass, settingsSetClass } from '$lib/settings-field'
+  import { settingsGroupSetClass, settingsRowClass, settingsSetClass } from '$lib/settings-field'
   import { shaderMetrics } from '$lib/shaders/metrics.svelte'
   import { levelFps, levelFrame, levelWorst } from '$lib/shaders/quality'
   import { createSliderCommit } from '$lib/slider-commit.svelte'
@@ -41,7 +41,7 @@
 <Field.Set class={settingsSetClass}>
   <Field.Legend>{$LL.settings.advanced.shaderOptions()}</Field.Legend>
 
-  <Field.Set>
+  <Field.Set class={`px-0! ${settingsGroupSetClass}`}>
     <Field.Legend variant='label' id='shader-quality-title'>
       {$LL.settings.advanced.performance.priority.label()}
     </Field.Legend>
@@ -61,7 +61,7 @@
     >
       {#each SHADER_QUALITY_VALUES as option (option)}
         <Field.Label for={`shader-quality-${option}`}>
-          <Field.Field orientation='horizontal'>
+          <Field.Field orientation='horizontal' class={settingsRowClass}>
             <Field.Content>
               <Field.Title>
                 {option === 'motion'

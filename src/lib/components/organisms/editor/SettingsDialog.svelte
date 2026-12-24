@@ -24,7 +24,7 @@
   import { GRID_VIEW_IDS, isGridView } from '$lib/layout'
   import { APP_LOCALES, isLanguageSetting, LANGUAGE_NATIVE_NAMES, resolveLocale } from '$lib/locale'
   import { setSettingsContext } from '$lib/settings-context'
-  import { settingsRowClass, settingsSetClass } from '$lib/settings-field'
+  import { settingsGroupSetClass, settingsRowClass, settingsSetClass } from '$lib/settings-field'
   import { setMode, systemPrefersMode, userPrefersMode } from 'mode-watcher'
   import { tick } from 'svelte'
   import BackgroundSettings from './BackgroundSettings.svelte'
@@ -316,7 +316,7 @@
 
     <Tabs.Content value='tiles'>
       <Field.Group>
-        <Field.Set class={settingsSetClass}>
+        <Field.Set class={settingsGroupSetClass}>
           <Field.Legend variant='label' id='grid-view-title'>
             {$LL.settings.tiles.gridView.label()}
           </Field.Legend>
@@ -336,7 +336,7 @@
           >
             {#each gridViews as view (view)}
               <Field.Label for={`grid-view-${view}`}>
-                <Field.Field orientation='horizontal'>
+                <Field.Field orientation='horizontal' class={settingsRowClass}>
                   <Field.Content>
                     <Field.Title>{gridViewLabels[view]()}</Field.Title>
                     <Field.Description>
@@ -354,7 +354,7 @@
           </RadioGroup.Root>
         </Field.Set>
 
-        <Field.Set class={settingsSetClass}>
+        <Field.Set class={settingsGroupSetClass}>
           <Field.Legend variant='label' id='tile-density-title'>
             {$LL.settings.tiles.density.label()}
           </Field.Legend>
@@ -375,7 +375,7 @@
           >
             {#each densities as density (density)}
               <Field.Label for={`tile-density-${density}`}>
-                <Field.Field orientation='horizontal'>
+                <Field.Field orientation='horizontal' class={settingsRowClass}>
                   <Field.Content>
                     <Field.Title>{densityLabels[density]()}</Field.Title>
                     <Field.Description>

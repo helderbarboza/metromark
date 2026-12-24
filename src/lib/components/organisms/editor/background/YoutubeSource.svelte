@@ -50,7 +50,7 @@
 </script>
 
 <div class='py-3'>
-  <Field.Field class='mt-1 gap-2'>
+  <Field.Field class={`${settingsRowClass} mt-1 gap-2`}>
     <Field.Label
       for='youtube-url'
       class='block text-xs font-semibold tracking-widest text-(--muted-foreground)'

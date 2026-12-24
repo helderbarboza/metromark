@@ -6,7 +6,7 @@
   import * as RadioGroup from '$lib/components/ui/radio-group'
   import { Switch } from '$lib/components/ui/switch'
   import * as ToggleGroup from '$lib/components/ui/toggle-group'
-  import { settingsRowClass, settingsSetClass } from '$lib/settings-field'
+  import { settingsGroupSetClass, settingsRowClass, settingsSetClass } from '$lib/settings-field'
   import { defineMeta } from '@storybook/addon-svelte-csf'
 
   const { Story } = defineMeta({
@@ -94,7 +94,7 @@
 <Story name='Tiles tab'>
   <div class='w-180 max-w-full'>
     <Field.Group>
-      <Field.Set class={settingsSetClass}>
+      <Field.Set class={settingsGroupSetClass}>
         <Field.Legend variant='label' id='story-grid-title'>Grid view</Field.Legend>
         <Field.Description id='story-grid-help'>
           Classic spreads tiles across the board; Dock packs them along the bottom edge
@@ -201,7 +201,7 @@
 <Story name='Advanced tab'>
   <div class='w-180 max-w-full'>
     <Field.Group>
-      <Field.Set class={settingsSetClass}>
+      <Field.Set class={settingsGroupSetClass}>
         <Field.Legend variant='label' id='story-quality-title'>Shader options</Field.Legend>
         <Field.Description id='story-quality-help'>
           Prioritize frame rate or render resolution
