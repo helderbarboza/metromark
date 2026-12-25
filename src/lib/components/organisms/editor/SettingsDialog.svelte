@@ -20,11 +20,14 @@
   import { Switch } from '$lib/components/ui/switch'
   import * as Tabs from '$lib/components/ui/tabs'
   import * as ToggleGroup from '$lib/components/ui/toggle-group'
+  import * as Tooltip from '$lib/components/ui/tooltip'
   import { DENSITY_VALUES } from '$lib/config'
+  import { observeWidth } from '$lib/element-width'
   import { GRID_VIEW_IDS, isGridView } from '$lib/layout'
   import { APP_LOCALES, isLanguageSetting, LANGUAGE_NATIVE_NAMES, resolveLocale } from '$lib/locale'
   import { setSettingsContext } from '$lib/settings-context'
   import { settingsGroupSetClass, settingsRowClass, settingsSetClass } from '$lib/settings-field'
+  import { cn } from '$lib/utils.js'
   import { setMode, systemPrefersMode, userPrefersMode } from 'mode-watcher'
   import { tick } from 'svelte'
   import BackgroundSettings from './BackgroundSettings.svelte'
@@ -75,6 +78,10 @@
   }
 
   let activeTab = $state(lastTab)
+
+  const COMPACT_TABS_MAX_WIDTH = 672 - 152
+  let dialogWidth = $state(0)
+  const compactTabs = $derived(dialogWidth > 0 && dialogWidth < COMPACT_TABS_MAX_WIDTH)
 
   $effect(() => {
     lastTab = activeTab
@@ -200,20 +207,37 @@
 
 <svelte:window onkeydowncapture={handleKeydown} />
 
-<Tabs.Root bind:value={activeTab} orientation='vertical' class='relative ml-4 min-h-0 flex-1 gap-0 divide-x max-sm:ml-0'>
+<Tabs.Root
+  bind:value={activeTab}
+  orientation='vertical'
+  class='relative min-h-0 flex-1 gap-0 divide-x'
+  {@attach observeWidth(width => (dialogWidth = width))}
+>
 
   <Tabs.List
     variant='line'
-    class='
-      h-full! min-w-35 shrink-0 scrollbar-thin justify-start overflow-y-auto py-2 pr-2
-      max-sm:min-w-11
-    '
+    class={cn(
+      'h-full! shrink-0 scrollbar-thin justify-start overflow-y-auto p-2',
+      { 'w-38': !compactTabs },
+    )}
   >
     {#each tabs as { value, label, icon } (value)}
-      <Tabs.Trigger {value} id={`settings-tab-${value}`} class='grow-0 text-[13px] after:-left-1'>
-        <Icon name={icon} />
-        <span class='max-sm:sr-only'>{label}</span>
-      </Tabs.Trigger>
+      <Tooltip.Root disabled={!compactTabs}>
+        <Tooltip.Trigger>
+          {#snippet child({ props })}
+            <Tabs.Trigger
+              {...props}
+              {value}
+              id={`settings-tab-${value}`}
+              class='grow-0 text-[13px] after:-left-1'
+            >
+              <Icon name={icon} />
+              <span class={compactTabs ? 'sr-only' : undefined}>{label}</span>
+            </Tabs.Trigger>
+          {/snippet}
+        </Tooltip.Trigger>
+        <Tooltip.Content side='right' sideOffset={8} arrowClasses='hidden'>{label}</Tooltip.Content>
+      </Tooltip.Root>
     {/each}
   </Tabs.List>
 

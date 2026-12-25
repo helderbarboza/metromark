@@ -45,3 +45,7 @@
   name='Settings drawer'
   args={{ kind: 'settings' }}
 />
+<Story
+  name='Narrow settings drawer'
+  args={{ kind: 'settings', width: '360px' }}
+/>

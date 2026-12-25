@@ -5,6 +5,7 @@
   import Editor from '$lib/components/organisms/Editor.svelte'
   import SettingsDialog from '$lib/components/organisms/editor/SettingsDialog.svelte'
   import { Button } from '$lib/components/ui/button'
+  import * as Tooltip from '$lib/components/ui/tooltip'
   import { SETTINGS_DEFAULTS } from '$lib/config'
   import { setSnapshot } from '$lib/snapshot-context'
   import { onMount } from 'svelte'
@@ -12,9 +13,10 @@
   interface Props {
     kind?: DialogSpec['kind']
     id?: string
+    width?: string
   }
 
-  const { kind = 'bookmark', id }: Props = $props()
+  const { kind = 'bookmark', id, width = 'min(410px, calc(100vw - 24px))' }: Props = $props()
   const client = createPreviewClient(SETTINGS_DEFAULTS)
   let snapshot = $state.raw<Snapshot | null>(null)
   let open = $state(true)
@@ -34,16 +36,18 @@
     {#if kind === 'settings'}
       <div
         class='
-          fixed inset-y-3 right-3 flex w-[min(410px,calc(100vw-24px))] flex-col
-          overflow-auto border border-(--border) bg-(--card) p-7.5 text-(--foreground)
-          shadow-(--shadow)
+          fixed inset-y-3 right-3 flex flex-col overflow-auto border border-(--border)
+          bg-(--card) p-7.5 text-(--foreground) shadow-(--shadow)
         '
+        style:width={width}
       >
-        <SettingsDialog
-          settings={snapshot.settings}
-          oncommand={command}
-          onclose={() => open = false}
-        />
+        <Tooltip.Provider>
+          <SettingsDialog
+            settings={snapshot.settings}
+            oncommand={command}
+            onclose={() => open = false}
+          />
+        </Tooltip.Provider>
       </div>
     {:else}
       <Editor

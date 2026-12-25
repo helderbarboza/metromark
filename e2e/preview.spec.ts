@@ -1002,3 +1002,30 @@ test('settings slider pointer drag releases on pointerup and does not ghost-drag
   await dialog.getByRole('switch', { name: 'Parallax', exact: true }).click()
   expect(await opacity.getAttribute('aria-disabled')).toBe('false')
 })
+
+test('settings tab labels collapse into icon-only tooltips when the drawer is narrow', async ({ page }) => {
+  await start(page)
+  await page.locator('#board').click({
+    button: 'right',
+    position: { x: 25, y: 20 },
+  })
+  await page.getByRole('menuitem', { name: 'Appearance & settings', exact: true }).click()
+  const dialog = page.getByRole('complementary', { name: 'Settings' })
+  const tabList = dialog.getByRole('tablist')
+  const tab = dialog.getByRole('tab', { name: 'Appearance', exact: true })
+  const label = tab.locator('span')
+
+  expect((await tabList.boundingBox())!.width).toBeGreaterThan(100)
+  await expect(label).not.toHaveClass('sr-only')
+  await expect(page.getByRole('tooltip')).toHaveCount(0)
+
+  await page.setViewportSize({ width: 400, height: 720 })
+  await expect(label).toHaveClass('sr-only')
+  expect((await tabList.boundingBox())!.width).toBeLessThan(60)
+  await tab.hover()
+  await expect(page.getByRole('tooltip', { name: 'Appearance', exact: true })).toBeVisible()
+
+  await page.setViewportSize({ width: 1600, height: 1000 })
+  await expect(label).not.toHaveClass('sr-only')
+  await expect(page.getByRole('tooltip')).toHaveCount(0)
+})

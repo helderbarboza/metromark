@@ -56,8 +56,7 @@
     class='
       flex h-dvh w-(--settings-width) shrink-0 flex-col overflow-hidden border-l
       border-(--border) bg-(--card) text-(--foreground) shadow-(--shadow)
-      [--settings-width:min(48rem,calc(100vw-4rem))]
-      max-xl:[--settings-width:min(40rem,calc(100vw-4rem))]
+      [--settings-width:min(42rem,calc(100vw-4rem))]
       max-lg:[--settings-width:min(32rem,calc(100vw-3rem))]
       max-md:[--settings-width:min(26rem,calc(100vw-2rem))]
       max-sm:[--settings-width:100vw]
