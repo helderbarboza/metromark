@@ -229,7 +229,7 @@
               {...props}
               {value}
               id={`settings-tab-${value}`}
-              class='grow-0 text-[13px] after:-left-1'
+              class='grow-0 text-xs after:-left-1'
             >
               <Icon name={icon} />
               <span class={compactTabs ? 'sr-only' : undefined}>{label}</span>
