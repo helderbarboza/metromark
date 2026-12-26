@@ -177,7 +177,6 @@ const de: Translation = {
   status: {
     reconnectingTitle: 'Erneut verbinden',
     reloadPage: 'Seite neu laden',
-    findingFavorites: 'Deine Favoriten werden gesucht…',
     noFoldersTitle: 'Keine Lesezeichen-Ordner verfügbar.',
     noFoldersDetail: 'Erstelle einen beschreibbaren Lesezeichen-Ordner im Browser, um loszulegen.',
   },

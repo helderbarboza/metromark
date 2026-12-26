@@ -24,6 +24,7 @@
 
   interface Props {
     scroller: HTMLElement | null
+    provisional?: boolean
     loadError: string
     normalizedQuery: string
     visibleGroups: GroupView[]
@@ -51,6 +52,7 @@
 
   let {
     scroller = $bindable(null),
+    provisional = false,
     loadError,
     normalizedQuery,
     visibleGroups,
@@ -117,6 +119,7 @@
   tabindex='-1'
   onpointerdown={onBoardPointerDown}
   aria-label={$LL.app.bookmarkBoard()}
+  aria-busy={provisional}
 >
   <ScrollAreaPrimitive.Root type='scroll' class='relative min-h-0 flex-1 outline-none select-none'>
     <ScrollAreaPrimitive.Viewport
@@ -137,7 +140,9 @@
           : undefined}
       >
         {#if !snapshot}
-          <BoardStatus variant='loading' {loadError} />
+          {#if loadError}
+            <BoardStatus variant='error' {loadError} />
+          {/if}
         {:else if normalizedQuery && !visibleGroups.length}
           <BoardStatus variant='no-results' {query} onclearsearch={onClearSearch} />
         {:else}
@@ -164,13 +169,14 @@
                     {cell}
                     {rows}
                     draggable={!normalizedQuery}
+                    provisional={provisional}
                     showDomains={snapshot.settings.showDomains}
                     {preview}
                     header={normalizedQuery || group.id !== currentGroupId
                       ? 'title'
                       : 'none'}
-                    editable={!normalizedQuery}
-                    reorderable={!normalizedQuery}
+                    editable={!normalizedQuery && !provisional}
+                    reorderable={!normalizedQuery && !provisional}
                     {siblingGroups}
                     onLayoutChange={layoutStager.stage}
                     onDragStart={onDragStart}

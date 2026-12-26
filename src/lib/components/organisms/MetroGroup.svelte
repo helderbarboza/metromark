@@ -41,6 +41,7 @@
     cell: number
     rows?: number
     draggable: boolean
+    provisional?: boolean
     showDomains: boolean
     preview: boolean
     header?: 'none' | 'title'
@@ -68,6 +69,7 @@
     cell,
     rows = ROWS,
     draggable,
+    provisional,
     showDomains,
     preview,
     header = 'title',

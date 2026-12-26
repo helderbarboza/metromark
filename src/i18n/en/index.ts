@@ -177,7 +177,6 @@ const en = {
   status: {
     reconnectingTitle: 'Let’s reconnect.',
     reloadPage: 'Reload page',
-    findingFavorites: 'Finding your favorites…',
     noFoldersTitle: 'No bookmark folders available.',
     noFoldersDetail: 'Create a writable browser bookmark folder to get started.',
   },

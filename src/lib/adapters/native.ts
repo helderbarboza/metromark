@@ -1,5 +1,7 @@
 import type { AppData, BookmarkPort, Client, Command, CommandResult, HistoryStore, Snapshot } from '$lib/types'
 import { normalizeTree } from '$lib/adapters/memory'
+import { normalizeImageBackgroundSettings } from '$lib/background-image'
+import { SETTINGS_DEFAULTS } from '$lib/config'
 import { inspectLaunchUrl } from '$lib/launch-url'
 import { getT } from '$lib/locale'
 import { browser } from 'wxt/browser'
@@ -143,6 +145,13 @@ export function createNativeClient(): Client {
   window.addEventListener('focus', onFocus)
   return {
     mode: 'extension',
+    async initialSettings() {
+      const stored = await nativePersistence().read()
+      return normalizeImageBackgroundSettings({
+        ...SETTINGS_DEFAULTS,
+        ...stored?.settings,
+      })
+    },
     snapshot,
     async execute(command) {
       const response = await request('execute', command)

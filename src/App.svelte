@@ -1,5 +1,6 @@
 <script lang='ts'>
   import type { DialogSpec } from '$lib/components/organisms/editor/dialog-spec'
+  import type { Settings } from '$lib/config'
   import type { TrailSegment } from '$lib/group-sequence'
   import type {
     Client,
@@ -53,6 +54,7 @@
   import { rootLabel } from '$lib/root-label'
   import { SettingsDebouncer } from '$lib/settings-debounce'
   import { SmoothScroller } from '$lib/smooth-scroll.svelte'
+  import { loadCachedSnapshot, saveCachedSnapshot } from '$lib/snapshot-cache'
   import { setSnapshot } from '$lib/snapshot-context'
   import { resetThemePreferences } from '$lib/theme-picker'
   import {
@@ -72,13 +74,49 @@
   applyLocale(provisionalLanguageSetting(), { persist: false })
 
   const { client, hideDemoBadge = false }: { client: Client, hideDemoBadge?: boolean } = $props()
-  let snapshot = $state.raw<Snapshot | null>(null)
+  const loadSeed = () => loadCachedSnapshot(client.mode)
+  const seededSnapshot = loadSeed()
+  let snapshot = $state.raw<Snapshot | null>(seededSnapshot ?? null)
+  let snapshotFresh = $state(false)
+  let earlySettings = $state.raw<Settings | undefined>(undefined)
   let sweptMedia = false
   let loadError = $state('')
   let query = $state('')
   const savedLocation = loadLastLocation()
   let currentFolderId = $state(savedLocation)
   let startResolved = $state(false)
+  let cacheTimer: ReturnType<typeof setTimeout> | undefined
+
+  function queueSnapshotCache(value: Snapshot) {
+    clearTimeout(cacheTimer)
+    cacheTimer = setTimeout(saveCachedSnapshot, 250, value)
+  }
+
+  function resolvePlacement(value: Snapshot) {
+    if (!startResolved) {
+      startResolved = true
+      currentFolderId = resolveStartFolder(value.tree, value.groups, savedLocation)
+    }
+    const current = currentFolderId
+      ? indexTree(value.tree).get(currentFolderId)
+      : undefined
+    const valid = current
+      && isFolder(current)
+      && (current.folderType !== undefined || current.parentId !== undefined)
+    if (!valid) {
+      currentFolderId = firstContainer(value.tree)
+    }
+    else if (value.groups[current.id] === true) {
+      currentFolderId = plainAncestorOf(value.tree, value.groups, current.id)
+        ?? firstContainer(value.tree)
+    }
+    saveLastLocation(currentFolderId)
+  }
+
+  if (seededSnapshot) {
+    applyLocale(seededSnapshot.settings.language, { persist: false })
+    resolvePlacement(seededSnapshot)
+  }
   let dragging = $state(false)
   let selectedId = $state<string | null>(null)
   let selectionOrigin = $state<HTMLElement | null>(null)
@@ -217,6 +255,8 @@
       dialog = null
     },
     toggleSettings: () => {
+      if (!snapshotFresh)
+        return
       dialog = dialog?.kind === 'settings'
         ? null
         : { kind: 'settings' }
@@ -318,8 +358,9 @@
   const originalFavicons = $derived(
     snapshot?.settings.originalFavicons ?? SETTINGS_DEFAULTS.originalFavicons,
   )
+  const effectiveSettings = $derived(snapshot?.settings ?? earlySettings)
   const tileBackground = $derived(
-    (snapshot?.settings.backgroundMode ?? SETTINGS_DEFAULTS.backgroundMode) === 'tile',
+    (effectiveSettings?.backgroundMode ?? SETTINGS_DEFAULTS.backgroundMode) === 'tile',
   )
   setSnapshot(() => snapshot)
   setWorkspace(() => ({
@@ -332,10 +373,12 @@
   }))
 
   function applySnapshot(value: Snapshot) {
+    snapshotFresh = true
     if (snapshot && value.revision === snapshot.revision)
       return
     snapshot = value
     applyLocale(value.settings.language)
+    queueSnapshotCache(value)
     if (!sweptMedia) {
       sweptMedia = true
       const background = value.settings.background
@@ -350,24 +393,7 @@
     if (selectedId && !ids.has(selectedId)) {
       selectedId = null
     }
-    if (!startResolved) {
-      startResolved = true
-      currentFolderId = resolveStartFolder(value.tree, value.groups, savedLocation)
-    }
-    const current = currentFolderId
-      ? indexTree(value.tree).get(currentFolderId)
-      : undefined
-    const valid = current
-      && isFolder(current)
-      && (current.folderType !== undefined || current.parentId !== undefined)
-    if (!valid) {
-      currentFolderId = firstContainer(value.tree)
-    }
-    else if (value.groups[current.id] === true) {
-      currentFolderId = plainAncestorOf(value.tree, value.groups, current.id)
-        ?? firstContainer(value.tree)
-    }
-    saveLastLocation(currentFolderId)
+    resolvePlacement(value)
   }
   function resetBackgroundWithNotice(message: string) {
     showNotice(
@@ -425,6 +451,8 @@
   }
   let settingsPending = $state(false)
   async function runCommand(command: Command): Promise<boolean> {
+    if (!snapshotFresh)
+      return false
     const trackBusy = command.type !== 'settings.update'
     if (trackBusy)
       busy = true
@@ -485,7 +513,20 @@
     return runCommand(command)
   }
   onMount(() => {
+    let disposed = false
     const unsubscribe = client.subscribe(applySnapshot)
+    void client.initialSettings()
+      .then((value) => {
+        if (!disposed && value && !snapshot)
+          earlySettings = value
+      })
+      .catch(() => undefined)
+    const loadWatchdog = !snapshot
+      ? setTimeout(() => {
+        if (!snapshot && !loadError)
+          loadError = $LL.app.unableToLoad()
+      }, 2000)
+      : undefined
     void client
       .snapshot()
       .then((value) => {
@@ -496,6 +537,15 @@
           = error instanceof Error
             ? error.message
             : $LL.app.unableToLoad()
+        if (snapshot && !snapshotFresh) {
+          showNotice(
+            {
+              message: loadError,
+              actionLabel: $LL.status.reloadPage(),
+            },
+            () => window.location.reload(),
+          )
+        }
       })
     const resize = () => {
       viewportHeight = window.innerHeight
@@ -509,6 +559,7 @@
     }
     window.addEventListener('languagechange', handleLanguageChange)
     return () => {
+      disposed = true
       unsubscribe()
       window.removeEventListener('languagechange', handleLanguageChange)
       void settingsDebouncer.flush()
@@ -516,6 +567,8 @@
       window.removeEventListener('resize', resize)
       layoutStager.reset()
       clearTimeout(gestureTimer)
+      clearTimeout(loadWatchdog)
+      clearTimeout(cacheTimer)
       smoothScroll.cancelSmoothScroll()
     }
   })
@@ -591,6 +644,8 @@
     return groups.find(group => group.writable)?.id ?? ''
   }
   function edit(spec: DialogSpec) {
+    if (!snapshotFresh && spec.kind !== 'copy')
+      return
     dialog = spec
     selectedId = spec.id ?? selectedId
   }
@@ -616,6 +671,8 @@
     event.preventDefault()
   }
   function forwardContextMenu(props: Record<string, unknown>, event: MouseEvent) {
+    if (!snapshotFresh)
+      return
     const target = event.target
     if (target instanceof Element
       && !target.closest('[data-grid-id], [data-tile-id]')) {
@@ -637,6 +694,8 @@
       Reflect.apply(triggerContextMenu, undefined, [event])
   }
   function handleContextMenu(event: MouseEvent) {
+    if (!snapshotFresh)
+      return
     const target = event.target
     if (!(target instanceof Element))
       return
@@ -891,9 +950,9 @@
             class:reduced={reducedMotion}
             oncontextmenu={event => forwardContextMenu(props, event)}
           >
-            {#if snapshot}
+            {#if effectiveSettings && (snapshot || !tileBackground)}
               <PageBackground
-                background={snapshot.settings.background}
+                background={effectiveSettings.background}
                 {reducedMotion}
                 scrollProgress={smoothScroll.scrollProgress}
                 tileBackground={tileBackground}
@@ -920,6 +979,7 @@
 
             <Board
               bind:scroller
+              provisional={!snapshotFresh}
               {loadError}
               {normalizedQuery}
               {visibleGroups}
@@ -961,7 +1021,7 @@
               onJump={smoothScroll.jump}
               onScroll={smoothScroll.scroll}
             />
-            {#if selectedTile && !dragging}
+            {#if selectedTile && !dragging && snapshotFresh}
               <div
                 class='fixed inset-x-0 bottom-0 z-50'
                 transition:fly={{

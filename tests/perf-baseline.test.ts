@@ -663,6 +663,49 @@ describe('perf baseline harness smoke (always on)', () => {
       harness.dispose()
     }
   })
+
+  it('reads initial settings from storage without messaging the background', async () => {
+    const harness = await nativeHarness()
+    const client = createNativeClient()
+    try {
+      const stored = structuredClone(demoData())
+      stored.settings = {
+        ...SETTINGS_DEFAULTS,
+        backgroundMode: 'tile',
+        background: { type: 'image', url: 'https://example.com/wallpaper.jpg', parallaxZoom: 150 },
+      }
+      fake.state.stored = stored
+      const before = { ...fake.counts }
+      const settings = await client.initialSettings()
+      expect(settings.backgroundMode).toBe('tile')
+      expect(settings.background).toMatchObject({
+        type: 'image',
+        url: 'https://example.com/wallpaper.jpg',
+        parallaxZoom: 1.5,
+      })
+      expect(fake.counts.sendSnapshot).toBe(before.sendSnapshot)
+      expect(fake.counts.sendExecute).toBe(before.sendExecute)
+      expect(fake.counts.getTree).toBe(before.getTree)
+    }
+    finally {
+      client.dispose()
+      harness.dispose()
+    }
+  })
+
+  it('falls back to the defaults when nothing is stored', async () => {
+    const harness = await nativeHarness()
+    const client = createNativeClient()
+    try {
+      fake.state.stored = undefined
+      const settings = await client.initialSettings()
+      expect(settings).toEqual(SETTINGS_DEFAULTS)
+    }
+    finally {
+      client.dispose()
+      harness.dispose()
+    }
+  })
 })
 
 describe.skipIf(process.env.PERF_BASELINE !== '1')('perf baseline (PERF_BASELINE=1)', () => {

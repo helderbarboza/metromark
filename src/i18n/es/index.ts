@@ -177,7 +177,6 @@ const es: Translation = {
   status: {
     reconnectingTitle: 'Vamos a reconectar.',
     reloadPage: 'Recargar página',
-    findingFavorites: 'Buscando tus marcadores…',
     noFoldersTitle: 'No hay carpetas de marcadores disponibles.',
     noFoldersDetail: 'Crea una carpeta de marcadores con permisos de escritura en el navegador para empezar.',
   },

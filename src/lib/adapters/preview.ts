@@ -1,5 +1,6 @@
 import type { AppData, BookmarkNode, Client, HistoryStore, Settings } from '$lib/types'
 import { MemoryBookmarks, MemoryPersistence } from '$lib/adapters/memory'
+import { normalizeImageBackgroundSettings } from '$lib/background-image'
 import { BookmarkCoordinator } from '$lib/coordinator'
 import { demoData, demoTree } from '$lib/demo'
 import { inspectLaunchUrl } from '$lib/launch-url'
@@ -78,6 +79,13 @@ export function createPreviewClient(settings: Settings, persistent = true): Clie
     window.addEventListener('storage', onStorage)
   return {
     mode: 'preview',
+    async initialSettings() {
+      const stored = await persistence.read()
+      return normalizeImageBackgroundSettings({
+        ...settings,
+        ...stored?.settings,
+      })
+    },
     snapshot: async () => coordinator.snapshot(),
     execute: async command => coordinator.execute(command, clientId),
     subscribe(listener) {

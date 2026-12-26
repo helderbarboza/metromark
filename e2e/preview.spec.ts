@@ -1029,3 +1029,17 @@ test('settings tab labels collapse into icon-only tooltips when the drawer is na
   await expect(label).not.toHaveClass('sr-only')
   await expect(page.getByRole('tooltip')).toHaveCount(0)
 })
+
+test('cold load never shows a loading empty state and warm reload seeds the board', async ({ page }) => {
+  await start(page)
+  await expect(page.getByText('Finding your favorites…')).toHaveCount(0)
+
+  await expect.poll(async () => page.evaluate(
+    () => localStorage.getItem('metromark.snapshot-cache.v1'),
+  )).not.toBeNull()
+
+  await page.reload()
+  await expect(link(page, 'Steam')).toBeVisible()
+  await expect(page.getByText('Finding your favorites…')).toHaveCount(0)
+  await expect(page.locator('main')).not.toHaveAttribute('aria-busy', 'true')
+})

@@ -177,7 +177,6 @@ const fr: Translation = {
   status: {
     reconnectingTitle: 'Rétablissons la connexion.',
     reloadPage: 'Recharger la page',
-    findingFavorites: 'Recherche de tes favoris…',
     noFoldersTitle: 'Aucun dossier de favoris disponible.',
     noFoldersDetail: 'Crée un dossier de favoris du navigateur accessible en écriture pour commencer.',
   },

@@ -5,7 +5,7 @@
   import * as Empty from '$lib/components/ui/empty'
 
   interface Props {
-    variant: 'loading' | 'no-results' | 'no-folders'
+    variant: 'error' | 'no-results' | 'no-folders'
     loadError?: string
     query?: string
     onclearsearch?: () => void
@@ -14,34 +14,20 @@
   const { variant, loadError = '', query = '', onclearsearch }: Props = $props()
 </script>
 
-{#if variant === 'loading'}
+{#if variant === 'error'}
   <Empty.Root class='size-full min-h-60'>
     <Empty.Header>
-      {#if loadError}
-        <Empty.Media variant='icon'>
-          <Icon name='lock' size={22} />
-        </Empty.Media>
-        <Empty.Title role='heading' aria-level={2}>{$LL.status.reconnectingTitle()}</Empty.Title>
-        <Empty.Description>{loadError}</Empty.Description>
-      {:else}
-        <Empty.Media variant='icon'>
-          <span
-            class='
-              size-6 animate-spin rounded-full border border-(--border)
-              border-t-(--primary)
-            '
-          ></span>
-        </Empty.Media>
-        <Empty.Description>{$LL.status.findingFavorites()}</Empty.Description>
-      {/if}
+      <Empty.Media variant='icon'>
+        <Icon name='lock' size={22} />
+      </Empty.Media>
+      <Empty.Title role='heading' aria-level={2}>{$LL.status.reconnectingTitle()}</Empty.Title>
+      <Empty.Description>{loadError}</Empty.Description>
     </Empty.Header>
-    {#if loadError}
-      <Empty.Content>
-        <Button variant='outline' size='sm' onclick={() => window.location.reload()}>
-          {$LL.status.reloadPage()}
-        </Button>
-      </Empty.Content>
-    {/if}
+    <Empty.Content>
+      <Button variant='outline' size='sm' onclick={() => window.location.reload()}>
+        {$LL.status.reloadPage()}
+      </Button>
+    </Empty.Content>
   </Empty.Root>
 {:else if variant === 'no-results'}
   <Empty.Root class='size-full min-h-60'>

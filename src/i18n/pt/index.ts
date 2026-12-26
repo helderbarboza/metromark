@@ -177,7 +177,6 @@ const pt: Translation = {
   status: {
     reconnectingTitle: 'Vamos reconectar.',
     reloadPage: 'Recarregar página',
-    findingFavorites: 'Encontrando seus favoritos…',
     noFoldersTitle: 'Nenhuma pasta de favoritos disponível.',
     noFoldersDetail: 'Crie uma pasta de favoritos gravável no navegador para começar.',
   },

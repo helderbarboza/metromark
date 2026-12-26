@@ -678,10 +678,6 @@ type RootTranslation = {
 		 */
 		reloadPage: string
 		/**
-		 * F​i​n​d​i​n​g​ ​y​o​u​r​ ​f​a​v​o​r​i​t​e​s​…
-		 */
-		findingFavorites: string
-		/**
 		 * N​o​ ​b​o​o​k​m​a​r​k​ ​f​o​l​d​e​r​s​ ​a​v​a​i​l​a​b​l​e​.
 		 */
 		noFoldersTitle: string
@@ -2411,10 +2407,6 @@ export type TranslationFunctions = {
 		 * Reload page
 		 */
 		reloadPage: () => LocalizedString
-		/**
-		 * Finding your favorites…
-		 */
-		findingFavorites: () => LocalizedString
 		/**
 		 * No bookmark folders available.
 		 */

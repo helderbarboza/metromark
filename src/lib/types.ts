@@ -176,6 +176,7 @@ export interface PersistencePort {
 }
 export interface Client {
   mode: 'preview' | 'extension'
+  initialSettings: () => Promise<Settings>
   snapshot: () => Promise<Snapshot>
   execute: (command: Command) => Promise<CommandResult>
   subscribe: (listener: (snapshot: Snapshot) => void) => () => void
