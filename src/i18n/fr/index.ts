@@ -479,6 +479,7 @@ const fr: Translation = {
     invalidTileSize: 'La taille de tuile Grande n’est pas disponible dans la vue Dock.',
     invalidGridView: 'Vue en grille non valide.',
     hexColor: 'Utilise une couleur hexadécimale à six chiffres.',
+    colorFormat: 'Utilise une couleur hexadécimale, rgb ou hsl.',
     invalidGroupLayouts: 'Dispositions de groupe non valides.',
     groupMustBeFolder: 'Un groupe doit être un dossier.',
     groupInsideGroup: 'Un dossier dans un groupe ne peut pas être un groupe.',

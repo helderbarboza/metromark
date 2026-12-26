@@ -65,6 +65,25 @@ function isHexColorOrEmpty(value: string): boolean {
   return value === '' || isHexColor(value)
 }
 
+const RGB_COLOR = /^rgb\((\d{1,3}) (\d{1,3}) (\d{1,3})(?: \/ (\d+(?:\.\d+)?))?\)$/
+const HSL_COLOR = /^hsl\((\d{1,3}) (\d{1,3})% (\d{1,3})%(?: \/ (\d+(?:\.\d+)?))?\)$/
+
+// Background colors come from the color picker, which emits `#rrggbb` and
+// space-separated `rgb()`/`hsl()` (see `formatColor` in the color-picker).
+function isBackgroundColor(value: string): boolean {
+  if (value === '' || isHexColor(value))
+    return true
+  const rgb = RGB_COLOR.exec(value)
+  if (rgb)
+    return rgb.slice(1, 4).every(channel => Number(channel) <= 255)
+      && (rgb[4] === undefined || Number(rgb[4]) <= 1)
+  const hsl = HSL_COLOR.exec(value)
+  if (hsl)
+    return Number(hsl[1]) < 360 && Number(hsl[2]) <= 100 && Number(hsl[3]) <= 100
+      && (hsl[4] === undefined || Number(hsl[4]) <= 1)
+  return false
+}
+
 function checkedColorIndex(value: number): number {
   if (!Number.isInteger(value) || value < 0 || value > 7)
     throw new Error(getT().errors.colorIndexRange())
@@ -112,8 +131,8 @@ function checkedOptionalFit(value: unknown, message: string): void {
 }
 
 function checkedOptionalColor(value: string | undefined): void {
-  if (value !== undefined && !isHexColorOrEmpty(value))
-    throw new Error(getT().errors.hexColor())
+  if (value !== undefined && !isBackgroundColor(value))
+    throw new Error(getT().errors.colorFormat())
 }
 
 function checkedOptionalOpacity(value: unknown, message: string): void {

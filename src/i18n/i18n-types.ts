@@ -1609,6 +1609,10 @@ type RootTranslation = {
 		 */
 		hexColor: string
 		/**
+		 * U​s​e​ ​a​ ​h​e​x​,​ ​r​g​b​,​ ​o​r​ ​h​s​l​ ​c​o​l​o​r​.
+		 */
+		colorFormat: string
+		/**
 		 * I​n​v​a​l​i​d​ ​g​r​o​u​p​ ​l​a​y​o​u​t​s​.
 		 */
 		invalidGroupLayouts: string
@@ -3321,6 +3325,10 @@ export type TranslationFunctions = {
 		 * Use a six-digit hex color.
 		 */
 		hexColor: () => LocalizedString
+		/**
+		 * Use a hex, rgb, or hsl color.
+		 */
+		colorFormat: () => LocalizedString
 		/**
 		 * Invalid group layouts.
 		 */

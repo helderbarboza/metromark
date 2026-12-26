@@ -479,6 +479,7 @@ const de: Translation = {
     invalidTileSize: 'Die Kachelgröße Groß ist in der Dock-Ansicht nicht verfügbar.',
     invalidGridView: 'Ungültige Rasteransicht.',
     hexColor: 'Verwende eine sechsstellige Hex-Farbe.',
+    colorFormat: 'Verwende eine Hex-, RGB- oder HSL-Farbe.',
     invalidGroupLayouts: 'Ungültige Gruppen-Layouts.',
     groupMustBeFolder: 'Eine Gruppe muss ein Ordner sein.',
     groupInsideGroup: 'Ein Ordner in einer Gruppe kann keine Gruppe sein.',

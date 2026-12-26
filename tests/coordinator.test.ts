@@ -554,7 +554,7 @@ describe('durable Undo', () => {
       patch: { originalFavicons: 1 },
     }))).rejects.toThrow('Invalid favicon setting')
   })
-  it('stores a custom background color and rejects an invalid hex value', async () => {
+  it('stores a custom background color and rejects an invalid color value', async () => {
     const { coordinator } = fixture()
     const updated = await coordinator.execute({
       type: 'settings.update',
@@ -563,12 +563,21 @@ describe('durable Undo', () => {
       },
     })
     expect(updated.snapshot.settings.background).toEqual({ type: 'color', auto: false, color: '#123abc' })
+    for (const color of ['rgb(18 52 96)', 'hsl(210 65% 45%)']) {
+      const picked = await coordinator.execute({
+        type: 'settings.update',
+        patch: {
+          background: { type: 'color', auto: false, color },
+        },
+      })
+      expect(picked.snapshot.settings.background).toEqual({ type: 'color', auto: false, color })
+    }
     await expect(coordinator.execute({
       type: 'settings.update',
       patch: {
         background: { type: 'color', auto: false, color: 'red' },
       },
-    })).rejects.toThrow('six-digit hex')
+    })).rejects.toThrow('hex, rgb, or hsl')
   })
   it('stores a shader background config and rejects invalid shader options', async () => {
     const { coordinator } = fixture()
@@ -773,7 +782,7 @@ describe('durable Undo', () => {
       patch: {
         background: { type: 'image', url: '', color: 'red' },
       },
-    })).rejects.toThrow('six-digit hex')
+    })).rejects.toThrow('hex, rgb, or hsl')
   })
   it('stores a YouTube background and rejects invalid values', async () => {
     const { coordinator } = fixture()
@@ -899,7 +908,7 @@ describe('durable Undo', () => {
       patch: {
         background: { type: 'youtube', url: '', color: 'red' },
       },
-    })).rejects.toThrow('six-digit hex')
+    })).rejects.toThrow('hex, rgb, or hsl')
   })
 })
 
@@ -1163,12 +1172,21 @@ describe('color validation', () => {
       },
     })
     expect(updated.snapshot.settings.background).toMatchObject({ color: '' })
+    for (const color of ['rgb(18 52 96)', 'hsl(210 65% 45%)', 'rgb(18 52 96 / 0.5)', 'hsl(210 65% 45% / 0.5)']) {
+      const picked = await coordinator.execute({
+        type: 'settings.update',
+        patch: {
+          background: { ...background, color },
+        },
+      })
+      expect(picked.snapshot.settings.background).toMatchObject({ color })
+    }
     await expect(coordinator.execute({
       type: 'settings.update',
       patch: {
         background: { ...background, color: '#fff' },
       },
-    })).rejects.toThrow('six-digit hex')
+    })).rejects.toThrow('hex, rgb, or hsl')
   })
 
   it('stores colorIndex 0 and an empty custom color on bookmark creation', async () => {

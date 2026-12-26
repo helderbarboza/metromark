@@ -89,7 +89,7 @@
       </Field.Description>
     </Field.Content>
     <div class='flex items-center gap-2.5'>
-      <p class='m-0 text-xs uppercase'>
+      <p class='m-0 text-xs uppercase tabular-nums'>
         {value}
       </p>
       <ColorPicker.Root
@@ -112,7 +112,7 @@
             <ColorPicker.HueSlider />
             <div class='flex gap-2'>
               <!-- hsb isn't a CSS color, so leave it out when `value` paints the trigger -->
-              <ColorPicker.FormatSelect formats={['hex']} />
+              <ColorPicker.FormatSelect formats={['hex', 'rgb', 'hsl']} />
               <ButtonGroup.Root class='grid flex-1 grid-cols-4'>
                 <ColorPicker.ChannelInputs />
               </ButtonGroup.Root>

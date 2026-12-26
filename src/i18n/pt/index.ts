@@ -479,6 +479,7 @@ const pt: Translation = {
     invalidTileSize: 'O tamanho de bloco Grande não está disponível na vista Dock.',
     invalidGridView: 'Vista de grade inválida.',
     hexColor: 'Use uma cor hexadecimal de seis dígitos.',
+    colorFormat: 'Use uma cor hexadecimal, rgb ou hsl.',
     invalidGroupLayouts: 'Disposições de grupo inválidas.',
     groupMustBeFolder: 'Um grupo deve ser uma pasta.',
     groupInsideGroup: 'Uma pasta dentro de um grupo não pode ser um grupo.',

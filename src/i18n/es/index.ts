@@ -479,6 +479,7 @@ const es: Translation = {
     invalidTileSize: 'El tamaño de mosaico Grande no está disponible en la vista Dock.',
     invalidGridView: 'Vista de cuadrícula no válida.',
     hexColor: 'Usa un color hexadecimal de seis dígitos.',
+    colorFormat: 'Usa un color hexadecimal, rgb o hsl.',
     invalidGroupLayouts: 'Disposiciones de grupo no válidas.',
     groupMustBeFolder: 'Un grupo debe ser una carpeta.',
     groupInsideGroup: 'Una carpeta dentro de un grupo no puede ser un grupo.',

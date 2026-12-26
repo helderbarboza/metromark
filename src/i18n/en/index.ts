@@ -479,6 +479,7 @@ const en = {
     invalidTileSize: 'The Large tile size is not available in the Dock view.',
     invalidGridView: 'Invalid grid view.',
     hexColor: 'Use a six-digit hex color.',
+    colorFormat: 'Use a hex, rgb, or hsl color.',
     invalidGroupLayouts: 'Invalid group layouts.',
     groupMustBeFolder: 'A group must be a folder.',
     groupInsideGroup: 'A folder inside a group cannot be a group.',
