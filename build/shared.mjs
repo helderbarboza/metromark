@@ -6,7 +6,7 @@ const libDir = fileURLToPath(new URL('../src/lib', import.meta.url))
 const i18nDir = fileURLToPath(new URL('../src/i18n', import.meta.url))
 
 /** `resolve.alias` entries shared by vite, vitest and the wxt extension build. */
-export const libAlias = { $lib: libDir, $i18n: i18nDir, '#lib': libDir }
+export const libAlias = { '$lib': libDir, '$i18n': i18nDir, '#lib': libDir }
 
 /** Build-time wiring of the `METROMARK_*` environment variables, shared by the preview and extension builds. */
 export const metromarkDefines = {

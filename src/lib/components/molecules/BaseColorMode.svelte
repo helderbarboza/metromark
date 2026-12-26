@@ -1,9 +1,14 @@
 <script lang='ts'>
   import LL from '$i18n/i18n-svelte'
-  import ColorInput from '$lib/components/atoms/ColorInput.svelte'
+
+  import { Button, buttonVariants } from '$lib/components/ui/button'
+  import * as ButtonGroup from '$lib/components/ui/button-group'
+  import * as ColorPicker from '$lib/components/ui/color-picker'
   import * as Field from '$lib/components/ui/field'
+  import * as Popover from '$lib/components/ui/popover'
   import * as ToggleGroup from '$lib/components/ui/toggle-group'
   import { settingsRowClass } from '$lib/settings-field'
+  import { cn } from '$lib/utils'
 
   interface Props {
     auto: boolean
@@ -25,6 +30,22 @@
     if (mode === 'custom')
       onchange(false, color || DEFAULT_CUSTOM_COLOR)
   }
+
+  let value = $derived(color || DEFAULT_CUSTOM_COLOR)
+
+  function initialFormat(value: string | undefined): ColorPicker.ColorFormat {
+    if (value?.startsWith('rgb('))
+      return 'rgb'
+    if (value?.startsWith('hsl('))
+      return 'hsl'
+    return 'hex'
+  }
+
+  let format = $state(initialFormat(color))
+
+  const swatch = $derived(
+    `linear-gradient(${value}, ${value}), repeating-conic-gradient(#d4d4d4 0% 25%, #fff 0% 50%) 50% / 8px 8px`,
+  )
 </script>
 
 <Field.Field orientation='responsive' class={settingsRowClass}>
@@ -69,15 +90,36 @@
     </Field.Content>
     <div class='flex items-center gap-2.5'>
       <p class='m-0 text-xs uppercase'>
-        {color || DEFAULT_CUSTOM_COLOR}
+        {value}
       </p>
-      <ColorInput
-        id={`${idPrefix}-color`}
+      <ColorPicker.Root
+        bind:format
+        value={value}
         disabled={busy}
-        value={color || DEFAULT_CUSTOM_COLOR}
-        ariaDescribedBy={`${idPrefix}-color-help`}
-        onValueChange={value => onchange(false, value)}
-      />
+        onValueChange={v => onchange(false, v)}
+        class='w-fit'
+      >
+        <Popover.Root>
+          <Popover.Trigger
+            id={`${idPrefix}-color`}
+            aria-label='Pick a color'
+            class={cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'p-1')}
+          >
+            <span class='size-full rounded-sm ring-1 ring-black/10 ring-inset' style:background={swatch}></span>
+          </Popover.Trigger>
+          <Popover.Content class='w-80 gap-3 p-3'>
+            <ColorPicker.Area />
+            <ColorPicker.HueSlider />
+            <div class='flex gap-2'>
+              <!-- hsb isn't a CSS color, so leave it out when `value` paints the trigger -->
+              <ColorPicker.FormatSelect formats={['hex']} />
+              <ButtonGroup.Root class='grid flex-1 grid-cols-4'>
+                <ColorPicker.ChannelInputs />
+              </ButtonGroup.Root>
+            </div>
+          </Popover.Content>
+        </Popover.Root>
+      </ColorPicker.Root>
     </div>
   </Field.Field>
 {/if}
