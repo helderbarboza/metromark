@@ -31,9 +31,9 @@
       onchange(false, color || DEFAULT_CUSTOM_COLOR)
   }
 
-  let value = $derived(color || DEFAULT_CUSTOM_COLOR)
+  const value = $derived(color || DEFAULT_CUSTOM_COLOR)
 
-  function initialFormat(value: string | undefined): ColorPicker.ColorFormat {
+  function formatForColor(value: string | undefined): ColorPicker.ColorFormat {
     if (value?.startsWith('rgb('))
       return 'rgb'
     if (value?.startsWith('hsl('))
@@ -41,7 +41,7 @@
     return 'hex'
   }
 
-  let format = $state(initialFormat(color))
+  let format = $derived(formatForColor(color))
 
   const swatch = $derived(
     `linear-gradient(${value}, ${value}), repeating-conic-gradient(#d4d4d4 0% 25%, #fff 0% 50%) 50% / 8px 8px`,

@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	import type { SliderSingleRootProps } from 'bits-ui';
-	import type { WithElementRef, WithoutChildrenOrChild } from '#lib/utils.ts';
+	import type { WithElementRef, WithoutChildrenOrChild } from '$lib/utils.js';
 
 	export type ColorPickerAlphaSliderProps = WithElementRef<
 		Omit<
@@ -15,9 +15,9 @@
 
 <script lang="ts">
 	import { Slider } from 'bits-ui';
-	import { cn } from '#lib/utils.ts';
-	import { useColorPickerRootCtx } from './color-picker.svelte.ts';
-	import { CHECKERBOARD } from './color.ts';
+	import { cn } from '$lib/utils.js';
+	import { useColorPickerRootCtx } from './color-picker.svelte.js';
+	import { CHECKERBOARD } from './color.js';
 
 	let {
 		ref = $bindable(null),

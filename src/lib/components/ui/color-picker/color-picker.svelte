@@ -1,8 +1,8 @@
 <script lang="ts" module>
 	import type { HTMLAttributes } from 'svelte/elements';
 	import type { WithChildren, WithoutChildren } from 'bits-ui';
-	import type { WithElementRef } from '#lib/utils.ts';
-	import type { ColorFormat } from './color.ts';
+	import type { WithElementRef } from '$lib/utils.js';
+	import type { ColorFormat } from './color.js';
 
 	export type ColorPickerPropsWithoutHTML = WithChildren<{
 		ref?: HTMLDivElement | null;
@@ -17,9 +17,9 @@
 </script>
 
 <script lang="ts">
-	import { cn } from '#lib/utils.ts';
+	import { cn } from '$lib/utils.js';
 	import { box } from 'svelte-toolbelt';
-	import { useColorPickerRoot } from './color-picker.svelte.ts';
+	import { useColorPickerRoot } from './color-picker.svelte.js';
 
 	let {
 		ref = $bindable(null),
@@ -32,18 +32,20 @@
 		...rest
 	}: ColorPickerProps = $props();
 
-	useColorPickerRoot({
-		value: box.with(
-			() => value,
-			(v) => (value = v)
-		),
-		format: box.with(
-			() => format,
-			(v) => (format = v)
-		),
-		disabled: box.with(() => disabled),
-		onValueChange,
-	});
+	$effect(() => {
+		useColorPickerRoot({
+			value: box.with(
+				() => value,
+				(v) => (value = v)
+			),
+			format: box.with(
+				() => format,
+				(v) => (format = v)
+			),
+			disabled: box.with(() => disabled),
+			onValueChange,
+		});
+	}) 
 </script>
 
 <div
