@@ -83,7 +83,7 @@
         : $LL.appBar.editSelectedBookmark()}
       onclick={onedit}
     >
-      <Icon name='edit' size={15} />
+      <Icon name='edit' class="size-3.75" />
     </button>
     <button
       class={iconButtonClass}
@@ -93,7 +93,7 @@
         : $LL.appBar.moveSelectedBookmark()}
       onclick={onmove}
     >
-      <Icon name='folderArrowRight' size={15} />
+      <Icon name='folderArrowRight' class="size-3.75" />
     </button>
     {#if ondelete}
       <button
@@ -104,7 +104,7 @@
           : $LL.appBar.deleteSelectedBookmark()}
         onclick={ondelete}
       >
-        <Icon name='delete' size={15} />
+        <Icon name='delete' class="size-3.75" />
       </button>
     {/if}
   </div>
@@ -126,7 +126,7 @@
     {#if menuItems.length > 0}
       <DropdownMenu.Root>
         <DropdownMenu.Trigger class={iconButtonClass} aria-label={$LL.app.moreActionsFor({ title })}>
-          <Icon name='more' size={16} />
+          <Icon name='more' class="size-4" />
         </DropdownMenu.Trigger>
         <DropdownMenu.Content
           bind:ref={menuContentEl}
@@ -142,7 +142,7 @@
       </DropdownMenu.Root>
     {/if}
     <button class={iconButtonClass} aria-label={$LL.menus.clearSelection()} onclick={onclear}>
-      <Icon name='close' size={16} />
+      <Icon name='close' class="size-4" />
     </button>
   </div>
 </div>

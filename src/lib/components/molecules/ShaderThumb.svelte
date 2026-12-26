@@ -86,7 +86,7 @@
         flex aspect-video w-full items-center justify-center overflow-hidden bg-(--muted)
       '
     >
-      <Icon name='prohibited' size={32} class='text-(--muted-foreground)' />
+      <Icon name='prohibited' class='size-8 text-(--muted-foreground)' />
     </span>
   {/if}
   <span class='flex w-full items-center justify-between gap-1 px-0.5'>

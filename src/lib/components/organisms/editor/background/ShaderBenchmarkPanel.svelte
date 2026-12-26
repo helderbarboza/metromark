@@ -1,6 +1,6 @@
 <script lang='ts'>
-
   import LL from '$i18n/i18n-svelte'
+
   import Icon from '$lib/components/atoms/Icon.svelte'
   import { Button } from '$lib/components/ui/button'
   import { shaderList } from '$lib/shaders'
@@ -11,6 +11,7 @@
     runShaderBenchmarks,
     shaderBenchmark,
   } from '$lib/shaders/benchmark.svelte'
+  import { cn } from '$lib/utils'
 
   interface Props {
     busy: boolean
@@ -37,7 +38,7 @@
         ? cancelShaderBenchmarks()
         : void runShaderBenchmarks())}
     >
-      <Icon name={shaderBenchmark.running ? 'close' : 'gauge'} size={14} />
+      <Icon name={shaderBenchmark.running ? 'close' : 'gauge'} class='size-3.5' />
       {shaderBenchmark.running
         ? $LL.dialogs.cancel()
         : shaderBenchmark.hasResults()
@@ -56,7 +57,7 @@
   >
     {#each BENCHMARK_LEVELS as level (level)}
       <span class='flex items-center gap-1'>
-        <Icon name={BENCHMARK_PRESENTATION[level].icon} size={12} class={BENCHMARK_PRESENTATION[level].class} />
+        <Icon name={BENCHMARK_PRESENTATION[level].icon} class={cn('size-3', BENCHMARK_PRESENTATION[level].class)} />
         {$LL.benchmarkLevels[level]()}
       </span>
     {/each}

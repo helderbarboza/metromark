@@ -440,7 +440,7 @@
       data-group-index={group.nativeIndex}
     >
       {#if !group.writable}
-        <Icon name='lock' size={12} class='shrink-0' />
+        <Icon name='lock' class='size-3 shrink-0' />
       {/if}
       <div
         class='
@@ -498,7 +498,7 @@
           onpointercancel={endReorder}
           onkeydown={handleReorderKey}
         >
-          <Icon name='reorderDots' size={16} />
+          <Icon name='reorderDots' class='size-4' />
         </button>
       {/if}
     </div>
@@ -649,7 +649,7 @@
       <Empty.Root class='h-full'>
         <Empty.Header class={compactEmptyState ? 'gap-0.5' : undefined}>
           <Empty.Media variant='icon' class={compactEmptyState ? 'hidden' : undefined}>
-            <Icon name='folder' size={22} />
+            <Icon name='folder' class='size-5.5' />
           </Empty.Media>
           <Empty.Title class={compactEmptyState ? 'text-sm' : undefined}>
             {$LL.app.emptyFolderTitle()}

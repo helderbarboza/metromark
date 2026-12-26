@@ -91,7 +91,7 @@
         disabled={busy}
         onclick={() => onchange({ speed: BACKGROUND_DEFAULTS.shader.speed })}
       >
-        <Icon name='arrowReset' size={14} />
+        <Icon name='arrowReset' class="size-3.5" />
       </Button>
     </div>
   </Field.Field>

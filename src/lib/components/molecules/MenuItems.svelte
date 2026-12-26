@@ -13,7 +13,7 @@
 </script>
 
 {#snippet itemIcon(item: MenuItem)}
-  <Icon name={item.icon} size={15} />
+  <Icon name={item.icon} class='size-5' />
   <span>{item.label}</span>
 {/snippet}
 

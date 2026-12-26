@@ -7,16 +7,15 @@
 
   interface Props extends Omit<ComponentProps<Iconify>, 'icon'> {
     name: IconName
-    size?: number
   }
 
-  const { name, size = 20, class: className, ...rest }: Props = $props()
+  const { name, class: className, ...rest }: Props = $props()
 </script>
 
 <Iconify
   icon={getIcon(name)}
-  width={size}
-  height={size}
+  width={16}
+  height={16}
   aria-hidden='true'
   class={cn('inline-flex size-5 shrink-0 items-center justify-center', className)}
   {...rest}

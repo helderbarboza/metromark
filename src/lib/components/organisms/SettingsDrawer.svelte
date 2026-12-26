@@ -90,7 +90,7 @@
           aria-label={$LL.settings.close()}
           onclick={onclose}
         >
-          <Icon name='close' size={18} />
+          <Icon name='close' class="size-4.5" />
         </Button>
       </header>
       <div class='flex min-h-0 flex-1 flex-col'>

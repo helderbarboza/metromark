@@ -49,7 +49,7 @@
       aria-describedby='background-type-help'
     >
       <div class='flex min-w-0 items-center gap-2'>
-        <Icon name={icons[value]} size={14} />
+        <Icon name={icons[value]} class='size-3.5' />
         <span class='truncate'>{$LL.settings.background.type[value]()}</span>
       </div>
     </Select.Trigger>
@@ -57,7 +57,7 @@
       <Select.Group>
         {#each BACKGROUND_TYPES as type (type)}
           <Select.Item value={type} label={$LL.settings.background.type[type]()}>
-            <Icon name={icons[type]} size={14} />
+            <Icon name={icons[type]} class='size-3.5' />
             {$LL.settings.background.type[type]()}
           </Select.Item>
         {/each}

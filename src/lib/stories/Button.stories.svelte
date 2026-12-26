@@ -67,7 +67,7 @@
     await expect(button.querySelector('svg')).toBeInTheDocument()
   }}
 >
-  <Icon name='delete' size={18} />
+  <Icon name='delete' class="size-4.5" />
   Delete folder
 </Story>
 
@@ -100,6 +100,6 @@
     await expect(button.querySelector('svg')).toBeInTheDocument()
   }}
 >
-  <Icon name='addBookmark' size={18} />
+  <Icon name='addBookmark' class="size-4.5" />
   Add bookmark
 </Story>

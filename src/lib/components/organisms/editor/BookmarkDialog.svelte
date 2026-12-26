@@ -155,7 +155,7 @@
         text-(--muted-foreground)
       '
     >
-      <Icon name='folder' size={14} />
+      <Icon name='folder' class="size-3.5" />
       <span>{currentGroup?.path.join(' / ')}</span>
     </div>
   {/if}

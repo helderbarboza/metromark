@@ -18,7 +18,7 @@
   <Empty.Root class='size-full min-h-60'>
     <Empty.Header>
       <Empty.Media variant='icon'>
-        <Icon name='lock' size={22} />
+        <Icon name='lock' class="size-5.5" />
       </Empty.Media>
       <Empty.Title role='heading' aria-level={2}>{$LL.status.reconnectingTitle()}</Empty.Title>
       <Empty.Description>{loadError}</Empty.Description>
@@ -33,7 +33,7 @@
   <Empty.Root class='size-full min-h-60'>
     <Empty.Header>
       <Empty.Media variant='icon'>
-        <Icon name='searchBookmarks' size={22} />
+        <Icon name='searchBookmarks' class="size-5.5" />
       </Empty.Media>
       <Empty.Title role='heading' aria-level={2}>{$LL.search.noFavoritesFound()}</Empty.Title>
       <Empty.Description>{$LL.search.noFavoritesDetail({ query })}</Empty.Description>

@@ -45,7 +45,7 @@
         }}
       >
         {#if !customColor && colorIndex === i}
-          <Icon name='check' size={16} />
+          <Icon name='check' class="size-4" />
         {/if}
       </button>
     {/each}
@@ -68,9 +68,9 @@
       }}
     >
       {#if customColor}
-        <Icon name='check' size={16} />
+        <Icon name='check' class="size-4" />
       {:else}
-        <Icon name='add' size={16} />
+        <Icon name='add' class="size-4" />
       {/if}
     </button>
     {#if customColor}

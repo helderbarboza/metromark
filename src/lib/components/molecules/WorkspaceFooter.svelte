@@ -67,7 +67,7 @@
         max-md:h-9 max-md:w-46
       '
     >
-      <Icon name='searchBookmarks' size={17} />
+      <Icon name='searchBookmarks' class="size-4.25" />
       <input
         bind:this={searchInput}
         value={query}
@@ -178,7 +178,7 @@
         disabled={!canScroll || scrollProgress < 0.01}
         onclick={() => onScroll(-1)}
       >
-        <Icon name='arrowLeft' size={17} />
+        <Icon name='arrowLeft' class="size-4.25" />
       </Button>
       <Button
         title={$LL.footer.scrollRight()}
@@ -187,7 +187,7 @@
         disabled={!canScroll || scrollProgress > 0.99}
         onclick={() => onScroll(1)}
       >
-        <Icon name='arrowRight' size={17} />
+        <Icon name='arrowRight' class="size-4.25" />
       </Button>
     </div>
   </div>

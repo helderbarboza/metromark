@@ -42,7 +42,7 @@
     bg-(--background) p-5
   '
 >
-  <Icon name='folder' size={24} />
+  <Icon name='folder' class="size-6" />
   <div>
     <strong class='mb-1.25 block text-xs font-medium'>{$LL.dialogs.bookmarkCount({
       count: countBookmarks(node),
@@ -63,7 +63,7 @@
     disabled={command.busy}
     onclick={() => send({ type: 'node.remove', id: node.id })}
   >
-    <Icon name='delete' size={15} />
+    <Icon name='delete' class="size-3.75" />
     {command.busy
       ? $LL.dialogs.deleting()
       : $LL.dialogs.deleteFolder()}
