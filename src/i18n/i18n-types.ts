@@ -956,9 +956,10 @@ type RootTranslation = {
 				 */
 				browse: string
 				/**
-				 * P​N​G​,​ ​J​P​G​,​ ​W​e​b​P​,​ ​G​I​F​ ​o​r​ ​S​V​G​ ​·​ ​m​a​x​ ​2​5​ ​M​B
+				 * P​N​G​,​ ​J​P​G​,​ ​W​e​b​P​,​ ​G​I​F​ ​o​r​ ​S​V​G​ ​·​ ​m​a​x​ ​{​m​a​x​S​i​z​e​}
+				 * @param {string} maxSize
 				 */
-				uploadHelp: string
+				uploadHelp: RequiredParams<'maxSize'>
 				/**
 				 * I​M​A​G​E​ ​U​R​L
 				 */
@@ -2683,9 +2684,9 @@ export type TranslationFunctions = {
 				 */
 				browse: () => LocalizedString
 				/**
-				 * PNG, JPG, WebP, GIF or SVG · max 25 MB
+				 * PNG, JPG, WebP, GIF or SVG · max {maxSize}
 				 */
-				uploadHelp: () => LocalizedString
+				uploadHelp: (arg: { maxSize: string }) => LocalizedString
 				/**
 				 * IMAGE URL
 				 */

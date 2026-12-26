@@ -273,7 +273,7 @@ const en = {
         file: 'IMAGE FILE',
         reading: 'Reading…',
         browse: 'Click to browse or drop an image',
-        uploadHelp: 'PNG, JPG, WebP, GIF or SVG · max 25 MB',
+        uploadHelp: 'PNG, JPG, WebP, GIF or SVG · max {maxSize:string}',
         url: 'IMAGE URL',
         uploadedInUse: 'Uploaded image in use',
         urlPlaceholder: 'https://example.com/photo.jpg',

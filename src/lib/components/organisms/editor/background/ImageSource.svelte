@@ -1,5 +1,6 @@
 <script lang='ts'>
   import type { ImageBackgroundSettings } from '$lib/config'
+
   import LL from '$i18n/i18n-svelte'
   import {
     clampDimensions,
@@ -11,6 +12,7 @@
   import Icon from '$lib/components/atoms/Icon.svelte'
   import { Button } from '$lib/components/ui/button'
   import * as Field from '$lib/components/ui/field'
+  import * as FileDropZone from '$lib/components/ui/file-drop-zone'
   import { Input } from '$lib/components/ui/input'
   import * as ToggleGroup from '$lib/components/ui/toggle-group'
   import { BACKGROUND_DEFAULTS } from '$lib/config'
@@ -38,7 +40,6 @@
       ? 'url'
       : 'upload'
 
-  let fileInput = $state<HTMLInputElement | null>(null)
   let sourceTab = $state<ImageSourceTab>(initialSourceTab())
   let urlDraft = $state(isStoredMedia(initialUrl())
     ? ''
@@ -141,13 +142,10 @@
     }
   }
 
-  async function handleUpload(event: Event & { currentTarget: HTMLInputElement }) {
-    const input = event.currentTarget
-    const file = input.files?.[0]
-    input.value = ''
-    if (!file)
+  async function handleFiles(files: File[]) {
+    if (files.length === 0)
       return
-    await uploadFile(file)
+    await uploadFile(files[0])
   }
 
   function handleDragEnter(event: DragEvent) {
@@ -158,28 +156,11 @@
     dragOver = true
   }
 
-  function handleDragOver(event: DragEvent) {
-    if (busy || uploading)
-      return
-    event.preventDefault()
-  }
-
   function handleDragLeave(event: DragEvent) {
     event.preventDefault()
     dragDepth = Math.max(0, dragDepth - 1)
     if (dragDepth === 0)
       dragOver = false
-  }
-
-  function handleDrop(event: DragEvent) {
-    event.preventDefault()
-    dragDepth = 0
-    dragOver = false
-    if (busy || uploading)
-      return
-    const file = event.dataTransfer?.files?.[0]
-    if (file)
-      void uploadFile(file)
   }
 
   function preflightImage(url: string, timeoutMs = 10000): Promise<void> {
@@ -245,6 +226,10 @@
       deleteBackgroundMedia(current).catch(() => {})
     }
   }
+
+  const maxFileSize = FileDropZone.MEGABYTE * 25
+  const maxFileSizeDisplay = FileDropZone.displaySize(maxFileSize)
+
 </script>
 
 <div class='py-3'>
@@ -268,47 +253,44 @@
     <p class='mt-4 mb-2 text-xs font-semibold tracking-widest text-(--muted-foreground)'>
       {$LL.settings.background.image.file()}
     </p>
-    <button
+    <FileDropZone.Root
       id='image-upload'
-      type='button'
-      class='
-        flex w-full flex-col items-center justify-center gap-1.5 rounded-md border
-        border-dashed border-(--border) px-4 py-6 text-center text-(--foreground)
-        transition-colors
-        hover:border-(--muted-foreground) hover:bg-(--muted)/30
-        focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring
-        disabled:cursor-not-allowed disabled:opacity-50
-        {dragOver ? 'border-(--primary) bg-(--muted)/40' : ''}
-      '
-      disabled={busy || uploading}
-      aria-describedby='image-upload-help'
-      onclick={() => fileInput?.click()}
-      ondragenter={handleDragEnter}
-      ondragover={handleDragOver}
-      ondragleave={handleDragLeave}
-      ondrop={handleDrop}
-    >
-      <Icon name='imageAdd' size={32} class='text-(--muted-foreground)' />
-      <span class='text-sm font-semibold'>
-        {uploading
-          ? $LL.settings.background.image.reading()
-          : $LL.settings.background.image.browse()}
-      </span>
-      <span id='image-upload-help' class='text-xs text-(--muted-foreground)'>
-        {$LL.settings.background.image.uploadHelp()}
-      </span>
-    </button>
-    <input
-      bind:this={fileInput}
-      id='image-upload-input'
-      name='image-upload'
-      type='file'
       accept='image/png,image/jpeg,image/webp,image/gif,image/svg+xml'
-      class='hidden'
-      tabindex='-1'
-      aria-hidden='true'
-      onchange={handleUpload}
-    />
+      disabled={busy || uploading}
+      onUpload={handleFiles}
+      capturePaste
+      maxFileSize={maxFileSize}
+    >
+      <FileDropZone.Trigger
+        aria-describedby='image-upload-help'
+        class='
+          flex h-48 flex-col place-items-center justify-center gap-2 rounded-lg border
+          border-dashed p-6 transition-all
+          group-aria-disabled/file-drop-zone-trigger:opacity-50
+          hover:cursor-pointer hover:bg-accent/25
+          group-aria-disabled/file-drop-zone-trigger:hover:cursor-not-allowed
+        '
+        ondragenter={handleDragEnter}
+        ondragleave={handleDragLeave}
+      >
+        <div
+          class='
+            flex size-14 place-items-center justify-center rounded-full border
+            border-dashed border-border text-muted-foreground
+          '
+        >
+          <Icon name='imageAdd' class='size-7' />
+        </div>
+        <div class='flex flex-col gap-0.5 text-center'>
+          <span class='font-medium text-muted-foreground'>
+            {$LL.settings.background.image.browse()}
+          </span>
+          <span class='text-sm text-muted-foreground/75'>
+            {$LL.settings.background.image.uploadHelp({ maxSize: maxFileSizeDisplay })}
+          </span>
+        </div>
+      </FileDropZone.Trigger>
+    </FileDropZone.Root>
   {:else}
     <Field.Field class={`${settingsRowClass} mt-4 gap-2`}>
       <Field.Label

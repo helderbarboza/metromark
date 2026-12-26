@@ -273,7 +273,7 @@ const pt: Translation = {
         file: 'ARQUIVO DE IMAGEM',
         reading: 'Lendo…',
         browse: 'Clique para procurar ou solte uma imagem',
-        uploadHelp: 'PNG, JPG, WebP, GIF ou SVG · máx. 25 MB',
+        uploadHelp: 'PNG, JPG, WebP, GIF ou SVG · máx. {maxSize}',
         url: 'URL DA IMAGEM',
         uploadedInUse: 'Imagem enviada em uso',
         urlPlaceholder: 'https://example.com/photo.jpg',

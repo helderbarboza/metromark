@@ -273,7 +273,7 @@ const de: Translation = {
         file: 'BILDDATEI',
         reading: 'Wird gelesen…',
         browse: 'Klicke, um eine Datei auszuwählen, oder lege ein Bild ab',
-        uploadHelp: 'PNG, JPG, WebP, GIF oder SVG · max. 25 MB',
+        uploadHelp: 'PNG, JPG, WebP, GIF oder SVG · max. {maxSize}',
         url: 'BILD-URL',
         uploadedInUse: 'Hochgeladenes Bild wird verwendet',
         urlPlaceholder: 'https://example.com/photo.jpg',
